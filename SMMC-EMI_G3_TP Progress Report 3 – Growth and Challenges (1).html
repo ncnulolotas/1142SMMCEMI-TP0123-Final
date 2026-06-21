@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kura Sushi Strategic Analysis</title>
+    <style>
+        /* CSS Variables for Theming */
+        :root {
+            --primary-blue: #002D62;
+            --accent-red: #E3001B;
+            --bg-main: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --header-bg: rgba(248, 250, 252, 0.85);
+            --sidebar-bg: rgba(255, 255, 255, 0.85);
+            --conclusion-bg: #e0e7ff;
+            --conclusion-text: #002D62;
+            --dot-color: rgba(0, 45, 98, 0.08);
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --card-inner-bg: #ffffff;
+            --card-border: #e2e8f0;
+            --highlight-bg: #f1f5f9;
+        }
+
+        body.theme-dark {
+            --primary-blue: #60a5fa;
+            --accent-red: #f87171;
+            --bg-main: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --card-bg: rgba(30, 41, 59, 0.95);
+            --header-bg: rgba(15, 23, 42, 0.85);
+            --sidebar-bg: rgba(15, 23, 42, 0.85);
+            --conclusion-bg: #1e293b;
+            --conclusion-text: #e0e7ff;
+            --dot-color: rgba(255, 255, 255, 0.05);
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --card-inner-bg: #1e293b;
+            --card-border: #334155;
+            --highlight-bg: #0f172a;
+        }
+
+        /* Base Styles & Background */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            background-image: radial-gradient(var(--dot-color) 2px, transparent 2px);
+            background-size: 20px 20px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        body.lang-zh .en-content { display: none !important; }
+        body.lang-en .zh-content { display: none !important; }
+
+        h1 { font-size: 1.8rem; color: var(--primary-blue); border-bottom: 3px dashed var(--accent-red); padding-bottom: 12px; margin-top: 0; margin-bottom: 24px; }
+        h2 { font-size: 1.3rem; color: var(--accent-red); margin-bottom: 16px; margin-top: 30px; display: flex; align-items: center; gap: 8px;}
+        h3 { font-size: 1.15rem; color: var(--primary-blue); margin-top: 0; margin-bottom: 10px; }
+        p, li { line-height: 1.6; font-size: 1.05rem; color: var(--text-muted); margin-top: 0; margin-bottom: 12px; }
+        ul { padding-left: 20px; margin-top: 0; }
+        
+        /* Layout Architecture */
+        #app-container { display: flex; margin-top: 105px; min-height: calc(100vh - 105px); }
+
+        /* Header */
+        header { position: fixed; top: 0; left: 0; width: 100%; height: 70px; background: var(--header-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; justify-content: space-between; align-items: center; padding: 0 30px; box-sizing: border-box; z-index: 1000; box-shadow: 0 4px 15px var(--shadow-color); border-bottom: 1px solid rgba(128,128,128,0.1); }
+        .header-left { display: flex; align-items: center; gap: 20px; }
+        .hamburger { font-size: 1.8rem; cursor: pointer; color: var(--primary-blue); background: none; border: none; padding: 0; transition: transform 0.2s; }
+        .hamburger:hover { transform: scale(1.1); }
+        .logo-box { display: flex; align-items: center; gap: 12px; }
+        .emoji-logo { font-size: 2.2rem; animation: bounceSushi 2s infinite ease-in-out; display: inline-block; }
+        @keyframes bounceSushi { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-8px) rotate(15deg); } }
+        .header-title { margin: 0; font-size: 1.3rem; font-weight: bold; color: var(--primary-blue); letter-spacing: 0.5px; }
+        .controls button { background: var(--bg-main); border: 2px solid var(--primary-blue); color: var(--text-main); padding: 8px 18px; border-radius: 20px; cursor: pointer; margin-left: 12px; font-weight: 600; font-size: 0.9rem; transition: all 0.3s ease; }
+        .controls button:hover { background: var(--primary-blue); color: #ffffff; transform: translateY(-2px); box-shadow: 0 4px 8px var(--shadow-color); }
+
+        /* Animated Conveyor Belt */
+        #conveyor-track { position: fixed; top: 70px; left: 0; width: 100%; height: 35px; background: var(--primary-blue); display: flex; align-items: center; overflow: hidden; z-index: 999; box-shadow: inset 0 2px 5px rgba(0,0,0,0.2); }
+        .belt-items { display: flex; white-space: nowrap; animation: rollBelt 25s linear infinite; }
+        .belt-items span { font-size: 1.5rem; margin: 0 25px; display: inline-block; transition: transform 0.3s; cursor: pointer; }
+        .belt-items span:hover { transform: scale(1.4) rotate(10deg); }
+        @keyframes rollBelt { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        /* Sidebar Navigation */
+        nav { width: 320px; background: var(--sidebar-bg); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-right: 1px solid rgba(128,128,128,0.1); position: fixed; top: 105px; bottom: 0; left: 0; padding: 30px 20px; box-sizing: border-box; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); z-index: 900; overflow-y: auto; }
+        nav.collapsed { transform: translateX(-100%); }
+        nav ul { list-style: none; padding: 0; margin: 0; }
+        nav li { margin-bottom: 10px; }
+        nav a { text-decoration: none; color: var(--text-main); font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; padding: 10px 14px; border-radius: 10px; transition: all 0.3s ease; line-height: 1.4; border: 1px solid transparent; }
+        nav a .nav-icon { margin-right: 10px; opacity: 0.7; font-size: 1.1rem; flex-shrink: 0; transition: transform 0.3s; }
+        nav a:hover, nav a.active { background-color: var(--highlight-bg); border-color: var(--card-border); color: var(--primary-blue); transform: translateX(5px); }
+        body.theme-dark nav a:hover { color: var(--text-main); }
+        nav a:hover .nav-icon { transform: scale(1.2); }
+
+        /* Main Content */
+        main { flex-grow: 1; margin-left: 320px; padding: 40px 60px; transition: margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s; box-sizing: border-box; max-width: 1400px; }
+        main.expanded { margin-left: 0; }
+        section { background: var(--card-bg); border-radius: 16px; padding: 40px; margin-bottom: 50px; box-shadow: 0 10px 30px var(--shadow-color); backdrop-filter: blur(5px); border: 1px solid rgba(128,128,128,0.1); scroll-margin-top: 130px; }
+
+        /* Visual Components: Cards & Grids */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 25px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 25px; }
+        
+        .card { background: var(--card-inner-bg); padding: 24px; border-radius: 12px; border: 1px solid var(--card-border); box-shadow: 0 4px 6px var(--shadow-color); transition: transform 0.2s, box-shadow 0.2s; position: relative; overflow: hidden; }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 8px 15px var(--shadow-color); }
+        .card-icon { font-size: 2rem; margin-bottom: 12px; display: block; }
+        
+        /* Process Flow Diagram (Horizontal Steps) */
+        .process-flow { display: flex; align-items: stretch; gap: 15px; margin-bottom: 30px; }
+        .process-step { flex: 1; background: var(--card-inner-bg); padding: 20px; border-radius: 12px; border: 1px solid var(--card-border); box-shadow: 0 2px 4px var(--shadow-color); text-align: center; position: relative; }
+        .process-step h3 { font-size: 1rem; color: var(--accent-red); margin-bottom: 8px;}
+        .process-step p { font-size: 0.95rem; text-align: left; margin: 0; }
+        .process-arrow { display: flex; align-items: center; justify-content: center; color: var(--primary-blue); font-size: 2rem; font-weight: bold; }
+
+        /* Comparison Split */
+        .comparison-split { display: flex; border-radius: 12px; overflow: hidden; border: 1px solid var(--card-border); margin-bottom: 25px; box-shadow: 0 4px 6px var(--shadow-color); }
+        .compare-side { flex: 1; padding: 25px; background: var(--card-inner-bg); }
+        .compare-side:first-child { border-right: 1px solid var(--card-border); border-top: 4px solid var(--primary-blue); }
+        .compare-side:last-child { border-top: 4px solid var(--accent-red); }
+
+        /* BCG Matrix Specific */
+        .bcg-matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+        .bcg-cell { padding: 20px; border-radius: 12px; border: 2px solid var(--card-border); text-align: center; background: var(--card-inner-bg); transition: transform 0.2s; }
+        .bcg-cell:hover { transform: scale(1.02); border-color: var(--primary-blue); }
+        .bcg-cell h3 { color: var(--accent-red); margin: 0 0 10px 0; font-size: 1.1rem; }
+        .bcg-cell p { font-size: 0.95rem; text-align: left; margin: 0; }
+
+        /* Lists */
+        .styled-list { list-style: none; padding: 0; }
+        .styled-list li { position: relative; padding-left: 25px; margin-bottom: 8px; font-size: 1rem; }
+        .styled-list li::before { content: '✓'; position: absolute; left: 0; top: 2px; color: var(--primary-blue); font-weight: bold; font-size: 1.1rem; }
+        
+        /* Highlight Banner */
+        .highlight-banner { background: var(--conclusion-bg); border-left: 6px solid var(--primary-blue); padding: 20px; border-radius: 0 12px 12px 0; margin-top: 30px; box-shadow: 0 4px 6px var(--shadow-color); }
+        .highlight-banner h3 { color: var(--conclusion-text); margin-bottom: 8px; font-size: 1.1rem; }
+        .highlight-banner p { color: var(--text-main); margin: 0; font-weight: 500; font-size: 1rem; }
+
+        /* Footer */
+        footer { background: var(--primary-blue); color: #ffffff; padding: 50px 60px; margin-left: 320px; transition: margin-left 0.4s; border-top: 4px solid var(--accent-red); }
+        footer.expanded { margin-left: 0; }
+        footer h3 { color: #ffffff; margin-top: 0; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 15px; margin-bottom: 25px; }
+        .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; }
+        .team-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .team-member { background: rgba(255,255,255,0.1); padding: 8px 12px; border-radius: 6px; font-size: 0.95rem; }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            nav { transform: translateX(-100%); width: 320px; box-shadow: 10px 0 30px rgba(0,0,0,0.1); }
+            nav.mobile-open { transform: translateX(0); }
+            main { margin-left: 0; padding: 30px 20px; }
+            footer { margin-left: 0; padding: 40px 20px; }
+            .header-title { display: none; }
+            .process-flow { flex-direction: column; }
+            .process-arrow { transform: rotate(90deg); margin: 10px 0; }
+            .comparison-split { flex-direction: column; }
+            .compare-side:first-child { border-right: none; border-bottom: 1px solid var(--card-border); }
+            .grid-2, .grid-3, .bcg-matrix { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="lang-en theme-light">
+
+    <!-- Header -->
+    <header>
+        <div class="header-left">
+            <button class="hamburger" onclick="toggleSidebar()">☰</button>
+            <div class="logo-box">
+                <span class="emoji-logo">🍣</span>
+                <span class="header-title">
+                    <span class="en-content">Kura Sushi Strategic Analysis</span>
+                    <span class="zh-content">藏壽司策略管理分析</span>
+                </span>
+            </div>
+        </div>
+        <div class="controls">
+            <button onclick="window.open('https://www.kurasushi.tw/', '_blank')">
+                <span class="en-content">🔗 Official Site</span>
+                <span class="zh-content">🔗 官方網站</span>
+            </button>
+            <button onclick="toggleLanguage()">
+                <span class="en-content">🌐 繁中</span>
+                <span class="zh-content">🌐 EN</span>
+            </button>
+            <button id="theme-btn" onclick="toggleTheme()">🌙 Dark</button>
+        </div>
+    </header>
+
+    <!-- Conveyor Belt -->
+    <div id="conveyor-track">
+        <div class="belt-items">
+            <span>🍣</span><span>🍵</span><span>🍤</span><span>🍜</span><span>🍰</span><span>🍟</span><span>🍔</span><span>🍣</span><span>🍵</span><span>🍤</span><span>🍜</span><span>🍰</span><span>🍟</span><span>🍔</span>
+            <span>🍣</span><span>🍵</span><span>🍤</span><span>🍜</span><span>🍰</span><span>🍟</span><span>🍔</span><span>🍣</span><span>🍵</span><span>🍤</span><span>🍜</span><span>🍰</span><span>🍟</span><span>🍔</span>
+        </div>
+    </div>
+
+    <!-- Application Container -->
+    <div id="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <nav id="sidebar">
+            <ul>
+                <li><a href="#sec-strategy"><span class="nav-icon">🎯</span><span class="en-content">1. Business vs. Corporate Strategy</span><span class="zh-content">1. 業務與企業策略</span></a></li>
+                <li><a href="#sec-integration"><span class="nav-icon">🔗</span><span class="en-content">2. Vertical Integration & Entry Mode</span><span class="zh-content">2. 垂直整合與進入模式</span></a></li>
+                <li><a href="#sec-diversification"><span class="nav-icon">🍱</span><span class="en-content">3. Horizontal/Product Diversification</span><span class="zh-content">3. 水平/產品多角化策略</span></a></li>
+                <li><a href="#sec-geography"><span class="nav-icon">🌍</span><span class="en-content">4. Geographical Expansion</span><span class="zh-content">4. 地理擴張策略</span></a></li>
+                <li><a href="#sec-finance"><span class="nav-icon">📈</span><span class="en-content">5. Lifecycle & Stakeholder Value</span><span class="zh-content">5. 生命週期與利害關係人</span></a></li>
+                <li><a href="#sec-challenges"><span class="nav-icon">🚀</span><span class="en-content">6. Future Challenges & Suggestions</span><span class="zh-content">6. 未來挑戰與建議</span></a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main id="main-content">
+
+            <!-- Section 1 -->
+            <section id="sec-strategy">
+                <h1>
+                    <span class="en-content">1. Definitions and Differences: Business Strategy vs. Corporate Strategy</span>
+                    <span class="zh-content">1. 定義與差異：業務策略 vs. 企業策略</span>
+                </h1>
+                
+                <div class="comparison-split">
+                    <div class="compare-side">
+                        <h3><span class="en-content">🎯 Business Strategy ("How to compete?")</span><span class="zh-content">🎯 業務策略 ("如何競爭？")</span></h3>
+                        <ul class="styled-list">
+                            <li><span class="en-content"><strong>Focus:</strong> Single business unit competitiveness.</span><span class="zh-content"><strong>焦點：</strong> 單一事業單位的競爭優勢。</span></li>
+                            <li><span class="en-content"><strong>Kura's Approach:</strong> Differentiation Strategy.</span><span class="zh-content"><strong>藏壽司作法：</strong> 差異化策略。</span></li>
+                            <li><span class="en-content"><strong>Execution:</strong> Merging "Eat-ertainment" (Bikkura Pon) with Food Tech ("Mr. Fresh" & AI cameras) for superior safety & experience.</span><span class="zh-content"><strong>執行：</strong> 結合「娛樂餐飲」(扭蛋) 與科技 (鮮度君、AI攝影機)，提供超越對手的食安與體驗。</span></li>
+                        </ul>
+                    </div>
+                    <div class="compare-side">
+                        <h3><span class="en-content">🏢 Corporate Strategy ("Where to compete?")</span><span class="zh-content">🏢 企業策略 ("在哪競爭？")</span></h3>
+                        <ul class="styled-list">
+                            <li><span class="en-content"><strong>Focus:</strong> Overall scope & resource allocation.</span><span class="zh-content"><strong>焦點：</strong> 整體組織範疇與資源分配。</span></li>
+                            <li><span class="en-content"><strong>Kura's Approach:</strong> Geographic Portfolio Management.</span><span class="zh-content"><strong>藏壽司作法：</strong> 地理投資組合管理。</span></li>
+                            <li><span class="en-content"><strong>Execution:</strong> Dissolving HK & Shanghai branches (by Mar 2026) to refocus capital on the highly stable Taiwan market.</span><span class="zh-content"><strong>執行：</strong> 2026年3月前解散中港分公司，將資金重心轉回高穩定性的台灣市場。</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h2><span class="en-content">📈 Growth Scope (Next 3-5 Years)</span><span class="zh-content">📈 未來 3-5 年成長範疇</span></h2>
+                <div class="process-flow">
+                    <div class="process-step">
+                        <span class="card-icon">🇹🇼</span>
+                        <h3><span class="en-content">Deepen Taiwan Market</span><span class="zh-content">深化台灣市場</span></h3>
+                        <p><span class="en-content">Expand beyond 62 stores, heavily penetrating secondary cities.</span><span class="zh-content">突破 62 家分店，深度佈局二線城市。</span></p>
+                    </div>
+                    <div class="process-arrow">➔</div>
+                    <div class="process-step">
+                        <span class="card-icon">🤖</span>
+                        <h3><span class="en-content">Tech Transformation</span><span class="zh-content">科技轉型</span></h3>
+                        <p><span class="en-content">Evolve into a tech-driven platform via AI smart protection systems.</span><span class="zh-content">全面部署 AI 防護系統，轉型為科技驅動餐飲平台。</span></p>
+                    </div>
+                    <div class="process-arrow">➔</div>
+                    <div class="process-step">
+                        <span class="card-icon">🛡️</span>
+                        <h3><span class="en-content">Risk Mitigation</span><span class="zh-content">風險緩解</span></h3>
+                        <p><span class="en-content">Exit high-risk markets (China) to protect overall financial health.</span><span class="zh-content">撤出高風險的中國市場以保護集團財務健康。</span></p>
+                    </div>
+                </div>
+
+                <h2><span class="en-content">📊 Key Performance Drivers & Data</span><span class="zh-content">📊 關鍵績效數據分析</span></h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <h3><span class="en-content">Revenue Scale</span><span class="zh-content">營收與成本</span></h3>
+                        <p><span class="en-content">Core revenue grows via new stores, but short-term profit is hit by massive one-time liquidation costs.</span><span class="zh-content">新展店帶動核心營收成長，但短期獲利受龐大的一次性清算成本衝擊。</span></p>
+                    </div>
+                    <div class="card">
+                        <h3><span class="en-content">Profit Trade-off</span><span class="zh-content">獲利權衡 (ROA)</span></h3>
+                        <p><span class="en-content">HK exit caused an 87.6% profit drop. A strategic trade-off: short-term pain for long-term structural stability & ROA improvement.</span><span class="zh-content">退出香港導致獲利大跌 87.6%。這是一項策略權衡：承受短期陣痛，換取長期結構穩定與資產報酬率提升。</span></p>
+                    </div>
+                    <div class="card">
+                        <h3><span class="en-content">Market Reaction</span><span class="zh-content">市場反應與外國人負債</span></h3>
+                        <p><span class="en-content">Exiting China highlights the high cost of "Liability of Foreignness". Despite a 10% stock drop, Taiwan's 62-store engine remains highly robust.</span><span class="zh-content">退出中國凸顯了沉重的「外國人負債」(LOF)。儘管股價下跌10%，但台灣62家店的核心引擎依然強勁。</span></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2 -->
+            <section id="sec-integration">
+                <h1>
+                    <span class="en-content">2. Kura Sushi's Vertical Integration and Entry Mode</span>
+                    <span class="zh-content">2. 藏壽司的垂直整合與進入模式</span>
+                </h1>
+                
+                <h2><span class="en-content">🔗 Vertical Integration: Securing Supply & Tech</span><span class="zh-content">🔗 垂直整合：鞏固供應與技術</span></h2>
+                <div class="grid-2">
+                    <div class="card" style="border-top: 4px solid var(--primary-blue);">
+                        <h3><span class="en-content">Global Sourcing (Economies of Scale)</span><span class="zh-content">全球採購 (規模經濟)</span></h3>
+                        <p><span class="en-content">Leverages Japanese parent's centralized purchasing network to secure premium seafood (Salmon/Tuna) at scale.</span><span class="zh-content">利用日本母公司集中採購網絡，以規模經濟取得頂級海鮮 (鮭魚/鮪魚)。</span></p>
+                    </div>
+                    <div class="card" style="border-top: 4px solid var(--accent-red);">
+                        <h3><span class="en-content">Localized Sourcing (Risk Avoidance)</span><span class="zh-content">在地採購 (規避風險)</span></h3>
+                        <p><span class="en-content">Forms direct bulk-purchasing contracts with Taiwan fishery associations to bypass middlemen and avoid macro risks (inflation/freight).</span><span class="zh-content">與台灣在地漁會簽署直接大宗採購合約，避開中間商並規避總體風險 (通膨/運費)。</span></p>
+                    </div>
+                </div>
+
+                <h2><span class="en-content">⚖️ Transaction Cost Economics (TCE)</span><span class="zh-content">⚖️ 交易成本經濟學 (TCE)</span></h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <span class="card-icon">🔑</span>
+                        <h3><span class="en-content">Asset Specificity</span><span class="zh-content">資產專用性</span></h3>
+                        <p><span class="en-content">High dependence on patented tech ("Sendo-Kun" IC chips, Bikkura-pon). In-house ownership kills supplier bargaining power.</span><span class="zh-content">高度依賴專利技術(鮮度君IC晶片、扭蛋機)。內部持有消除了外部供應商的議價能力。</span></p>
+                    </div>
+                    <div class="card">
+                        <span class="card-icon">🔄</span>
+                        <h3><span class="en-content">Transaction Frequency</span><span class="zh-content">交易頻率</span></h3>
+                        <p><span class="en-content">Daily massive raw material needs are handled via strategic supplier alliances, slashing negotiation costs.</span><span class="zh-content">透過供應商策略聯盟處理每日龐大原物料需求，大幅削減談判與行政成本。</span></p>
+                    </div>
+                    <div class="card">
+                        <span class="card-icon">⛈️</span>
+                        <h3><span class="en-content">Transaction Uncertainty</span><span class="zh-content">交易不確定性</span></h3>
+                        <p><span class="en-content">Geopolitical shipping delays are mitigated by relying on localized direct-sourcing backup contracts.</span><span class="zh-content">透過在地直接採購備用合約，來緩解地緣政治造成的運輸延遲等不確定性。</span></p>
+                    </div>
+                </div>
+
+                <h2><span class="en-content">🏛️ Governance Mechanisms & Entry Mode</span><span class="zh-content">🏛️ 治理機制與進入模式</span></h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3><span class="en-content">Expansion: Greenfield FDI</span><span class="zh-content">全球擴張：綠地投資 (FDI)</span></h3>
+                        <p><span class="en-content">Strictly rejects franchising. Chooses Greenfield FDI to 100% protect service quality and patented kitchen assets.</span><span class="zh-content">嚴格拒絕加盟。選擇綠地投資 (FDI) 以 100% 保護服務品質與廚房專利資產。</span></p>
+                    </div>
+                    <div class="card">
+                        <h3><span class="en-content">Upstream: Strategic Alliances</span><span class="zh-content">上游供應鏈：策略聯盟</span></h3>
+                        <p><span class="en-content">Prefers alliances over M&A for supply chains, providing strategic flexibility against global macro shocks.</span><span class="zh-content">在供應鏈上偏好策略聯盟而非併購，以保有對抗全球總體衝擊的策略彈性。</span></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3 -->
+            <section id="sec-diversification">
+                <h1>
+                    <span class="en-content">3. Horizontal / Product Diversification (HD/PD)</span>
+                    <span class="zh-content">3. 水平/產品多角化策略 (HD/PD)</span>
+                </h1>
+                
+                <h2><span class="en-content">🛒 Market Side: Capturing Wallet Share</span><span class="zh-content">🛒 市場端：獲取更高消費額</span></h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <h3><span class="en-content">Relatedness</span><span class="zh-content">關聯性 (解決否決票)</span></h3>
+                        <p><span class="en-content">Adding hot foods/desserts solves the family "veto vote" (for those who hate raw fish).</span><span class="zh-content">增加熱食與甜點，完美解決家庭聚餐中不吃生食者的「否決票」問題。</span></p>
+                    </div>
+                    <div class="card">
+                        <h3><span class="en-content">Market Power</span><span class="zh-content">市場力量 (提高客單)</span></h3>
+                        <p><span class="en-content">Retains dessert spending in-house. Bikkura Pon games encourage ordering "just one more plate."</span><span class="zh-content">將甜點預算留在店內。扭蛋遊戲更促使顧客為了抽獎「再多點一盤」，提高客單價。</span></p>
+                    </div>
+                    <div class="card">
+                        <h3><span class="en-content">Multi-Market Contact</span><span class="zh-content">多重市場接觸</span></h3>
+                        <p><span class="en-content">Broadens competition beyond sushi to rival family restaurants (e.g., Saizeriya) and fast-food chains.</span><span class="zh-content">競爭範圍超越壽司店，跨足與一般家庭餐廳（如薩莉亞）及速食業者競爭。</span></p>
+                    </div>
+                </div>
+
+                <h2><span class="en-content">🏭 Supply Chain: Synergies & Tech Advantage</span><span class="zh-content">🏭 供應鏈：綜效與科技優勢</span></h2>
+                <ul class="styled-list">
+                    <li><span class="en-content"><strong>Economies of Scope:</strong> Ramen & sushi share the same ordering screens and conveyors. Menu expands with *zero* extra waiter cost.</span><span class="zh-content"><strong>範疇經濟：</strong> 拉麵與壽司共用相同的點餐螢幕與輸送帶。菜單擴充完全 *不需* 增加服務生人力。</span></li>
+                    <li><span class="en-content"><strong>Risk Mitigation:</strong> Cheap ingredients (fries/noodles) yield high margins, buffering against volatile seafood prices.</span><span class="zh-content"><strong>風險緩解：</strong> 低成本品項 (薯條/麵條) 利潤極高，可緩衝海鮮價格的劇烈波動。</span></li>
+                    <li><span class="en-content"><strong>Experience Curve:</strong> Plate-tracking software collects massive data, predicting exact prep-volumes to slash food waste (COGS).</span><span class="zh-content"><strong>經驗曲線：</strong> 空盤追蹤軟體收集大數據，精準預測備料量以大幅降低食物浪費 (COGS)。</span></li>
+                </ul>
+
+                <h2><span class="en-content">📈 BCG Matrix & Governance</span><span class="zh-content">📈 BCG 矩陣與治理機制</span></h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <ul class="styled-list">
+                            <li><span class="en-content"><strong>Cash Cow (Japan):</strong> Mature market, massive steady profits to fund global growth.</span><span class="zh-content"><strong>金牛 (日本)：</strong> 成熟市場，提供龐大穩定利潤以資助全球擴張。</span></li>
+                            <li><span class="en-content"><strong>Stars (USA/Taiwan):</strong> High growth/share. Receives heavy investment for tech-driven expansion (via direct FDI).</span><span class="zh-content"><strong>明星 (美國/台灣)：</strong> 高成長/高市佔。獲取大量投資進行擴張 (透過 100% 直營 FDI)。</span></li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <ul class="styled-list">
+                            <li><span class="en-content"><strong>Question Mark (China):</strong> High potential but low share. Currently divesting to stop bleeding.</span><span class="zh-content"><strong>問題兒童 (中國)：</strong> 潛力高但市佔低。目前正透過撤資 (Divestment) 迅速止血。</span></li>
+                            <li><span class="en-content"><strong>Internal R&D Governance:</strong> Core tech (AI cameras) built in-house to protect IP from rivals.</span><span class="zh-content"><strong>內部研發治理：</strong> 核心技術 (AI攝影機) 採內部研發，嚴格保護 IP 不被對手竊取。</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 4 -->
+            <section id="sec-geography">
+                <h1>
+                    <span class="en-content">4. Geographical Expansion (GE)</span>
+                    <span class="zh-content">4. 地理擴張策略 (GE)</span>
+                </h1>
+                
+                <div class="comparison-split" style="margin-bottom: 25px;">
+                    <div class="compare-side">
+                        <h3><span class="en-content">Transnational Strategy</span><span class="zh-content">跨國策略 (Transnational Strategy)</span></h3>
+                        <p><span class="en-content">Balances <strong>Local Responsiveness</strong> (adjusting menus for US tastes) with <strong>Global Cost Reduction</strong> (standardizing patented AI & automation worldwide).</span><span class="zh-content">完美平衡 <strong>在地回應</strong> (配合美國口味調整菜單) 與 <strong>全球成本降低</strong> (全球標準化專利 AI 與自動化設備)。</span></p>
+                    </div>
+                </div>
+
+                <h2><span class="en-content">🌐 Upstream Integration & Competitive Advantage</span><span class="zh-content">🌐 上游整合與競爭優勢</span></h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <h3><span class="en-content">Smart Aquaculture</span><span class="zh-content">智慧養殖 (KURA Fish Farm)</span></h3>
+                        <p><span class="en-content">Shifted from buyer to producer (Nov 2021). Uses AI aquaculture to guarantee stable, seasonal-independent premium supply.</span><span class="zh-content">從買家轉變為生產者 (2021年)。利用 AI 智慧養殖確保不受季節影響的頂級魚獲穩定供應。</span></p>
+                    </div>
+                    <div class="card">
+                        <h3><span class="en-content">Mobility Barriers</span><span class="zh-content">建立移動障礙</span></h3>
+                        <p><span class="en-content">The combination of integrated smart supply chains and patented tech ("Mr. Fresh") makes it incredibly hard for local rivals to copy.</span><span class="zh-content">整合式智慧供應鏈與專利技術 (鮮度君) 的結合，為當地競爭對手建立了極高的移動障礙。</span></p>
+                    </div>
+                    <div class="card">
+                        <h3><span class="en-content">Global Legitimacy</span><span class="zh-content">全球正當性與信任</span></h3>
+                        <p><span class="en-content">Prioritizing international certifications (e.g., Organic Hamachi) builds rapid trust with safety-conscious foreign consumers.</span><span class="zh-content">優先取得國際認證 (如有機青甘)，迅速建立重視食安的外國消費者信任。</span></p>
+                    </div>
+                </div>
+
+                <h2><span class="en-content">🗺️ Entry Mode & Governance in GE</span><span class="zh-content">🗺️ 地理擴張的進入模式與治理</span></h2>
+                <ul class="styled-list">
+                    <li><span class="en-content"><strong>Greenfield FDI Priority:</strong> Prefers building from scratch rather than acquiring. Reason: Asset Specificity. It's much easier to build a new store fitted for "Mr. Fresh" tech than retro-fitting an old restaurant.</span><span class="zh-content"><strong>首選綠地投資 (FDI)：</strong> 偏好從零建設而非收購。原因：資產專用性。新建一家能容納「鮮度君」系統的店，比改裝舊餐廳容易得多。</span></li>
+                    <li><span class="en-content"><strong>Strategic Alliances (Local):</strong> Partners with local fishing co-ops for regional revitalization, using long-term contracts to ensure steady supply and reliable producer income.</span><span class="zh-content"><strong>在地策略聯盟：</strong> 與當地漁業合作社合作促進地方創生，利用長期合約確保穩定供應與生產者收入。</span></li>
+                </ul>
+            </section>
+
+            <!-- Section 5 -->
+            <section id="sec-finance">
+                <h1>
+                    <span class="en-content">5. Corporate Life Cycle, Finance, and ESG</span>
+                    <span class="zh-content">5. 企業生命週期、財務檢視與 ESG</span>
+                </h1>
+                
+                <h2><span class="en-content">🔄 Lifecycle & Business Model</span><span class="zh-content">🔄 生命週期與商業模式</span></h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <ul class="styled-list">
+                            <li><span class="en-content"><strong>Stage:</strong> "Expansion & Scaling" (Ticker: 2754.TW). Stable revenue/dividend growth.</span><span class="zh-content"><strong>階段：</strong> 「擴張與規模化階段」(2754.TW)。穩定的營收與股利成長。</span></li>
+                            <li><span class="en-content"><strong>"Mutempo" Moat:</strong> Rejects 4 artificial additives. High cost, but creates an irreplicable brand asset.</span><span class="zh-content"><strong>「無添加」護城河：</strong> 拒絕4大人工添加物。成本高，但建立不可複製的品牌資產。</span></li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <ul class="styled-list">
+                            <li><span class="en-content"><strong>Labor Leverage:</strong> Tech-enabled operations (robots/conveyors) protect profit margins from labor shortages.</span><span class="zh-content"><strong>勞動槓桿：</strong> 科技賦能營運 (機器人/輸送帶) 保護利潤率免受缺工影響。</span></li>
+                            <li><span class="en-content"><strong>Pricing Power:</strong> Gamification (Bikkura Pon) grants strong pricing power against food inflation.</span><span class="zh-content"><strong>定價能力：</strong> 遊戲化行銷賦予強大的定價能力以對抗食品通膨。</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h2><span class="en-content">💰 Financial Examination & Forecast</span><span class="zh-content">💰 財務檢視與未來預測</span></h2>
+                <div class="grid-3">
+                    <div class="card">
+                        <h3><span class="en-content">Record Revenues</span><span class="zh-content">營收創高</span></h3>
+                        <p><span class="en-content">Driven by robust Taiwan domestic demand, hitting a historic NT$5.71B in FY2025.</span><span class="zh-content">受惠強勁內需，2025年營收創下歷史新高 (新台幣 57.1 億元)。</span></p>
+                    </div>
+                    <div class="card">
+                        <h3><span class="en-content">Shanghai Exit</span><span class="zh-content">退出上海止血</span></h3>
+                        <p><span class="en-content">Pragmatic decision to completely withdraw stops heavy bleeding (NT$61M loss Q1 2025), driving stock up >4%.</span><span class="zh-content">務實全面撤出上海以止住嚴重虧損 (Q1虧損6100萬)，市場高度認可帶動股價上漲 >4%。</span></p>
+                    </div>
+                    <div class="card">
+                        <h3><span class="en-content">Capital Allocation</span><span class="zh-content">資本配置</span></h3>
+                        <p><span class="en-content">Retaining working capital to penetrate Taiwan Tier-2 cities and prepare for SE Asian entry (via joint ventures).</span><span class="zh-content">保留營運資金以滲透台灣二線城市，並準備(透過合資)進軍東南亞市場。</span></p>
+                    </div>
+                </div>
+
+                <h2><span class="en-content">🌱 ESG Sustainability Value</span><span class="zh-content">🌱 ESG 永續價值創造</span></h2>
+                <ul class="styled-list">
+                    <li><span class="en-content"><strong>Environmental (E):</strong> Comprehensive GHG checks. Partnering for EV chargers to cut Scope 3 emissions.</span><span class="zh-content"><strong>環境 (E)：</strong> 全面溫室氣體盤查。合作建置電動車充電站以降低範疇三排放。</span></li>
+                    <li><span class="en-content"><strong>Social (S) - Wages:</strong> Clarified that 88% part-time ratio skews average data; full-time pay is actually upper-middle tier.</span><span class="zh-content"><strong>社會 (S) - 薪資觀感：</strong> 澄清 88% 兼職比例拉低了平均數據，全職薪資實居業界中上。</span></li>
+                    <li><span class="en-content"><strong>Social (S) - DE&I:</strong> Industry benchmark for inclusive workplaces (disabilities), named Taipei "Model Enterprise".</span><span class="zh-content"><strong>社會 (S) - 多元共融：</strong> 建立身心障礙友善職場標竿，榮獲台北市「模範企業」。</span></li>
+                </ul>
+            </section>
+
+            <!-- Section 6 -->
+            <section id="sec-challenges">
+                <h1>
+                    <span class="en-content">6. Future Challenges & Suggestions</span>
+                    <span class="zh-content">6. 未來挑戰與建議</span>
+                </h1>
+                
+                <h2><span class="en-content">⚠️ Internal Risks & Market Threats</span><span class="zh-content">⚠️ 內部風險與市場威脅</span></h2>
+                <div class="grid-2">
+                    <div class="card" style="border-left: 4px solid var(--accent-red);">
+                        <h3><span class="en-content">Organizational Inertia (Key Risk)</span><span class="zh-content">組織慣性 (核心風險)</span></h3>
+                        <p><span class="en-content">While agency problems are moderate, expansion brings rigidity. Over-reliance on existing models slows responses to digital trends & food preference shifts.</span><span class="zh-content">代理問題雖輕，但擴張帶來僵化。過度依賴現有模式，恐導致對數位趨勢與飲食偏好改變反應遲鈍。</span></p>
+                    </div>
+                    <div class="card" style="border-left: 4px solid var(--primary-blue);">
+                        <h3><span class="en-content">Market Headwinds</span><span class="zh-content">市場逆風</span></h3>
+                        <p><span class="en-content">Rising COGS (labor/inflation), intense local competition, and severe Liability of Foreignness (LOF) in international expansion.</span><span class="zh-content">營運成本飆升(缺工/通膨)、激烈競爭，以及國際擴張中嚴峻的外國人負債 (LOF) 挑戰。</span></p>
+                    </div>
+                </div>
+
+                <h2><span class="en-content">💡 4 Strategic Suggestions</span><span class="zh-content">💡 四大策略建議</span></h2>
+                <div class="grid-4">
+                    <div class="card">
+                        <h3><span class="en-content">1. Strengthen Innovation</span><span class="zh-content">1. 強化創新</span></h3>
+                        <p><span class="en-content">Deploy AI for personalized menu recommendations to deepen customer engagement.</span><span class="zh-content">利用 AI 進行個人化菜單推薦，深化顧客黏著度。</span></p>
+                    </div>
+                    <div class="card">
+                        <h3><span class="en-content">2. Accelerate Localization</span><span class="zh-content">2. 加速在地化</span></h3>
+                        <p><span class="en-content">Ditch full standardization; craft region-specific menus to balance global efficiency & local responsiveness.</span><span class="zh-content">放棄全面標準化；打造區域專屬菜單，平衡全球效率與在地回應性。</span></p>
+                    </div>
+                    <div class="card">
+                        <h3><span class="en-content">3. Enhance ESG</span><span class="zh-content">3. 提升 ESG</span></h3>
+                        <p><span class="en-content">Drive sustainable sourcing and energy efficiency to attract younger consumers & meet regulations.</span><span class="zh-content">推動永續採購與能源效率，以吸引年輕客群並符合未來法規。</span></p>
+                    </div>
+                    <div class="card">
+                        <h3><span class="en-content">4. Reduce Inertia</span><span class="zh-content">4. 降低慣性</span></h3>
+                        <p><span class="en-content">Foster internal agile culture & decentralized decision-making to prevent structural rigidity.</span><span class="zh-content">培養內部敏捷文化與去中心化決策，防止結構性僵化。</span></p>
+                    </div>
+                </div>
+
+                <div class="highlight-banner">
+                    <h3><span class="en-content">Final Strategic Insight</span><span class="zh-content">最終策略洞察</span></h3>
+                    <p><span class="en-content"><strong>Conclusion:</strong> Kura Sushi’s long-term dominance demands continuous transformation. Success hinges on flawlessly balancing Efficiency, Innovation, Global Expansion, Local Responsiveness, and Sustainability.</span><span class="zh-content"><strong>結論：</strong> 藏壽司的長期霸主地位需要持續轉型。未來的成功取決於能否完美平衡「效率」、「創新」、「全球擴張」、「在地回應」與「永續發展」。</span></p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Academic Footer -->
+    <footer id="footer">
+        <div class="en-content">
+            <h3>International Business Term Project: Strategic Management Analysis</h3>
+            <div class="footer-grid">
+                <div>
+                    <p><strong>Institution:</strong> International Business Department</p>
+                    <p><strong>Advisor:</strong> Prof. Lolo</p>
+                    <p><strong>Date:</strong> Spring 2026</p>
+                </div>
+                <div>
+                    <p><strong>Project Team Members:</strong></p>
+                    <div class="team-list">
+                        <span class="team-member">Alice (112212031)</span>
+                        <span class="team-member">Delia (112212030)</span>
+                        <span class="team-member">Tarastra (112212011)</span>
+                        <span class="team-member">Gisele (112212051)</span>
+                        <span class="team-member">Vivian (112212052)</span>
+                        <span class="team-member">Vicky (112212060)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="zh-content">
+            <h3>國際企業期末專題報告：策略管理分析</h3>
+            <div class="footer-grid">
+                <div>
+                    <p><strong>系所單位：</strong> 國際企業學系</p>
+                    <p><strong>指導教授：</strong> Prof. Lolo</p>
+                    <p><strong>日期：</strong> 2026年 春季</p>
+                </div>
+                <div>
+                    <p><strong>專題小組成員：</strong></p>
+                    <div class="team-list">
+                        <span class="team-member">Alice (112212031)</span>
+                        <span class="team-member">Delia (112212030)</span>
+                        <span class="team-member">Tarastra (112212011)</span>
+                        <span class="team-member">Gisele (112212051)</span>
+                        <span class="team-member">Vivian (112212052)</span>
+                        <span class="team-member">Vicky (112212060)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive JavaScript -->
+    <script>
+        const body = document.body;
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+        const footer = document.getElementById('footer');
+        const themeBtn = document.getElementById('theme-btn');
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('nav a');
+
+        // Toggle Sidebar
+        function toggleSidebar() {
+            if (window.innerWidth <= 1024) {
+                sidebar.classList.toggle('mobile-open');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                mainContent.classList.toggle('expanded');
+                footer.classList.toggle('expanded');
+            }
+        }
+
+        // Close sidebar on mobile link click
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 1024) sidebar.classList.remove('mobile-open');
+            });
+        });
+
+        // Toggle Language
+        function toggleLanguage() {
+            if (body.classList.contains('lang-en')) {
+                body.classList.replace('lang-en', 'lang-zh');
+            } else {
+                body.classList.replace('lang-zh', 'lang-en');
+            }
+        }
+
+        // Toggle Theme
+        function toggleTheme() {
+            if (body.classList.contains('theme-light')) {
+                body.classList.replace('theme-light', 'theme-dark');
+                themeBtn.innerHTML = '☀️ Light';
+            } else {
+                body.classList.replace('theme-dark', 'theme-light');
+                themeBtn.innerHTML = '🌙 Dark';
+            }
+        }
+
+        // Window resize handler
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 1024) sidebar.classList.remove('mobile-open');
+        });
+        
+        // Active Sidebar Link Highlight on Scroll
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (scrollY >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').substring(1) === current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

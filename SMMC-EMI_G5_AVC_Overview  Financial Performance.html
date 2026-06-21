@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asia Vital Components 奇鋐科技</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {}
+            }
+        }
+    </script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* 基礎佈局與動畫 */
+        html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; }
+        
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        
+        /* 自訂滾動條 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 3px; }
+        .dark ::-webkit-scrollbar-thumb { background: #555; }
+
+        /* 發光與漸變動畫 */
+        @keyframes glowArrow {
+            0% { filter: drop-shadow(0 0 2px rgba(74,222,128,0.4)); transform: translateX(0); }
+            50% { filter: drop-shadow(0 0 8px rgba(74,222,128,0.9)); transform: translateX(5px); }
+            100% { filter: drop-shadow(0 0 2px rgba(74,222,128,0.4)); transform: translateX(0); }
+        }
+        .animate-glow-arrow {
+            animation: glowArrow 2s infinite ease-in-out;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 圖表容器 */
+        .chart-container { position: relative; height: 320px; width: 100%; }
+        
+        /* 側邊欄過渡 */
+        #sidebar { transition: transform 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="font-sans antialiased text-gray-900 bg-gray-50 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300">
+
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- Sidebar -->
+        <aside id="sidebar" class="flex-shrink-0 w-72 flex flex-col border-r bg-white border-gray-200 dark:bg-gray-800 dark:border-gray-700 fixed md:static h-full z-40 shadow-xl md:shadow-none transform transition-transform duration-300 translate-x-0">
+            <div class="h-20 flex items-center justify-between px-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
+                <span class="font-bold text-gray-500 tracking-wider">SMMC-EMI_G5_TP0</span>
+                <button onclick="toggleMenu()" class="md:hidden p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700" id="closeMenuBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+                <button onclick="toggleMenu()" class="hidden md:block p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="flex-1 overflow-y-auto py-4">
+                <div id="menu-title" class="px-4 mb-2 text-sm font-semibold text-gray-400 uppercase tracking-wider">目錄</div>
+                <nav id="nav-container" class="space-y-1 px-2"></nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col h-full overflow-hidden relative">
+            
+            <!-- Header -->
+            <header class="h-20 flex-shrink-0 flex items-center justify-between px-6 lg:px-10 border-b z-30 transition-colors duration-300 bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-800">
+                <div class="flex items-center flex-1 min-w-0">
+                    <button onclick="toggleMenu()" class="mr-4 p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 block md:hidden" id="openMenuBtn" style="display: none;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                    </button>
+                    <div class="flex flex-col sm:flex-row sm:items-center min-w-0">
+                        <div class="bg-blue-900 text-white px-3 py-1 font-extrabold tracking-widest text-lg rounded-sm mr-4 flex-shrink-0 shadow-sm border border-blue-800">AVC</div>
+                        <div>
+                            <h1 id="site-title" class="text-xl sm:text-2xl lg:text-3xl font-black text-gray-900 dark:text-white truncate"></h1>
+                            <p id="stock-code" class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-medium tracking-wide"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-4 flex-shrink-0 ml-4">
+                    <a href="https://www.avc.co/zh-tw/" target="_blank" rel="noreferrer" class="hidden sm:flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full font-medium transition-colors text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+                        <span class="hidden lg:inline">Official Site</span>
+                    </a>
+                    <button onclick="toggleLang()" class="flex items-center gap-2 px-3 sm:px-4 py-2 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-800/50 text-blue-700 dark:text-blue-300 rounded-full font-bold transition-colors text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+                        <span id="lang-btn-text">EN</span>
+                    </button>
+                    <button onclick="toggleTheme()" class="p-2.5 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors" id="theme-btn">
+                        <!-- Icon injected via JS -->
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div id="main-scroll" class="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900 scroll-smooth">
+                <div class="max-w-6xl mx-auto px-6 py-12 lg:px-12">
+                    
+                    <div class="mb-10 text-center">
+                        <h1 id="chapter-title" class="text-4xl lg:text-5xl font-black text-gray-900 dark:text-white tracking-tight"></h1>
+                        <div class="w-24 h-1.5 bg-blue-600 mx-auto mt-6 rounded-full"></div>
+                    </div>
+                    
+                    <div id="chapter-content" class="min-h-[50vh]">
+                        <!-- Dynamic Content Inject Here -->
+                    </div>
+
+                    <div class="mt-20 pt-8 border-t border-gray-200 dark:border-gray-800 flex justify-between items-center pb-12">
+                        <button onclick="prevChapter()" id="btn-prev" class="flex items-center px-6 py-3 rounded-full font-semibold transition-all bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 shadow-sm hover:shadow border border-gray-200 dark:border-gray-700 hover:border-blue-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" class="mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                            <span id="text-prev">上一章</span>
+                        </button>
+                        <button onclick="nextChapter()" id="btn-next" class="flex items-center px-6 py-3 rounded-full font-semibold transition-all bg-blue-600 text-white shadow-md hover:bg-blue-700 hover:shadow-lg">
+                            <span id="text-next">下一章</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" class="ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        // --- 翻譯資料與數據 ---
+        const dict = {
+            zh: {
+                siteTitle: "奇鋐科技股份有限公司(Asia Vital Components)",
+                stockCode: "股票代號: 3017",
+                nav: ["一、近期新聞", "二、企業背景", "三、願景、使命與價值觀", "四、組織架構與經營團隊", "五、產品組合與發展藍圖", "六、財務績效", "七、參考文獻"],
+                prev: "上一章",
+                next: "下一章",
+                menu: "目錄",
+                read_more: "閱讀全文",
+                
+                ch1_n1_tag: "Technology Analyst", ch1_n1_date: "2025.10.02",
+                ch1_n1_title: "奇鋐科技做什麼的：受惠 AI 散熱需求強勁，ASIC水冷模組成新成長動能",
+                ch1_n1_desc: "隨 AI 運算散熱由氣冷轉向液冷，奇鋐（3017）憑藉機箱、快接頭與水冷板的垂直整合優勢，切入 NVIDIA GB200 冷板（市佔近 50%），在高達 35% 毛利率帶動下，預期 2025 年 AI 營收翻倍，帶動獲利創新高。",
+                ch1_n2_tag: "Market Trend", ch1_n2_date: "2026.03.01",
+                ch1_n2_title: "重磅！黃仁勳背書「太空 AI 需要更多散熱」 奇鋐、雙鴻等跟著衝一波",
+                ch1_n2_desc: "輝達 Hopper晶片正式入太空，黃仁勳強調在缺乏空氣對流的環境下，散熱傳導板用量將更龐大。剖析太空環境中高達 120 度的熱挑戰，台廠奇鋐、雙鴻將憑精密導熱技術迎來新波增長，跨入航太 AI 新藍海。",
+                
+                ch2_cards: [
+                    { id: 't1', year: "1991－1996", tag: "草創扎根期", desc: "1991 年成立，初期專注於 CPU 散熱器（Heat Sink）與直流風扇之研發與製造。成功進入品牌 PC 供應鏈，成為台灣主要的散熱元件供應商。" },
+                    { id: 't2', year: "1997－2002", tag: "技術跨越與資本市場期", desc: "1997 年與日本古河電氣工業技術合作並成立合資公司（後引進熱導管生產線）。2002 年 9 月正式於台灣證券交易所掛牌上市（代號：3017）。" },
+                    { id: 't3', year: "2003－2015", tag: "全球化佈局與產品多元化期", desc: "先後於中國武漢、深圳、東莞大規模設廠。產品線由單一元件擴展至機箱、轉軸及系統組裝。垂直整合成為具備「散熱、機構、電子」整合能力的解決方案提供者。" },
+                    { id: 't4', year: "2016－2022", tag: "高階應用與技術轉型期", desc: "成功切入 5G 基地台與高階伺服器市場。技術突破領先業界量產 3D VC（三維均熱板）。營收佔比逐年大幅提升，毛利率結構轉向高值化。" },
+                    { id: 't5', year: "2023－2026", tag: "AI 液冷與地緣產能韌性期", desc: "啟動越南大規模產能移轉，建立中國以外之第二核心供應基地。針對 AI 伺服器開發水冷板及 CDU，獲全球主流 AI 晶片認證。2025 年獲利創歷史新高，確立 AI 散熱領導地位。" }
+                ],
+                
+                ch3_vision_title: "願景 - To Be", ch3_mission_title: "使命 - To Do", ch3_values_title: "核心價值觀 - To Guide",
+                ch3_vision: "成為機構及散熱產業的領導者，持續為客戶創造長期價值，成就客戶。",
+                ch3_mission: ["以成就客戶為導向，以誠信負責為本", "專注提供全方位散熱解決方案", "追求永續經營與企業公民責任"],
+                ch3_values: [
+                    { id: 'v1', title: "成就客戶", desc: "奇鋐以客戶爲中心，實時響應客戶的需求，爲客戶提供具有競爭力的產品和服務，持續創造長期價值。通過不斷提升核心競爭力，與客戶共同成長。" },
+                    { id: 'v2', title: "誠信負責", desc: "在做出承諾之前需要清楚地思考，一旦做出了承諾，就要履行它，且盡可能第一次就做對。奇鋐堅持通過誠信和責任贏得客戶的信任和尊重。" },
+                    { id: 'v3', title: "熱忱毅力", desc: "奇鋐的成員必須是熱愛自己的工作、生活和家庭，不斷學習，並不斷追求自我成長的夥伴。要勇敢地克服困難和障礙，無所畏懼，努力履行對客戶的承諾。" },
+                    { id: 'v4', title: "開放創新", desc: "奇鋐以開放的心態擁抱新概念，並根據客戶當前和未來的需求，我們在先進的技術、產品、解決方案、商業模式和流程方面不斷的進行創新。" },
+                    { id: 'v5', title: "團隊合作", desc: "奇鋐的成員們共同實踐相同的價值觀和企業文化，實現團隊合作與互相支持。我們一起舉杯共慶慶祝成功，並在失敗中拼盡全力拯救彼此。" }
+                ],
+                
+                ch4_org1: "董事會 / 委員會", ch4_org2: "董事長 / 總經理 (沈慶行)", ch4_org3: ["產品事業處", "營銷事業處", "中央支援單位"],
+                ch4_desc1: "奇鋐的組織設計屬於董事會治理下的功能分工架構，上層由董事會與董事長/總經理主導，下層再分成產品事業、營銷事業與中央支援單位。這種架構代表公司同時重視決策集中與部門分工。",
+                ch4_desc2: "除了核心事業處，還設有品保、財會、人資、資訊等支援單位。薪酬、提名、併購、審計與永續委員會顯示其董事會治理制度完整，重視監督與風險控管。",
+                ch4_desc3: "經營團隊集中度高，董事長沈慶行兼任總經理，副總陳易成與黃祖模也具董事身份，代表經營層與治理層連結緊密，有利決策速度，但也反映權力較為集中。",
+                ch4_desc4: "奇鋐的組織架構兼具「董事會監督」與「經營團隊執行」兩層機制，並透過事業處與功能部門分工來支援營運，有助於提升跨部門協調效率，也反映公司在成長過程中需要兼顧治理、專業分工與整體控制。",
+                
+                ch5_p1: "一、主要產品線",
+                ch5_lines: [
+                    { t: "散熱產品與解決方案", d: "風扇系列、散熱器與傳導元件（熱管/熱板）、熱交換與液冷設備。涵蓋自然對流至液體冷卻（1W~105W基礎能力）。" },
+                    { t: "機箱機櫃產品", d: "針對 PC 系統與伺服器提供客製化規格，並導入自動化生產以穩定品質與降低成本。" },
+                    { t: "轉軸與機構件 (富士達)", d: "開發具高變形度與高可靠度的轉軸(Hinge)與滑軌。應用於3C產品、工業及醫療設備。" },
+                    { t: "系統與周邊", d: "攝像模組(CCM/WCM)、觸控面板，以及提供從「組裝、測試、程式預載到包裝出貨」的整機系統組裝一條龍服務。" }
+                ],
+                ch5_p2: "二、2025年產品淨銷售額佔比與應用分佈",
+                ch5_chart1_title: "依「產品線」營收佔比",
+                ch5_chart2_title: "依「終端應用」營收佔比（伺服器佔約52%，晶片應用)",
+                ch5_p3: "三、產品路線圖 (Roadmap) 與未來展望",
+                rm1_title: "1. AI散熱升級與水冷擴產（核心成長動能）",
+                rm1_desc: "傳統氣冷已無法滿足高效能 AI 伺服器（GPU / ASIC）需求，液冷為未來主流趨勢。奇鋐正大幅擴充水冷解決方案，水冷產品營收比重持續提升，成為逐季成長的強大動能。",
+                rm1_air_label: "氣冷 (Air Cooling)", rm1_liq_label: "水冷 (Liquid Cooling)",
+                rm1_tooltip_air: "氣冷極限：1000W\n(如 NVIDIA B200 氣冷版)\n溫度約 55-71°C\n長時高密度運算受限",
+                rm1_tooltip_liq: "液冷支援：1200W ~ 1500W+\n(如開放式/浸沒式水冷)\n溫度約 46-54°C (降17°C)\n整體效能提升 17%",
+                rm2_title: "2. 綠色環保與先進散熱工藝",
+                rm2_desc: "持續發展「鰭片嵌合」、「鋁擠壓合」與「熱管緊配」等技術。在異類金屬（銅/鋁）結合時，逐步淘汰傳統電鍍與焊接，改採「混合鑲嵌」技術，在降低熱阻、擴大散熱面積的同時，高度符合綠色環保(ESG)規範。",
+                rm2_old_title: "傳統製程", rm2_old_list: ["電鍍與焊接接合", "較高熱阻", "碳排與環境污染較高"],
+                rm2_new_title: "混合鑲嵌技術 (新世代)", rm2_new_list: ["鰭片嵌合、鋁擠壓合", "大幅降低熱阻、提升面積", "無鉛/無電鍍，高度符合 ESG"],
+                rm3_title: "3. 高度垂直整合（Turnkey Solution）",
+                rm3_desc: "路線圖朝向「整機散熱方案」發展，不再侷限於單一元件。利用堅強的熱流模擬能力（STAR-LT、CFD-RC等），整合自家的機箱、轉軸與散熱模組，提供具法規認證的系統級產品。",
+                rm3_flow1: "單一元件/模組", rm3_flow1_sub: "風扇、熱板、冷卻分配單元(CDU)",
+                rm3_flow2: "伺服器內部整合", rm3_flow2_sub: "晶片冷板、管線、機構件",
+                rm3_flow3: "機櫃端液冷鏈路", rm3_flow3_sub: "機櫃系統、盲插快接頭、分流管",
+                rm3_turnkey: "一站式整機散熱方案", rm3_apps: "涵蓋領域：電腦、通訊、車用、能源",
+                
+                ch6_c1_title: "營業收入趨勢",
+                ch6_c1_desc: "公司在 2021 到 2023 年穩健成長，2025 年 AI 散熱在全球的需求大增，公司營收一舉突破千億，在 2024 到 2025 年間快速成長成長近乎兩倍，顯示出公司具備敏捷的市場預測能力，能精準判斷市場趨勢，搶佔 AI 基礎建設市佔率。",
+                ch6_c2_title: "獲利能力 (A)：毛利率與營益率",
+                ch6_c2_desc: "由營業利益率可看出公司的管理與營運效率，營業利益率越高，代表公司管理能力越強。奇鋐的毛利率穩健成長提升，同時營業利益率從 2021 年的 10.2% 升至 2025 年的 19.7%，可看出這家公司本業的賺錢能力，內部控制能力高，營收成長近三倍但內部控管並未因此鬆懈。",
+                ch6_c3_title: "獲利能力 (B)：EPS 與 ROE 表現",
+                ch6_c3_desc: "公司不僅是「營收變大」，更是「越賺越有效率」。毛利率與營益率雙雙創下新高，代表高毛利的 AI 散熱產品出貨比重拉高。EPS 暴增至 49.17 元，搭配逼近 50% 的超高 ROE，顯示公司為股東創造獲利的能力已達到巔峰水準。",
+                ch6_c4_title: "經營能力",
+                ch6_c4_desc: "在營收巨幅成長的背景下，公司的「應收帳款週轉率」在 2025 年大幅跳升至 14.03 次，顯示客戶付款非常乾脆，公司的收款能力與現金轉換循環極佳（這在 AI 伺服器供應鏈中尤為重要）。存貨週轉率雖在 2024 年略降，但 2025 年已回穩，整體資產運用效率保持健康水準。",
+                ch6_c5_title: "財務結構：負債比率與權益比率",
+                ch6_c5_desc: "作為硬體製造與快速擴張的企業，維持在 60% 至 70% 左右的負債比率屬於產業常態。值得注意的是，即便經歷爆發性成長，公司的負債比率不增反降（從 72.31% 降至 68.42%），這意味著賺進的巨額淨利有效充實了股東權益，讓財務體質在擴張中變得更加穩健。",
+                ch6_c6_title: "償債能力",
+                ch6_c6_desc: "流動比率皆維持在 100% 以上，代表短期資產足以覆蓋短期負債。速動比率在 2024-2025 年略微下滑，研判是為了應對 AI 龐大的訂單需求，預先備足了較多的原物料與零組件。整體利息保障倍數依然充裕，短期內無債務違約風險。",
+                ch6_c7_title: "股價趨勢 (該年度最後交易日收盤價)",
+                ch6_c7_desc: "股價從 88.2 元飆升至 1510 元，漲幅高達 17 倍，這是「盈餘成長 (EPS)」與「估值提升 (PE)」雙擊的結果。2025 年公司用高達 49.17 元的 EPS 兌現了市場期待，使得即便股價站上 1500 元，本益比反而回落至相對健康的 17.6 倍，是一段極其經典的成長股飆升軌跡。",
+                
+                chart_rev: "營業收入 (億元)", chart_gm: "毛利率 (%)", chart_om: "營益率 (%)", chart_eps: "EPS (元)",
+                chart_roe: "ROE (%)", chart_debt: "負債比率 (%)", chart_eq: "權益比率 (%)", chart_price: "股價 (元)",
+                th_year: "年份", th_inv: "存貨週轉率(次)", th_ar: "應收帳款週轉率(次)", th_asset: "總資產週轉率(次)",
+                th_cr: "流動比率(%)", th_qr: "速動比率(%)", th_icr: "利息保障倍數",
+                
+                ch7_links: [
+                    { title: "Fugle 富果：奇鋐營運分析", url: "https://blog.fugle.tw/post/avc-analysis" },
+                    { title: "經濟日報：黃仁勳背書「太空 AI 需要更多散熱」", url: "https://money.udn.com/money/story/5612/9352805" },
+                    { title: "奇鋐科技官方網站", url: "https://www.avc.co/zh-tw/" },
+                    { title: "台視財經：奇鋐相關報導", url: "https://www.ttv.com.tw/finance/view/012026271042AF7E62436C584C65A9F476C8AE62D3446BA3/588" },
+                    { title: "MoneyDJ 理財網：奇鋐公司資料", url: "https://www.mg21.com/asiavital.html" },
+                    { title: "中央社 CNA：奇鋐相關新聞", url: "https://www.cna.com.tw/news/afe/202603113006.aspx" },
+                    { title: "富邦證券 e01：奇鋐財務資料", url: "https://fubon-ebrokerdj.fbs.com.tw/z/zc/zca/zca_3017.djhtm" },
+                    { title: "產業參考資料 (Reurl)", url: "https://reurl.cc/2aLWea" },
+                    { title: "奇鋐公司組織經營團隊 (PDF)", url: "https://www.avc.co/Portals/0/zh-tw/FileUpload/%E6%8A%95%E8%B3%87%E4%BA%BA%E5%B0%88%E5%8D%80/%E5%85%AC%E5%8F%B8%E7%B5%84%E7%B9%94%E7%B6%93%E7%87%9F%E5%9C%98%E9%9A%8A/CompanyCorps.pdf" },
+                    { title: "經濟日報：奇鋐2026年3月法說會", url: "https://money.udn.com/money/story/5612/9374608" },
+                    { title: "自由時報：散熱供應鏈新聞", url: "https://ec.ltn.com.tw/article/breakingnews/5366845" },
+                    { title: "方格子 Vocus：奇鋐分析 (1)", url: "https://vocus.cc/article/689dea80fd897800012d137c" },
+                    { title: "方格子 Vocus：奇鋐分析 (2)", url: "https://vocus.cc/article/690a7a2cfd89780001c2f204" },
+                    { title: "公開資訊觀測站", url: "https://mopsov.twse.com.tw/mops/web/t51sb02_q1" }
+                ]
+            },
+            en: {
+                siteTitle: "Asia Vital Components Co., Ltd.",
+                stockCode: "Stock Code: 3017",
+                nav: ["1. Recent News", "2. Corporate Background", "3. Vision, Mission & Values", "4. Org Structure & Management", "5. Product Mix & Roadmap", "6. Financial Performance", "7. References"],
+                prev: "Previous",
+                next: "Next",
+                menu: "Menu",
+                read_more: "Read Full Article",
+                
+                ch1_n1_tag: "Technology Analyst", ch1_n1_date: "2025.10.02",
+                ch1_n1_title: "What does AVC do? Strong AI cooling demand makes ASIC liquid cooling a new growth driver.",
+                ch1_n1_desc: "As AI computing shifts from air to liquid cooling, AVC leverages its vertical integration in chassis, quick disconnects, and cold plates to enter the NVIDIA GB200 cold plate market. Driven by high 35% gross margins, AI revenue is expected to double in 2025.",
+                ch1_n2_tag: "Market Trend", ch1_n2_date: "2026.03.01",
+                ch1_n2_title: "Breaking! Jensen Huang endorses 'Space AI needs more cooling', boosting AVC and Auras.",
+                ch1_n2_desc: "As NVIDIA's Hopper chip enters space, Jensen Huang emphasizes that without air convection, the need for thermal conduction plates will be massive. Taiwanese firms like AVC and Auras will see a new wave of growth in aerospace AI.",
+                
+                ch2_cards: [
+                    { id: 't1', year: "1991－1996", tag: "Foundation Phase", desc: "Established in 1991, initially focusing on CPU heat sinks and DC fans. Successfully entered the brand PC supply chain, becoming a major thermal component supplier in Taiwan." },
+                    { id: 't2', year: "1997－2002", tag: "Tech Leap & IPO Phase", desc: "Partnered with Furukawa Electric (Japan) in 1997. Officially listed on the Taiwan Stock Exchange (Code: 3017) in September 2002." },
+                    { id: 't3', year: "2003－2015", tag: "Global Expansion & Diversification", desc: "Established large factories in Wuhan, Shenzhen, and Dongguan. Expanded from components to chassis, hinges, and system assembly. Became a Total Solution Provider." },
+                    { id: 't4', year: "2016－2022", tag: "High-End App & Transformation", desc: "Entered 5G base station and high-end cloud datacenter markets. Led the industry in mass-producing 3D VC (Vapor Chambers). Revenue shifted towards high-value products." },
+                    { id: 't5', year: "2023－2026", tag: "AI Liquid Cooling & Resilience", desc: "Shifted production to Vietnam (V1-V8) as a second core base. Developed cold plates and CDUs for AI servers, certified by mainstream AI platforms. EPS reached record highs in 2025." }
+                ],
+                
+                ch3_vision_title: "Vision - To Be", ch3_mission_title: "Mission - To Do", ch3_values_title: "Core Values - To Guide",
+                ch3_vision: "To become the leader in the mechanical and thermal industry, continuously creating long-term value for customers and enabling their success.",
+                ch3_mission: ["Customer-oriented and built on integrity and responsibility.", "Dedicated to providing comprehensive thermal solutions.", "Pursuing sustainable operations and corporate citizenship."],
+                ch3_values: [
+                    { id: 'v1', title: "Customer Success", desc: "Customer-centric, responding to needs in real-time, providing competitive products, and creating long-term value to grow together with clients." },
+                    { id: 'v2', title: "Integrity & Responsibility", desc: "Think clearly before making commitments, fulfill them once made, and get it right the first time. We earn trust through integrity." },
+                    { id: 'v3', title: "Passion & Perseverance", desc: "Love our work, life, and family. Keep learning and overcoming obstacles fearlessly to fulfill our promises to customers." },
+                    { id: 'v4', title: "Open Innovation", desc: "Embrace new concepts and innovate constantly in technology, products, solutions, business models, and processes based on client needs." },
+                    { id: 'v5', title: "Teamwork", desc: "Practice shared values and culture. Support each other to achieve success, celebrate together, and do our utmost to save each other in failure." }
+                ],
+                
+                ch4_org1: "Board of Directors / Committees", ch4_org2: "Chairman / President (Shen Ching-Hang)", ch4_org3: ["Product Units", "Sales Units", "Central Support"],
+                ch4_desc1: "AVC's organizational design is a functional structure under board governance. The upper level is led by the Board and Chairman/President, while the lower level is divided into Product, Sales, and Support units.",
+                ch4_desc2: "Beyond core units, there are QA, Finance, HR, and IT. Committees like Remuneration, Nomination, M&A, Audit, and Sustainability show robust board governance and risk control.",
+                ch4_desc3: "Management is highly concentrated. Chairman Shen serves as President, and VP Chen and VP Huang are also directors, indicating tight integration between management and governance.",
+                ch4_desc4: "This structure balances board supervision and management execution, utilizing divisions to support operations, enhancing cross-departmental efficiency and overall control during growth." ,
+                
+                ch5_p1: "I. Main Product Lines",
+                ch5_lines: [
+                    { t: "Thermal Solutions", d: "Fans, heat pipes, vapor chambers, liquid cooling (1W to 105W cooling capacity)." },
+                    { t: "Chassis & Cabinets", d: "Custom chassis/cabinets for PCs and servers, utilizing automated production." },
+                    { t: "Hinges & Mechanisms", d: "High-deformation, highly reliable hinges/rails for 3C and industrial equipment." },
+                    { t: "Systems & Peripherals", d: "Camera modules (CCM), touch panels, and integrated full-system assembly." }
+                ],
+                ch5_p2: "II. 2025 Revenue Mix & Application Distribution",
+                ch5_chart1_title: "Revenue by Product Line",
+                ch5_chart2_title: "Revenue by End Application (Server ~52%, Chip Apps)",
+                ch5_p3: "III. Product Roadmap & Future Outlook",
+                rm1_title: "1. AI Cooling Upgrade & Liquid Expansion",
+                rm1_desc: "Traditional air cooling is insufficient for high-end AI servers (GPU/ASIC). Liquid cooling is the trend. AVC is vastly expanding liquid solutions, making it a continuous quarter-by-quarter growth engine.",
+                rm1_air_label: "Air Cooling", rm1_liq_label: "Liquid Cooling",
+                rm1_tooltip_air: "Max TDP: 1000W\n(e.g., NVIDIA B200 Air)\nTemp: 55-71°C\nLimited for sustained high-density",
+                rm1_tooltip_liq: "Support: 1200W ~ 1500W+\n(Open-loop / Immersion)\nTemp: 46-54°C (Drop by 17°C)\nPerf: +17% boost",
+                rm2_title: "2. Green Tech & Advanced Manufacturing",
+                rm2_desc: "Developing fin bonding, aluminum extrusion, and heat pipe fitting. Phasing out traditional plating and welding for hybrid embedding, reducing thermal resistance, expanding surface area, and strictly meeting ESG norms.",
+                rm2_old_title: "Traditional Process", rm2_old_list: ["Plating & Welding", "Higher Thermal Resistance", "Higher Carbon & Pollution"],
+                rm2_new_title: "Hybrid Embedding (Next-Gen)", rm2_new_list: ["Fin Bonding, Extrusion", "Low Resistance, High Area", "Lead-free, High ESG Compliance"],
+                rm3_title: "3. Highly Vertical Integration (Turnkey)",
+                rm3_desc: "Evolving from single components to comprehensive system cooling. Leveraging thermal simulation (STAR-LT, CFD-RC) to integrate chassis, hinges, and cooling into certified one-stop solutions.",
+                rm3_flow1: "Components", rm3_flow1_sub: "Fans, VC, CDUs",
+                rm3_flow2: "Server Inner Loop", rm3_flow2_sub: "Cold Plates, Tubes, Mechanics",
+                rm3_flow3: "Rack Liquid Loop", rm3_flow3_sub: "Rack Systems, Quick Disconnects",
+                rm3_turnkey: "One-Stop Turnkey Solution", rm3_apps: "Fields: PC, Telecom, Auto, Energy",
+                
+                ch6_c1_title: "Revenue Trend",
+                ch6_c1_desc: "Steady growth from 2021-2023. Massive AI cooling demand pushed 2025 revenue past 100 billion, nearly tripling in two years, showing agile market prediction and excellent market capture.",
+                ch6_c2_title: "Profitability (A): Gross vs. Operating Margin",
+                ch6_c2_desc: "Operating margin reflects management efficiency. AVC's OM rose from 10.2% to 19.7%, indicating strong core profitability without losing internal control amid rapid nearly 3x growth.",
+                ch6_c3_title: "Profitability (B): EPS & ROE",
+                ch6_c3_desc: "Not just expanding, but becoming more efficient. Record high margins show a higher mix of high-margin AI cooling products. EPS surged to 49.17 with ROE approaching 50%, reaching peak shareholder value creation.",
+                ch6_c4_title: "Operating Performance",
+                ch6_c4_desc: "Despite massive growth, AR turnover jumped to 14.03x in 2025, indicating excellent cash conversion and clients' urgent need for deliveries. Inventory turnover stabilized, maintaining healthy asset efficiency.",
+                ch6_c5_title: "Financial Structure: Debt vs. Equity Ratio",
+                ch6_c5_desc: "A 60-70% debt ratio is normal for expanding hardware makers. Notably, despite explosive 2024-2025 growth, the debt ratio actually dropped (from 72.31% to 68.42%), showing huge retained earnings effectively reinforced equity.",
+                ch6_c6_title: "Solvency",
+                ch6_c6_desc: "Current ratios above 100% cover short-term liabilities. The slight dip in quick ratio in 2024-2025 likely reflects inventory buildup for massive AI orders. Interest coverage remains abundant, with no short-term default risk.",
+                ch6_c7_title: "Stock Price Trend (Year-End Close)",
+                ch6_c7_desc: "Stock surged from 88.2 to 1510 (17x gain), driven by a 'Double Play' of EPS growth and PE expansion. Even at 1500+, fulfilling 49.17 EPS brought PE down to a healthy 17.6x—a classic growth stock trajectory.",
+                
+                chart_rev: "Revenue (NT$ 100M)", chart_gm: "Gross Margin (%)", chart_om: "Operating Margin (%)", chart_eps: "EPS",
+                chart_roe: "ROE (%)", chart_debt: "Debt Ratio (%)", chart_eq: "Equity Ratio (%)", chart_price: "Stock Price (NT$)",
+                th_year: "Year", th_inv: "Inv. Turnover (x)", th_ar: "AR Turnover (x)", th_asset: "Asset Turnover (x)",
+                th_cr: "Current Ratio (%)", th_qr: "Quick Ratio (%)", th_icr: "Interest Coverage",
+                
+                ch7_links: [
+                    { title: "Fugle: AVC Analysis", url: "https://blog.fugle.tw/post/avc-analysis" },
+                    { title: "UDN: Jensen Huang Endorses Space AI", url: "https://money.udn.com/money/story/5612/9352805" },
+                    { title: "AVC Official Website", url: "https://www.avc.co/zh-tw/" },
+                    { title: "TTV Finance News", url: "https://www.ttv.com.tw/finance/view/012026271042AF7E62436C584C65A9F476C8AE62D3446BA3/588" },
+                    { title: "MoneyDJ: AVC Company Info", url: "https://www.mg21.com/asiavital.html" },
+                    { title: "CNA News: AVC Related", url: "https://www.cna.com.tw/news/afe/202603113006.aspx" },
+                    { title: "Fubon Securities: AVC Financials", url: "https://fubon-ebrokerdj.fbs.com.tw/z/zc/zca/zca_3017.djhtm" },
+                    { title: "Industry Reference (Reurl)", url: "https://reurl.cc/2aLWea" },
+                    { title: "AVC Org Structure & Management (PDF)", url: "https://www.avc.co/Portals/0/zh-tw/FileUpload/%E6%8A%95%E8%B3%87%E4%BA%BA%E5%B0%88%E5%8D%80/%E5%85%AC%E5%8F%B8%E7%B5%84%E7%B9%94%E7%B6%93%E7%87%9F%E5%9C%98%E9%9A%8A/CompanyCorps.pdf" },
+                    { title: "UDN: AVC Mar 2026 Investor Conference", url: "https://money.udn.com/money/story/5612/9374608" },
+                    { title: "LTN News: Cooling Supply Chain", url: "https://ec.ltn.com.tw/article/breakingnews/5366845" },
+                    { title: "Vocus: AVC Analysis (1)", url: "https://vocus.cc/article/689dea80fd897800012d137c" },
+                    { title: "Vocus: AVC Analysis (2)", url: "https://vocus.cc/article/690a7a2cfd89780001c2f204" },
+                    { title: "MOPS: Public Information", url: "https://mopsov.twse.com.tw/mops/web/t51sb02_q1" }
+                ]
+            }
+        };
+
+        const pieDataProduct = [ { name: 'Cooling', value: 57, color: '#3b82f6' }, { name: 'Chassis', value: 18, color: '#8b5cf6' }, { name: 'Systems', value: 16, color: '#f59e0b' }, { name: 'Hinges', value: 9, color: '#10b981' } ];
+        const pieDataApp = [ { name: 'GPU', value: 70, color: '#ef4444' }, { name: 'ASIC', value: 25, color: '#06b6d4' }, { name: 'Others', value: 5, color: '#6b7280' } ];
+
+        const financialData = [
+            { year: '2021', rev: 473, gm: 17.7, om: 10.2, eps: 8.21, roe: 26.2, inv: 2.87, ar: 7.95, asset: 1.02, debt: 72.31, eq: 27.69, cr: 138.09, qr: 76.64, icr: 5402.00, price: 88.20 },
+            { year: '2022', rev: 560, gm: 19.4, om: 11.3, eps: 11.78, roe: 29.3, inv: 2.74, ar: 10.19, asset: 1.01, debt: 71.19, eq: 28.81, cr: 138.34, qr: 83.39, icr: 45.54, price: 112 },
+            { year: '2023', rev: 592, gm: 20.9, om: 12.5, eps: 14.11, roe: 26.9, inv: 2.71, ar: 10.51, asset: 0.90, debt: 63.93, eq: 36.07, cr: 149.03, qr: 100.71, icr: 218.92, price: 336.50 },
+            { year: '2024', rev: 718, gm: 23.5, om: 15.1, eps: 21.21, roe: 31.0, inv: 2.17, ar: 10.04, asset: 0.84, debt: 66.50, eq: 33.50, cr: 130.55, qr: 71.96, icr: 29.13, price: 623 },
+            { year: '2025', rev: 1396, gm: 25.8, om: 19.7, eps: 49.17, roe: 49.9, inv: 2.50, ar: 14.03, asset: 1.07, debt: 68.42, eq: 31.58, cr: 129.42, qr: 77.86, icr: 48.50, price: 1510 },
+        ];
+
+        // --- 全域狀態 ---
+        let state = {
+            lang: 'zh',
+            theme: 'light',
+            chapter: 0,
+            menuOpen: true,
+            chartInstances: {}
+        };
+
+        // --- 初始化邏輯 ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            renderApp();
+            
+            // 監聽螢幕尺寸變更自動收合選單
+            window.addEventListener('resize', () => {
+                if (window.innerWidth < 768 && state.menuOpen) toggleMenu();
+            });
+            if (window.innerWidth < 768) toggleMenu();
+        });
+
+        // --- 狀態更新函式 ---
+        function toggleLang() {
+            state.lang = state.lang === 'zh' ? 'en' : 'zh';
+            renderApp();
+        }
+
+        function toggleTheme() {
+            state.theme = state.theme === 'light' ? 'dark' : 'light';
+            initTheme();
+            updateChartsTheme();
+        }
+
+        function setChapter(index) {
+            state.chapter = index;
+            if (window.innerWidth < 768) state.menuOpen = false;
+            renderApp();
+            document.getElementById('main-scroll').scrollTop = 0; // 自動滾動至最上
+        }
+
+        function nextChapter() { if (state.chapter < 6) setChapter(state.chapter + 1); }
+        function prevChapter() { if (state.chapter > 0) setChapter(state.chapter - 1); }
+
+        function toggleMenu() {
+            state.menuOpen = !state.menuOpen;
+            const sidebar = document.getElementById('sidebar');
+            const openBtn = document.getElementById('openMenuBtn');
+            const closeBtn = document.getElementById('closeMenuBtn');
+            
+            if (state.menuOpen) {
+                sidebar.classList.remove('-translate-x-full');
+                openBtn.style.display = 'none';
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                openBtn.style.display = 'block';
+            }
+            renderSidebar();
+        }
+
+        function toggleCard(element) {
+            const card = element.querySelector('.transform-style-3d');
+            card.classList.toggle('rotate-y-180');
+        }
+
+        // --- 渲染邏輯 ---
+        function initTheme() {
+            const root = document.documentElement;
+            const btn = document.getElementById('theme-btn');
+            if (state.theme === 'dark') {
+                root.classList.add('dark');
+                btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+            } else {
+                root.classList.remove('dark');
+                btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
+            }
+        }
+
+        function renderApp() {
+            const t = dict[state.lang];
+            
+            // Header
+            document.getElementById('site-title').innerText = t.siteTitle;
+            document.getElementById('stock-code').innerText = t.stockCode;
+            document.getElementById('lang-btn-text').innerText = state.lang === 'zh' ? 'EN' : '中文';
+            document.getElementById('menu-title').innerText = t.menu;
+            
+            // Sidebar
+            renderSidebar();
+            
+            // Chapter Header
+            document.getElementById('chapter-title').innerText = t.nav[state.chapter];
+            
+            // Chapter Content
+            destroyCharts();
+            document.getElementById('chapter-content').innerHTML = getChapterHTML(t, state.chapter);
+            
+            // Post-render actions
+            if (state.chapter === 4) {
+                setTimeout(() => {
+                    const bars = document.querySelectorAll('.tdp-bar');
+                    if(bars[0]) bars[0].style.width = '66.6%';
+                    if(bars[1]) bars[1].style.width = '100%';
+                }, 150);
+                initCh4Charts(t);
+            }
+            if (state.chapter === 5) {
+                initCh5Charts(t);
+            }
+
+            // Bottom Nav
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            document.getElementById('text-prev').innerText = t.prev;
+            document.getElementById('text-next').innerText = t.next;
+            
+            if (state.chapter === 0) { btnPrev.classList.add('opacity-0', 'cursor-default'); } 
+            else { btnPrev.classList.remove('opacity-0', 'cursor-default'); }
+            
+            if (state.chapter === 6) { btnNext.classList.add('opacity-0', 'cursor-default'); } 
+            else { btnNext.classList.remove('opacity-0', 'cursor-default'); }
+        }
+
+        function renderSidebar() {
+            const t = dict[state.lang];
+            const container = document.getElementById('nav-container');
+            container.innerHTML = t.nav.map((title, index) => {
+                const isActive = state.chapter === index;
+                const activeClasses = isActive ? 'bg-blue-600 text-white shadow-md font-medium' : 'hover:bg-blue-50 dark:hover:bg-gray-700/50 hover:text-blue-600 dark:hover:text-blue-300';
+                const hideText = !state.menuOpen ? 'md:hidden' : '';
+                return `
+                    <button onclick="setChapter(${index})" class="w-full text-left px-4 py-3 rounded-xl transition-all duration-200 flex items-center ${activeClasses}" title="${title}">
+                        <span class="mr-3 transition-opacity ${isActive ? 'opacity-100' : 'opacity-0'}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        </span>
+                        <span class="truncate ${hideText}">${title}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // --- HTML 模板生成 ---
+        function getChapterHTML(t, ch) {
+            if (ch === 0) {
+                return `
+                <div class="animate-fade-in py-4">
+                    <a href="https://blog.fugle.tw/post/avc-analysis" target="_blank" rel="noreferrer" class="flex flex-col md:flex-row items-center gap-[40px] md:gap-[60px] mb-[80px] no-underline text-inherit group">
+                        <div class="flex-1 w-full h-64 md:h-[360px] overflow-hidden bg-black rounded-lg shadow-md">
+                            <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800" alt="News 1" class="w-full h-full object-cover opacity-85 transition duration-700 ease-in-out group-hover:scale-105 group-hover:opacity-100" />
+                        </div>
+                        <div class="flex-[1.3] w-full">
+                            <div class="flex justify-between items-center border-b border-gray-200 dark:border-gray-700 pb-2 mb-5">
+                                <span class="text-xs font-extrabold text-[#0056b3] dark:text-blue-400 tracking-[1.5px] uppercase">${t.ch1_n1_tag}</span>
+                                <span class="text-sm text-[#999] dark:text-gray-400 font-medium font-sans">${t.ch1_n1_date}</span>
+                            </div>
+                            <h3 class="text-[26px] font-bold m-0 mb-[18px] leading-[1.4] text-[#111] dark:text-white group-hover:text-blue-600 transition-colors">${t.ch1_n1_title}</h3>
+                            <p class="text-[16px] text-[#555] dark:text-gray-300 leading-[1.8] mb-[30px] text-justify">${t.ch1_n1_desc}</p>
+                            <span class="inline-block py-[12px] px-[35px] border border-[#1a1a1a] dark:border-gray-100 text-[#1a1a1a] dark:text-gray-100 text-[14px] font-semibold transition duration-300 group-hover:bg-[#1a1a1a] group-hover:text-white dark:group-hover:bg-gray-100 dark:group-hover:text-gray-900 rounded-sm">${t.read_more}</span>
+                        </div>
+                    </a>
+                    <a href="https://money.udn.com/money/story/5612/9352805" target="_blank" rel="noreferrer" class="flex flex-col md:flex-row-reverse items-center gap-[40px] md:gap-[60px] mb-[60px] no-underline text-inherit group">
+                        <div class="flex-1 w-full h-64 md:h-[360px] overflow-hidden bg-black rounded-lg shadow-md">
+                            <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800" alt="News 2" class="w-full h-full object-cover opacity-85 transition duration-700 ease-in-out group-hover:scale-105 group-hover:opacity-100" />
+                        </div>
+                        <div class="flex-[1.3] w-full">
+                            <div class="flex justify-between items-center border-b border-gray-200 dark:border-gray-700 pb-2 mb-5">
+                                <span class="text-xs font-extrabold text-[#0056b3] dark:text-blue-400 tracking-[1.5px] uppercase">${t.ch1_n2_tag}</span>
+                                <span class="text-sm text-[#999] dark:text-gray-400 font-medium font-sans">${t.ch1_n2_date}</span>
+                            </div>
+                            <h3 class="text-[26px] font-bold m-0 mb-[18px] leading-[1.4] text-[#111] dark:text-white group-hover:text-blue-600 transition-colors">${t.ch1_n2_title}</h3>
+                            <p class="text-[16px] text-[#555] dark:text-gray-300 leading-[1.8] mb-[30px] text-justify">${t.ch1_n2_desc}</p>
+                            <span class="inline-block py-[12px] px-[35px] border border-[#1a1a1a] dark:border-gray-100 text-[#1a1a1a] dark:text-gray-100 text-[14px] font-semibold transition duration-300 group-hover:bg-[#1a1a1a] group-hover:text-white dark:group-hover:bg-gray-100 dark:group-hover:text-gray-900 rounded-sm">${t.read_more}</span>
+                        </div>
+                    </a>
+                </div>`;
+            }
+            
+            if (ch === 1) {
+                let html = '<div class="relative animate-fade-in py-8"><div class="absolute left-1/2 transform -translate-x-1/2 w-1 bg-gray-300 dark:bg-gray-600 h-full hidden md:block rounded-full"></div><div class="space-y-12">';
+                t.ch2_cards.forEach((card, idx) => {
+                    const align = idx % 2 === 0 ? 'md:justify-start' : 'md:justify-end';
+                    html += `
+                    <div class="flex flex-col md:flex-row items-center w-full ${align} relative">
+                        <div class="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-5 h-5 bg-blue-600 border-4 border-white dark:border-gray-900 rounded-full z-10"></div>
+                        <div class="w-full md:w-[45%]">
+                            <div class="relative w-full h-64 perspective-1000 cursor-pointer group" onclick="toggleCard(this)">
+                                <div class="w-full h-full duration-500 transform-style-3d relative group-hover:shadow-lg">
+                                    <div class="absolute w-full h-full backface-hidden bg-white dark:bg-gray-800 shadow-md rounded-xl p-6 flex flex-col justify-center items-center text-center border border-gray-200 dark:border-gray-700">
+                                        <h3 class="text-3xl font-extrabold text-blue-600 dark:text-blue-400 mb-2">${card.year}</h3>
+                                        <p class="text-lg font-medium text-gray-700 dark:text-gray-200">${card.tag}</p>
+                                        <p class="mt-4 text-xs text-gray-400 dark:text-gray-500">Click to flip</p>
+                                    </div>
+                                    <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-blue-50 dark:bg-blue-900 shadow-md rounded-xl p-6 overflow-y-auto border border-blue-200 dark:border-blue-800 flex items-center">
+                                        <div class="text-sm md:text-base text-gray-800 dark:text-gray-100 w-full text-left leading-relaxed">${card.desc}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+                html += '</div></div>';
+                return html;
+            }
+
+            if (ch === 2) {
+                let html = `<div class="space-y-12 animate-fade-in">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                            <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-4">${t.ch3_vision_title}</h2>
+                            <p class="text-xl leading-relaxed text-gray-700 dark:text-gray-300">${t.ch3_vision}</p>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                            <h2 class="text-3xl font-bold mb-6 text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-4">${t.ch3_mission_title}</h2>
+                            <ul class="space-y-4">
+                                ${t.ch3_mission.map(m => `<li class="flex items-start text-lg text-gray-700 dark:text-gray-300"><span class="text-blue-500 mr-3 text-2xl leading-none">•</span>${m}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                    <div>
+                        <h2 class="text-3xl font-bold mb-8 text-center text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-4 inline-block w-full">${t.ch3_values_title}</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 justify-center">`;
+                
+                t.ch3_values.forEach((v, idx) => {
+                    const extraClass = idx === 4 ? 'lg:col-start-2' : '';
+                    html += `
+                        <div class="${extraClass}">
+                            <div class="relative w-full h-64 perspective-1000 cursor-pointer group" onclick="toggleCard(this)">
+                                <div class="w-full h-full duration-500 transform-style-3d relative group-hover:shadow-lg">
+                                    <div class="absolute w-full h-full backface-hidden bg-white dark:bg-gray-800 shadow-md rounded-xl p-6 flex flex-col justify-center items-center text-center border border-gray-200 dark:border-gray-700">
+                                        <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100 tracking-wide">${v.title}</h3>
+                                        <p class="mt-4 text-xs text-gray-400 dark:text-gray-500">Click to flip</p>
+                                    </div>
+                                    <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-blue-50 dark:bg-blue-900 shadow-md rounded-xl p-6 overflow-y-auto border border-blue-200 dark:border-blue-800 flex items-center">
+                                        <div class="text-[15px] text-gray-800 dark:text-gray-100 w-full text-left leading-relaxed">${v.desc}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+                });
+                html += `</div></div></div>`;
+                return html;
+            }
+
+            if (ch === 3) {
+                return `
+                <div class="animate-fade-in flex flex-col items-center">
+                    <div class="w-full overflow-x-auto pb-12 flex justify-center">
+                        <div class="flex flex-col items-center min-w-[600px]">
+                            <div class="bg-gray-800 text-white dark:bg-gray-100 dark:text-gray-900 px-8 py-4 rounded-lg font-bold text-lg shadow-md z-10">${t.ch4_org1}</div>
+                            <div class="w-1 h-8 bg-blue-500"></div>
+                            <div class="bg-blue-600 text-white px-8 py-4 rounded-lg font-bold text-lg shadow-md z-10">${t.ch4_org2}</div>
+                            <div class="w-1 h-8 bg-blue-500"></div>
+                            <div class="w-[80%] h-1 bg-blue-500 rounded-full"></div>
+                            <div class="flex justify-between w-[85%] mt-4">
+                                ${t.ch4_org3.map(dept => `
+                                <div class="flex flex-col items-center w-1/3">
+                                    <div class="w-1 h-4 bg-blue-500 mb-2"></div>
+                                    <div class="bg-white dark:bg-gray-800 border-2 border-blue-400 dark:border-blue-600 text-gray-800 dark:text-gray-100 px-4 py-3 rounded-lg font-semibold text-center shadow w-[90%]">${dept}</div>
+                                </div>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-8 space-y-4 bg-gray-50 dark:bg-gray-800/50 p-8 rounded-2xl text-gray-700 dark:text-gray-300 text-lg leading-relaxed max-w-5xl border dark:border-gray-700">
+                        <p>${t.ch4_desc1}</p><p>${t.ch4_desc2}</p><p>${t.ch4_desc3}</p>
+                        <p class="font-semibold mt-6 pt-6 border-t border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white">${t.ch4_desc4}</p>
+                    </div>
+                </div>`;
+            }
+
+            if (ch === 4) {
+                return `
+                <div class="space-y-12 animate-fade-in">
+                    <section>
+                        <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-white border-l-4 border-blue-500 pl-4">${t.ch5_p1}</h2>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            ${t.ch5_lines.map(l => `
+                            <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md transition">
+                                <h3 class="font-bold text-lg text-blue-600 dark:text-blue-400 mb-2">${l.t}</h3>
+                                <p class="text-gray-600 dark:text-gray-300">${l.d}</p>
+                            </div>`).join('')}
+                        </div>
+                    </section>
+                    
+                    <section>
+                        <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-white border-l-4 border-blue-500 pl-4">${t.ch5_p2}</h2>
+                        <div class="grid md:grid-cols-2 gap-8 bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-100 dark:border-gray-700">
+                            <div class="chart-container"><h3 class="text-center font-semibold mb-2 text-gray-700 dark:text-gray-200 lg:text-lg">${t.ch5_chart1_title}</h3><canvas id="chart-ch5-pie1"></canvas></div>
+                            <div class="chart-container"><h3 class="text-center font-semibold mb-2 text-gray-700 dark:text-gray-200 lg:text-[16px] px-2">${t.ch5_chart2_title}</h3><canvas id="chart-ch5-pie2"></canvas></div>
+                        </div>
+                    </section>
+
+                    <section>
+                        <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-white border-l-4 border-blue-500 pl-4">${t.ch5_p3}</h2>
+                        <div class="space-y-8">
+                            <!-- Roadmap 1 -->
+                            <div class="bg-white dark:bg-gray-800 p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+                                <div class="flex items-center mb-4">
+                                    <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center font-bold mr-4 shrink-0">1</div>
+                                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">${t.rm1_title.replace(/^\d+\.\s/, '')}</h3>
+                                </div>
+                                <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">${t.rm1_desc}</p>
+                                <div class="bg-gray-50 dark:bg-gray-900/50 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
+                                    <h4 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-4">TDP Cooling Capacity Limit</h4>
+                                    <div class="relative pt-6 pb-2">
+                                        <div class="relative mb-8 group">
+                                            <div class="flex items-center mb-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="text-gray-500 mr-2 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/></svg>
+                                                <span class="font-bold text-gray-700 dark:text-gray-300 w-32 shrink-0">${t.rm1_air_label}</span>
+                                                <div class="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-6 overflow-hidden relative">
+                                                    <div class="tdp-bar bg-gradient-to-r from-gray-400 to-orange-400 h-full rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+                                                </div>
+                                                <span class="ml-4 font-bold text-gray-600 dark:text-gray-300 w-16 text-right shrink-0">1000W</span>
+                                            </div>
+                                            <div class="absolute left-[30%] -top-14 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-800 text-white text-xs rounded p-2 z-10 whitespace-pre-line pointer-events-none shadow-lg border border-gray-600">${t.rm1_tooltip_air}</div>
+                                        </div>
+                                        <div class="relative group">
+                                            <div class="flex items-center mb-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" class="text-cyan-500 mr-2 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5.24C11 3.45 13 2 13 2s2 1.45 2 3.24c0 1.25-1 2.26-2 2.26s-2-1-2-2.26Z"/><path d="M4 14.24C4 12.45 6 11 6 11s2 1.45 2 3.24c0 1.25-1 2.26-2 2.26S4 15.49 4 14.24Z"/><path d="M18 14.24c0-1.79 2-3.24 2-3.24s2 1.45 2 3.24c0 1.25-1 2.26-2 2.26s-2-1-2-2.26Z"/></svg>
+                                                <span class="font-bold text-cyan-600 dark:text-cyan-400 w-32 shrink-0">${t.rm1_liq_label}</span>
+                                                <div class="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-6 overflow-hidden relative shadow-[0_0_10px_rgba(34,211,238,0.2)]">
+                                                    <div class="tdp-bar bg-gradient-to-r from-cyan-400 to-emerald-400 h-full rounded-full transition-all duration-1000 ease-out delay-300" style="width: 0%"></div>
+                                                </div>
+                                                <span class="ml-4 font-bold text-emerald-500 dark:text-emerald-400 w-16 text-right shrink-0">1500W+</span>
+                                            </div>
+                                            <div class="absolute left-[50%] -top-16 opacity-0 group-hover:opacity-100 transition-opacity bg-teal-900 text-teal-50 text-xs rounded p-2 z-10 whitespace-pre-line pointer-events-none shadow-lg border border-teal-500">${t.rm1_tooltip_liq}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Roadmap 2 -->
+                            <div class="bg-white dark:bg-gray-800 p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                                <div class="flex items-center mb-4">
+                                    <div class="w-10 h-10 bg-green-100 dark:bg-green-900/50 text-green-600 dark:text-green-400 rounded-full flex items-center justify-center font-bold mr-4 shrink-0">2</div>
+                                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">${t.rm2_title.replace(/^\d+\.\s/, '')}</h3>
+                                </div>
+                                <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">${t.rm2_desc}</p>
+                                <div class="flex flex-col md:flex-row items-center justify-center gap-6">
+                                    <div class="flex-1 w-full bg-gray-100 dark:bg-gray-800/80 p-6 rounded-xl border border-gray-300 dark:border-gray-600 relative overflow-hidden">
+                                        <h4 class="text-red-500 font-bold text-lg mb-4 flex items-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" class="mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                            ${t.rm2_old_title}
+                                        </h4>
+                                        <ul class="space-y-2 text-gray-600 dark:text-gray-400 font-medium">
+                                            ${t.rm2_old_list.map(i => `<li>• ${i}</li>`).join('')}
+                                        </ul>
+                                    </div>
+                                    <div class="text-green-500 dark:text-green-400 animate-glow-arrow rotate-90 md:rotate-0">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                    </div>
+                                    <div class="flex-1 w-full bg-green-50 dark:bg-green-900/30 p-6 rounded-xl border border-green-400 shadow-[0_0_15px_rgba(74,222,128,0.2)] relative overflow-hidden">
+                                        <h4 class="text-green-700 dark:text-green-400 font-bold text-lg mb-4 flex items-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" class="mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+                                            ${t.rm2_new_title}
+                                        </h4>
+                                        <ul class="space-y-2 text-green-800 dark:text-green-300 font-medium">
+                                            ${t.rm2_new_list.map(i => `<li>• ${i}</li>`).join('')}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Roadmap 3 -->
+                            <div class="bg-white dark:bg-gray-800 p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                                <div class="flex items-center mb-4">
+                                    <div class="w-10 h-10 bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 rounded-full flex items-center justify-center font-bold mr-4 shrink-0">3</div>
+                                    <h3 class="text-xl font-bold text-gray-900 dark:text-white">${t.rm3_title.replace(/^\d+\.\s/, '')}</h3>
+                                </div>
+                                <p class="text-gray-600 dark:text-gray-300 mb-8 leading-relaxed">${t.rm3_desc}</p>
+                                <div class="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-950/40 dark:to-blue-900/40 p-6 rounded-xl border border-indigo-100 dark:border-indigo-800 text-center">
+                                    <h4 class="inline-block px-4 py-2 bg-indigo-600 text-white rounded-full font-bold mb-8 shadow-md">${t.rm3_turnkey}</h4>
+                                    <div class="flex flex-col md:flex-row items-center justify-between gap-4 w-full">
+                                        <div class="flex-1 bg-white dark:bg-gray-800 p-4 rounded-lg shadow border-t-4 border-blue-400 w-full">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" class="mx-auto text-blue-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polygon points="2 17 12 22 22 17"/><polygon points="2 12 12 17 22 12"/></svg>
+                                            <h5 class="font-bold text-gray-800 dark:text-gray-200">${t.rm3_flow1}</h5>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">${t.rm3_flow1_sub}</p>
+                                        </div>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="text-indigo-300 rotate-90 md:rotate-0 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                        <div class="flex-1 bg-white dark:bg-gray-800 p-4 rounded-lg shadow border-t-4 border-indigo-400 w-full">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" class="mx-auto text-indigo-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+                                            <h5 class="font-bold text-gray-800 dark:text-gray-200">${t.rm3_flow2}</h5>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">${t.rm3_flow2_sub}</p>
+                                        </div>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="text-indigo-300 rotate-90 md:rotate-0 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                        <div class="flex-1 bg-white dark:bg-gray-800 p-4 rounded-lg shadow border-t-4 border-emerald-400 w-full">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" class="mx-auto text-emerald-500 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                                            <h5 class="font-bold text-gray-800 dark:text-gray-200">${t.rm3_flow3}</h5>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">${t.rm3_flow3_sub}</p>
+                                        </div>
+                                    </div>
+                                    <p class="mt-8 text-sm font-semibold text-indigo-700 dark:text-indigo-300">✅ ${t.rm3_apps} | STAR-LT / CFD-RC 熱流模擬</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>`;
+            }
+
+            if (ch === 5) {
+                return `
+                <div class="space-y-12 animate-fade-in">
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <h3 class="text-xl font-bold mb-2 text-gray-900 dark:text-white border-l-4 border-blue-500 pl-3">${t.ch6_c1_title}</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-6 text-sm leading-relaxed">${t.ch6_c1_desc}</p>
+                        <div class="chart-container"><canvas id="chart-c1"></canvas></div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <h3 class="text-xl font-bold mb-2 text-gray-900 dark:text-white border-l-4 border-emerald-500 pl-3">${t.ch6_c2_title}</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-6 text-sm leading-relaxed">${t.ch6_c2_desc}</p>
+                        <div class="chart-container"><canvas id="chart-c2"></canvas></div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <h3 class="text-xl font-bold mb-2 text-gray-900 dark:text-white border-l-4 border-purple-500 pl-3">${t.ch6_c3_title}</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-6 text-sm leading-relaxed">${t.ch6_c3_desc}</p>
+                        <div class="chart-container"><canvas id="chart-c3"></canvas></div>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <h3 class="text-xl font-bold mb-2 text-gray-900 dark:text-white border-l-4 border-cyan-500 pl-3">${t.ch6_c4_title}</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-6 text-sm leading-relaxed">${t.ch6_c4_desc}</p>
+                        <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+                            <table class="min-w-full text-left text-sm whitespace-nowrap">
+                                <thead class="tracking-wider border-b-2 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-gray-700 dark:text-gray-300 font-bold">
+                                    <tr><th class="px-6 py-4">${t.th_year}</th><th class="px-6 py-4">${t.th_inv}</th><th class="px-6 py-4">${t.th_ar}</th><th class="px-6 py-4">${t.th_asset}</th></tr>
+                                </thead>
+                                <tbody>
+                                    ${financialData.map(r => `
+                                    <tr class="border-b dark:border-gray-700 hover:bg-blue-50 dark:hover:bg-gray-700/50 transition-colors">
+                                        <td class="px-6 py-4 font-bold text-gray-900 dark:text-white">${r.year}</td>
+                                        <td class="px-6 py-4 text-gray-700 dark:text-gray-300">${r.inv}</td>
+                                        <td class="px-6 py-4 text-gray-700 dark:text-gray-300">${r.ar}</td>
+                                        <td class="px-6 py-4 text-gray-700 dark:text-gray-300">${r.asset}</td>
+                                    </tr>`).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <h3 class="text-xl font-bold mb-2 text-gray-900 dark:text-white border-l-4 border-rose-500 pl-3">${t.ch6_c5_title}</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-6 text-sm leading-relaxed">${t.ch6_c5_desc}</p>
+                        <div class="chart-container"><canvas id="chart-c5"></canvas></div>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <h3 class="text-xl font-bold mb-2 text-gray-900 dark:text-white border-l-4 border-teal-500 pl-3">${t.ch6_c6_title}</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-6 text-sm leading-relaxed">${t.ch6_c6_desc}</p>
+                        <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
+                            <table class="min-w-full text-left text-sm whitespace-nowrap">
+                                <thead class="tracking-wider border-b-2 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 text-gray-700 dark:text-gray-300 font-bold">
+                                    <tr><th class="px-6 py-4">${t.th_year}</th><th class="px-6 py-4">${t.th_cr}</th><th class="px-6 py-4">${t.th_qr}</th><th class="px-6 py-4">${t.th_icr}</th></tr>
+                                </thead>
+                                <tbody>
+                                    ${financialData.map(r => `
+                                    <tr class="border-b dark:border-gray-700 hover:bg-teal-50 dark:hover:bg-gray-700/50 transition-colors">
+                                        <td class="px-6 py-4 font-bold text-gray-900 dark:text-white">${r.year}</td>
+                                        <td class="px-6 py-4 text-gray-700 dark:text-gray-300">${r.cr}</td>
+                                        <td class="px-6 py-4 text-gray-700 dark:text-gray-300">${r.qr}</td>
+                                        <td class="px-6 py-4 text-gray-700 dark:text-gray-300">${r.icr}</td>
+                                    </tr>`).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <h3 class="text-xl font-bold mb-2 text-gray-900 dark:text-white border-l-4 border-indigo-500 pl-3">${t.ch6_c7_title}</h3>
+                        <p class="text-gray-600 dark:text-gray-400 mb-6 text-sm leading-relaxed">${t.ch6_c7_desc}</p>
+                        <div class="chart-container"><canvas id="chart-c7"></canvas></div>
+                    </div>
+                </div>`;
+            }
+
+            if (ch === 6) {
+                return `
+                <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 animate-fade-in">
+                    <h2 class="text-2xl font-bold mb-6 text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-4">Links & References</h2>
+                    <ul class="space-y-4">
+                        ${t.ch7_links.map(l => `
+                        <li>
+                            <a href="${l.url}" target="_blank" rel="noreferrer" class="flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline text-lg transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" class="mr-3 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+                                ${l.title}
+                            </a>
+                        </li>`).join('')}
+                    </ul>
+                </div>`;
+            }
+            return '';
+        }
+
+        // --- Chart.js 處理 ---
+        function getChartColors() {
+            const isDark = state.theme === 'dark';
+            return {
+                text: isDark ? '#9ca3af' : '#4b5563',
+                grid: isDark ? '#374151' : '#e5e7eb',
+                bg: isDark ? '#1f2937' : '#ffffff'
+            };
+        }
+
+        function destroyCharts() {
+            Object.values(state.chartInstances).forEach(chart => chart.destroy());
+            state.chartInstances = {};
+        }
+
+        function updateChartsTheme() {
+            // 如果是在第4或第5章，重新渲染該章節內容以更新圖表顏色
+            if (state.chapter === 4 || state.chapter === 5) {
+                renderApp();
+            }
+        }
+
+        function initCh4Charts(t) {
+            const colors = getChartColors();
+            Chart.defaults.color = colors.text;
+            Chart.defaults.font.family = "'Inter', sans-serif";
+
+            const p1Ctx = document.getElementById('chart-ch5-pie1');
+            const p2Ctx = document.getElementById('chart-ch5-pie2');
+
+            if(p1Ctx) {
+                state.chartInstances.pie1 = new Chart(p1Ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: pieDataProduct.map(d => d.name),
+                        datasets: [{ data: pieDataProduct.map(d => d.value), backgroundColor: pieDataProduct.map(d => d.color), borderWidth: 0 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+                });
+            }
+            if(p2Ctx) {
+                state.chartInstances.pie2 = new Chart(p2Ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: pieDataApp.map(d => d.name),
+                        datasets: [{ data: pieDataApp.map(d => d.value), backgroundColor: pieDataApp.map(d => d.color), borderWidth: 0 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+                });
+            }
+        }
+
+        function initCh5Charts(t) {
+            const colors = getChartColors();
+            Chart.defaults.color = colors.text;
+            Chart.defaults.scale.grid.color = colors.grid;
+            const labels = financialData.map(d => d.year);
+            const commonOptions = {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'top' }, tooltip: { backgroundColor: colors.bg, titleColor: colors.text, bodyColor: colors.text, borderColor: '#e5e7eb', borderWidth: 1 } },
+                interaction: { mode: 'index', intersect: false }
+            };
+
+            const ctx1 = document.getElementById('chart-c1');
+            if(ctx1) state.chartInstances.c1 = new Chart(ctx1, { type: 'line', data: { labels, datasets: [{ label: t.chart_rev, data: financialData.map(d=>d.rev), borderColor: '#3b82f6', tension: 0.3, pointRadius: 4, borderWidth: 3 }] }, options: commonOptions });
+
+            const ctx2 = document.getElementById('chart-c2');
+            if(ctx2) state.chartInstances.c2 = new Chart(ctx2, { type: 'line', data: { labels, datasets: [
+                { label: t.chart_gm, data: financialData.map(d=>d.gm), borderColor: '#10b981', tension: 0.3, pointRadius: 4, borderWidth: 3 },
+                { label: t.chart_om, data: financialData.map(d=>d.om), borderColor: '#f59e0b', tension: 0.3, pointRadius: 4, borderWidth: 3 }
+            ]}, options: { ...commonOptions, scales: { y: { min: 5, max: 30 } } } });
+
+            const ctx3 = document.getElementById('chart-c3');
+            if(ctx3) state.chartInstances.c3 = new Chart(ctx3, { type: 'line', data: { labels, datasets: [
+                { label: t.chart_eps, data: financialData.map(d=>d.eps), borderColor: '#8b5cf6', yAxisID: 'y', tension: 0.3, pointRadius: 4, borderWidth: 3 },
+                { label: t.chart_roe, data: financialData.map(d=>d.roe), borderColor: '#ec4899', yAxisID: 'y1', tension: 0.3, pointRadius: 4, borderWidth: 3 }
+            ]}, options: { ...commonOptions, scales: { y: { type: 'linear', position: 'left', min: 0, max: 60 }, y1: { type: 'linear', position: 'right', min: 20, max: 60, grid: { drawOnChartArea: false } } } } });
+
+            const ctx5 = document.getElementById('chart-c5');
+            if(ctx5) state.chartInstances.c5 = new Chart(ctx5, { type: 'bar', data: { labels, datasets: [
+                { label: t.chart_debt, data: financialData.map(d=>d.debt), backgroundColor: '#ef4444' },
+                { label: t.chart_eq, data: financialData.map(d=>d.eq), backgroundColor: '#14b8a6' }
+            ]}, options: { ...commonOptions, scales: { x: { stacked: true }, y: { stacked: true, min: 0, max: 100 } } } });
+
+            const ctx7 = document.getElementById('chart-c7');
+            if(ctx7) state.chartInstances.c7 = new Chart(ctx7, { type: 'line', data: { labels, datasets: [{ label: t.chart_price, data: financialData.map(d=>d.price), borderColor: '#6366f1', tension: 0.3, pointRadius: 4, borderWidth: 3 }] }, options: { ...commonOptions, scales: { y: { min: 0, max: 1600 } } } });
+        }
+    </script>
+</body>
+</html>

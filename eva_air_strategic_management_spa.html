@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVA Air Strategic Management SPA</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        evaGreen: '#009A42',
+                        evaDarkGreen: '#005F29',
+                        evaOrange: '#EA5400',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- 載入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 transition-colors duration-300">
+    
+    <!-- 應用程式的根節點 -->
+    <div id="app" class="min-h-screen flex flex-col"></div>
+
+    <script>
+        // 內容字典
+        const content = {
+            en: {
+                title: "Strategic Management of Multinational Corporations",
+                subtitle: "Term Project: EVA Air (長榮航空)",
+                course: "Strategic Management of Multinational Corporations (EMI)",
+                advisor: "Prof. Shihmin Lo, Ph.D.",
+                dept: "Department of International Business Studies, NCNU",
+                nav: {
+                    overview: "Overview",
+                    pestel: "PESTEL Analysis",
+                    lifecycle: "Industry Life Cycle",
+                    financials: "Financials 2025",
+                    summary: "4P Framework"
+                },
+                pestel: {
+                    title: "Macro Analysis - PESTEL",
+                    description: "Focusing on the critical external factors impacting EVA Air's strategic landscape.",
+                    items: [
+                        { category: "Political", title: "Geopolitical Tensions & Regulations", text: "Ongoing conflicts in regions such as Ukraine and the Middle East disrupt global aviation routes. These situations often lead to longer flight paths, increased fuel consumption, and reduced passenger willingness to travel. Additionally, EVA Air must comply with stringent safety and public health regulations set by Taiwan's authorities and international aviation organizations, limiting operational flexibility and increasing compliance costs." },
+                        { category: "Economic", title: "Fuel, Forex, & Demand Shifts", text: "Changes in global oil prices, combined with high interest rates and economic uncertainty, significantly influence operating expenses and profitability. As a global carrier, EVA Air is highly exposed to foreign exchange fluctuations. Furthermore, the industry is transitioning from the pandemic-era surge in air cargo demand back toward passenger-focused revenue, though demand remains volatile." },
+                        { category: "Social", title: "Travel Recovery & Safety Expectations", text: "International travel demand is rebounding rapidly post-pandemic, particularly in the Asia-Pacific region, creating pressure on airline capacity and operations. Passengers now prioritize hygiene and safety standards more than ever, making these factors essential for maintaining brand trust and competitiveness." }
+                    ]
+                },
+                lifecycle: {
+                    title: "Industry Life Cycle",
+                    stage: "Late Maturity + Post-Pandemic Recovery",
+                    points: [
+                        "Growth Stage (1990s-2010s): High growth driven by globalization, rising middle class in Asia, and expansion of international routes. EVA Air introduced innovations like premium economy class.",
+                        "Maturity Stage (Pre-COVID): Characterized by slower growth, intense competition on service and price, and relatively thin profit margins.",
+                        "Disruption & Recovery (COVID → Post-COVID): Massive demand collapse forced a shift to cargo operations. Post-2022 recovery is driven by 'revenge travel' and supply chain demands.",
+                        "Current Position: EVA Air is in a hybrid 'Recovery + selective growth' stage. It leverages a stable revenue base, a strong brand known for service and safety, and a strategic focus on efficiency, cargo, and premium services."
+                    ]
+                },
+                financials: {
+                    title: "2025 Performance Data",
+                    revenue: "NT$ 220.33B",
+                    profit: "NT$ 26.15B",
+                    eps: "NT$ 4.84",
+                    passengers: "13.33M",
+                    segments: {
+                        passenger: "Passenger (NT$ 140.34B)",
+                        cargo: "Cargo (NT$ 54.76B)"
+                    },
+                    details: {
+                        passengerDetails: "-3.2% YoY. Growth constrained by intense competition and fare pressure in the passenger market.",
+                        cargoDetails: "+5% YoY (Volume +7%). A key growth driver fueled by AI, semiconductor demand, and high-performance computing shipments."
+                    }
+                },
+                footer: {
+                    version: "v1.2.1 (TP1 Detailed Content)",
+                    copyright: "© 2024 SMMC Term Project. Academic Use Only.",
+                    members: "Group Members: [Student IDs & Names]"
+                }
+            },
+            zh: {
+                title: "跨國企業策略管理",
+                subtitle: "期末專案：長榮航空 (EVA Air)",
+                course: "跨國企業策略管理 (全英文授課)",
+                advisor: "羅士閔 博士",
+                dept: "國立暨南國際大學 國際企業學系",
+                nav: {
+                    overview: "概覽",
+                    pestel: "PESTEL 分析",
+                    lifecycle: "產業生命週期",
+                    financials: "2025 財務績效",
+                    summary: "4P 策略框架"
+                },
+                pestel: {
+                    title: "宏觀環境分析 - PESTEL",
+                    description: "聚焦影響長榮航空策略佈局的最關鍵外部因素。",
+                    items: [
+                        { category: "政治", title: "地緣政治緊張與法規規範", text: "烏克蘭與中東等地區的持續衝突擾亂了全球航空路線。這些情況通常導致飛行路徑延長、燃油消耗增加，並降低旅客的出行意願。此外，長榮航空必須遵守台灣當局和國際航空組織制定的嚴格安全和公共衛生法規，這限制了營運彈性並增加了合規成本。" },
+                        { category: "經濟", title: "燃油、匯率與需求轉移", text: "全球油價波動，加上高利率和經濟不確定性，顯著影響營運費用和整體獲利能力。作為一家全球性航空公司，長榮航空高度暴露於外匯波動風險中。此外，產業正從疫情期間空運需求激增的狀態，轉型回歸以客運為主的營收模式，但需求仍具波動性。" },
+                        { category: "社會", title: "旅遊復甦與安全期望", text: "疫情後國際旅遊需求快速反彈，尤其是在亞太地區，這對航空公司的運能和營運造成壓力。旅客比以往任何時候都更加重視衛生和安全標準，這使得這些因素成為維持品牌信任和競爭力的關鍵。" }
+                    ]
+                },
+                lifecycle: {
+                    title: "產業生命週期",
+                    stage: "成熟期晚期 + 疫後復甦",
+                    points: [
+                        "成長期 (1990-2010年代)：受全球化、亞洲中產階級崛起及國際航線擴張推動的高成長。長榮航空推出了豪華經濟艙等創新服務。",
+                        "成熟期 (疫情前)：特徵為成長放緩、服務與價格競爭激烈，以及相對微薄的利潤空間。",
+                        "中斷與復甦 (疫情 → 疫後)：需求急劇崩潰迫使重心轉向貨運。2022年後的復甦主要由「報復性旅遊」和供應鏈需求驅動。",
+                        "目前定位：長榮航空處於混合的「復甦 + 選擇性成長」階段。憑藉穩定的營收基礎、以服務和安全聞名的強大品牌，以及對效率、貨運和優質服務的策略聚焦。"
+                    ]
+                },
+                financials: {
+                    title: "2025 年度績效指標",
+                    revenue: "新台幣 2203.3 億",
+                    profit: "新台幣 261.5 億",
+                    eps: "4.84 元",
+                    passengers: "1333 萬人次",
+                    segments: {
+                        passenger: "客運業務 (NT$ 1403.4 億)",
+                        cargo: "貨運業務 (NT$ 547.6 億)"
+                    },
+                    details: {
+                        passengerDetails: "年減 3.2%。由於客運市場競爭激烈和票價壓力，成長受到限制。",
+                        cargoDetails: "年增 5% (運量成長 7%)。受惠於人工智慧、半導體需求及高效能運算設備的出貨，成為關鍵成長動能。"
+                    }
+                },
+                footer: {
+                    version: "版本 v1.2.1 (TP1 詳細內容)",
+                    copyright: "© 2024 SMMC 期末報告。僅限學術使用。",
+                    members: "小組成員：[學號與姓名]"
+                }
+            }
+        };
+
+        // 狀態管理
+        let lang = 'en';
+        let isDarkMode = false;
+        let activeTab = 'overview';
+        let isMenuOpen = false;
+
+        // 狀態更新函數
+        function toggleLang() {
+            lang = lang === 'en' ? 'zh' : 'en';
+            render();
+        }
+
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            if (isDarkMode) {
+                document.documentElement.classList.add('dark');
+                document.body.classList.add('bg-slate-900', 'text-slate-100');
+                document.body.classList.remove('bg-slate-50', 'text-slate-800');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.body.classList.add('bg-slate-50', 'text-slate-800');
+                document.body.classList.remove('bg-slate-900', 'text-slate-100');
+            }
+            render();
+        }
+
+        function toggleMenu() {
+            isMenuOpen = !isMenuOpen;
+            render();
+        }
+
+        function setTab(tab) {
+            activeTab = tab;
+            isMenuOpen = false;
+            window.scrollTo(0, 0);
+            render();
+        }
+
+        // 取得圖示的輔助函數
+        function getIconForTab(key) {
+            const map = {
+                overview: 'info',
+                pestel: 'globe',
+                lifecycle: 'trending-up',
+                financials: 'bar-chart-3',
+                summary: 'shield-check'
+            };
+            return map[key] || 'circle';
+        }
+
+        // 主要渲染函數 (將資料轉為 HTML)
+        function render() {
+            const t = content[lang];
+            const app = document.getElementById('app');
+
+            // Header 結構
+            const headerHTML = `
+                <header class="sticky top-0 z-40 w-full border-b backdrop-blur-md flex items-center justify-between px-4 h-16 ${isDarkMode ? 'bg-slate-900/80 border-slate-700' : 'bg-white/80 border-slate-200'}">
+                    <div class="flex items-center gap-4">
+                        <button onclick="toggleMenu()" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
+                            <i data-lucide="menu" class="text-evaGreen w-6 h-6"></i>
+                        </button>
+                        <div class="hidden sm:block">
+                            <h1 class="font-bold text-sm text-evaGreen uppercase tracking-tighter">EVA AIR Strategic Management</h1>
+                            <p class="text-[10px] opacity-60">SMMC Term Project 2024</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleLang()" class="flex items-center gap-1 px-3 py-1.5 text-xs font-medium border rounded-full hover:bg-slate-50 dark:hover:bg-slate-800 transition-all border-evaGreen text-evaGreen">
+                            <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                            ${lang === 'en' ? '繁中' : 'EN'}
+                        </button>
+                        <button onclick="toggleTheme()" class="p-2 text-slate-500 hover:text-evaOrange transition-colors">
+                            <i data-lucide="${isDarkMode ? 'sun' : 'moon'}" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </header>
+            `;
+
+            // Sidebar 結構
+            const sidebarHTML = `
+                <!-- 背景遮罩 -->
+                ${isMenuOpen ? `<div onclick="toggleMenu()" class="fixed inset-0 bg-black/40 z-40 backdrop-blur-sm transition-opacity"></div>` : ''}
+                
+                <div class="fixed inset-y-0 left-0 z-50 w-64 bg-evaDarkGreen text-white transform ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 ease-in-out shadow-2xl">
+                    <div class="p-6 flex justify-between items-center border-b border-white/10">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="plane" class="rotate-45 text-evaOrange w-6 h-6"></i>
+                            <span class="font-bold tracking-wider">EVA AIR SPA</span>
+                        </div>
+                        <button onclick="toggleMenu()"><i data-lucide="x" class="w-6 h-6"></i></button>
+                    </div>
+                    <nav class="mt-6 space-y-2 px-4">
+                        ${Object.entries(t.nav).map(([key, label]) => `
+                            <button onclick="setTab('${key}')" class="w-full text-left px-4 py-3 rounded-lg flex items-center gap-3 transition-colors ${activeTab === key ? 'bg-evaOrange text-white' : 'hover:bg-white/10'}">
+                                <i data-lucide="${getIconForTab(key)}" class="w-[18px] h-[18px]"></i>
+                                ${label}
+                            </button>
+                        `).join('')}
+                    </nav>
+                </div>
+            `;
+
+            // 各分頁內容結構
+            let mainContentHTML = '';
+
+            if (activeTab === 'overview') {
+                mainContentHTML = `
+                    <section class="space-y-8 animate-[fadeIn_0.5s_ease-out]">
+                        <div class="relative overflow-hidden rounded-3xl bg-evaDarkGreen p-8 md:p-12 text-white">
+                            <div class="relative z-10">
+                                <h2 class="text-3xl md:text-5xl font-bold mb-4">${t.subtitle}</h2>
+                                <p class="text-lg opacity-90 max-w-2xl">${t.course}</p>
+                                <div class="mt-8 flex flex-wrap gap-4">
+                                    <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-2 text-sm">${t.advisor}</div>
+                                    <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-2 text-sm">${t.dept}</div>
+                                </div>
+                            </div>
+                            <i data-lucide="plane" class="absolute -bottom-10 -right-10 w-64 h-64 opacity-10 rotate-12"></i>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="p-6 rounded-2xl border dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm">
+                                <h3 class="font-bold flex items-center gap-2 mb-4 text-evaGreen">
+                                    <i data-lucide="users" class="w-5 h-5"></i> Group Objective
+                                </h3>
+                                <p class="text-sm leading-relaxed opacity-80">
+                                    Analyzing EVA Air's strategic positioning within the global aviation landscape, focusing on sustainability, digital transformation, and competitive resilience.
+                                </p>
+                            </div>
+                            <div class="p-6 rounded-2xl border dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm">
+                                <h3 class="font-bold flex items-center gap-2 mb-4 text-evaOrange">
+                                    <i data-lucide="layers" class="w-5 h-5"></i> Strategic Scope
+                                </h3>
+                                <p class="text-sm leading-relaxed opacity-80">
+                                    Coverage includes TP1 (Macro/Industry), TP2 (Internal Resource-Based View), and TP3 (Corporate/Vertical Integration).
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+                `;
+            } else if (activeTab === 'pestel') {
+                mainContentHTML = `
+                    <section class="space-y-6 animate-[fadeIn_0.5s_ease-out]">
+                        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b pb-6 dark:border-slate-700">
+                            <div>
+                                <h2 class="text-3xl font-bold">${t.pestel.title}</h2>
+                                <p class="opacity-60 mt-2">${t.pestel.description}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <span class="bg-evaGreen/10 text-evaGreen text-[10px] px-2 py-1 rounded font-bold uppercase">External</span>
+                                <span class="bg-evaOrange/10 text-evaOrange text-[10px] px-2 py-1 rounded font-bold uppercase">Macro</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            ${t.pestel.items.map(item => `
+                                <div class="group p-6 rounded-2xl border hover:border-evaGreen transition-all bg-white dark:bg-slate-800 dark:border-slate-700 shadow-sm hover:shadow-md flex flex-col h-full">
+                                    <div class="text-[10px] font-bold text-evaOrange mb-2 uppercase tracking-widest">${item.category}</div>
+                                    <h4 class="font-bold mb-3 group-hover:text-evaGreen transition-colors">${item.title}</h4>
+                                    <p class="text-sm opacity-70 leading-relaxed flex-grow">${item.text}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                `;
+            } else if (activeTab === 'lifecycle') {
+                mainContentHTML = `
+                    <section class="space-y-8 animate-[fadeIn_0.5s_ease-out]">
+                        <div class="p-8 rounded-3xl bg-gradient-to-br from-evaGreen to-evaDarkGreen text-white">
+                            <h2 class="text-2xl font-bold mb-2">${t.lifecycle.title}</h2>
+                            <div class="inline-block px-4 py-1 bg-white/20 rounded-full text-sm font-medium mb-6">
+                                ${t.lifecycle.stage}
+                            </div>
+                            <div class="space-y-4">
+                                ${t.lifecycle.points.map(p => `
+                                    <div class="flex items-start gap-4 bg-black/10 p-4 rounded-xl">
+                                        <i data-lucide="chevron-right" class="mt-1 flex-shrink-0 text-evaOrange w-[18px] h-[18px]"></i>
+                                        <p class="text-sm opacity-90 leading-relaxed">${p}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="p-6 border rounded-2xl dark:border-slate-700 bg-white dark:bg-slate-800">
+                            <h3 class="font-bold mb-4">Market Characteristics</h3>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                ${[
+                                    { label: "Growth", value: "Hybrid / Recovery" },
+                                    { label: "Competitors", value: "Global Carriers" },
+                                    { label: "Margins", value: "Thin (Cost Focus)" },
+                                    { label: "Product", value: "Service / Safety Focus" }
+                                ].map(stat => `
+                                    <div class="text-center p-4 border rounded-xl dark:border-slate-700">
+                                        <div class="text-[10px] opacity-60 uppercase mb-1">${stat.label}</div>
+                                        <div class="font-bold text-evaGreen">${stat.value}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </section>
+                `;
+            } else if (activeTab === 'financials') {
+                const metrics = [
+                    { icon: "trending-up", label: "Revenue", val: t.financials.revenue, color: "text-evaGreen" },
+                    { icon: "zap", label: "Net Profit", val: t.financials.profit, color: "text-evaOrange" },
+                    { icon: "briefcase", label: "EPS", val: t.financials.eps, color: "text-evaGreen" },
+                    { icon: "users", label: "PAX", val: t.financials.passengers, color: "text-blue-500" }
+                ];
+                mainContentHTML = `
+                    <section class="space-y-6 animate-[fadeIn_0.5s_ease-out]">
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                            ${metrics.map(item => `
+                                <div class="p-6 rounded-2xl border dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm flex flex-col items-center justify-center text-center">
+                                    <div class="p-3 rounded-full bg-slate-50 dark:bg-slate-900 mb-4 ${item.color}">
+                                        <i data-lucide="${item.icon}" class="w-6 h-6"></i>
+                                    </div>
+                                    <div class="text-xs opacity-50 mb-1">${item.label}</div>
+                                    <div class="text-lg font-black tracking-tight">${item.val}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="p-8 border rounded-3xl dark:border-slate-700 bg-white dark:bg-slate-800">
+                            <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                                <i data-lucide="map" class="text-evaGreen w-6 h-6"></i> Segment Analysis (2025)
+                            </h3>
+                            <div class="space-y-8">
+                                <div class="space-y-2">
+                                    <div class="flex justify-between text-sm">
+                                        <span class="font-bold">${t.financials.segments.passenger}</span>
+                                        <span class="text-evaOrange font-bold">-3.2% YoY</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 dark:bg-slate-700 h-3 rounded-full overflow-hidden">
+                                        <div class="bg-evaGreen h-full w-[72%]"></div>
+                                    </div>
+                                    <p class="text-xs opacity-70 mt-2">${t.financials.details.passengerDetails}</p>
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between text-sm">
+                                        <span class="font-bold">${t.financials.segments.cargo}</span>
+                                        <span class="text-evaGreen font-bold">+5% YoY</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 dark:bg-slate-700 h-3 rounded-full overflow-hidden">
+                                        <div class="bg-evaOrange h-full w-[28%]"></div>
+                                    </div>
+                                    <p class="text-xs opacity-70 mt-2">${t.financials.details.cargoDetails}</p>
+                                </div>
+                            </div>
+                            <p class="mt-8 text-xs italic opacity-50 border-t pt-4 dark:border-slate-700">
+                                Source: Extracted from provided TP1 document (EVA Air 2025 Key Numbers). Load Factor: 77.8%.
+                            </p>
+                        </div>
+                    </section>
+                `;
+            } else if (activeTab === 'summary') {
+                mainContentHTML = `
+                    <section class="space-y-8 text-center py-12 animate-[fadeIn_0.5s_ease-out]">
+                        <div class="max-w-2xl mx-auto space-y-4">
+                            <i data-lucide="shield-check" class="mx-auto text-evaGreen mb-4 w-16 h-16"></i>
+                            <h2 class="text-3xl font-bold italic">“Sharing the World, Flying Together”</h2>
+                            <p class="opacity-70 text-lg">
+                                Concluding the external macro-analysis (TP1) to set the stage for TP2: Internal Resource-Based View and the VRIN Framework.
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-8">
+                            ${['Position', 'Priority', 'Posture', 'Profit'].map(p => `
+                                <div class="p-6 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-2xl flex flex-col items-center justify-center text-slate-500 dark:text-slate-400">
+                                    <span class="font-bold text-lg text-evaGreen mb-2">${p}</span>
+                                    <span class="text-xs opacity-70">Pending final TP1 conclusion</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                `;
+            }
+
+            // Footer 結構
+            const footerHTML = `
+                <footer class="mt-auto border-t py-4 px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] font-medium tracking-tight uppercase z-30 transition-colors ${isDarkMode ? 'bg-slate-900 border-slate-700 text-slate-400' : 'bg-white border-slate-200 text-slate-500'}">
+                    <div class="flex flex-col items-center sm:items-start">
+                        <p>${t.footer.version}</p>
+                        <p class="text-evaOrange">${t.footer.copyright}</p>
+                    </div>
+                    <div class="text-center sm:text-right text-evaGreen">
+                        <p class="font-bold">${t.footer.members}</p>
+                        <p>National Chi Nan University</p>
+                    </div>
+                </footer>
+            `;
+
+            // 將所有區塊組裝
+            app.innerHTML = `
+                ${headerHTML}
+                ${sidebarHTML}
+                <main class="max-w-5xl mx-auto px-4 py-8 pb-32 flex-grow w-full">
+                    ${mainContentHTML}
+                </main>
+                ${footerHTML}
+            `;
+
+            // 重新初始化 Lucide 圖示 (因為我們替換了 innerHTML)
+            lucide.createIcons();
+        }
+
+        // 定義簡單的漸入動畫
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // 初次渲染
+        render();
+    </script>
+</body>
+</html>

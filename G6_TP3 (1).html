@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toyota Strategy Analysis</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            toyotaRed: '#eb0a1e'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom CSS for Animations -->
+  <style>
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(2rem); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide {
+      animation: fadeSlideUp 0.7s ease-out forwards;
+    }
+    
+    @keyframes zoomIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .animate-zoom-in {
+      animation: zoomIn 0.2s ease-out forwards;
+    }
+
+    /* Hide scrollbar for tabs */
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-[#121212] dark:text-gray-100 transition-colors duration-300 font-sans min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="fixed top-0 w-full z-50 bg-white dark:bg-[#1a1a1a] shadow-sm border-b border-gray-200 dark:border-neutral-800 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        
+        <!-- Left: Menu & Brand -->
+        <div class="flex items-center">
+          <button id="menu-btn" class="p-2 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors focus:outline-none" aria-label="Menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="ml-3 flex items-center">
+            <span class="text-toyotaRed font-extrabold text-2xl tracking-tighter">TOYOTA</span>
+            <span id="header-app-title" class="hidden sm:inline-block ml-3 font-semibold text-gray-600 dark:text-gray-300 border-l-2 border-gray-300 dark:border-gray-600 pl-3">
+              Toyota Strategy Analysis
+            </span>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Controls -->
+        <div class="flex items-center space-x-1 sm:space-x-3">
+          <button id="print-btn" class="hidden sm:flex items-center p-2 rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors outline-none" title="Print Report">
+            <i data-lucide="printer" class="w-5 h-5"></i>
+          </button>
+
+          <button id="speak-btn" class="flex items-center p-2 rounded-full transition-colors outline-none text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800" title="Read Page">
+            <i data-lucide="volume-2" id="speak-icon" class="w-5 h-5"></i>
+          </button>
+
+          <button id="lang-btn" class="flex items-center p-2 rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors outline-none" title="Switch Language">
+            <i data-lucide="globe" class="w-5 h-5"></i>
+            <span id="lang-label" class="ml-1.5 text-xs font-bold uppercase">中</span>
+          </button>
+
+          <button id="theme-btn" class="p-2 rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800 transition-colors outline-none" title="Toggle Dark Mode">
+            <i data-lucide="moon" id="theme-icon" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR MENU (Drawer) -->
+  <div id="drawer-container" class="fixed inset-0 z-[60] flex hidden">
+    <div id="drawer-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"></div>
+    <div id="drawer" class="relative flex-1 flex flex-col max-w-xs w-full bg-white dark:bg-[#1a1a1a] shadow-2xl transition-transform transform -translate-x-full duration-300">
+      <div class="p-5 flex justify-between items-center border-b border-gray-200 dark:border-neutral-800 bg-gray-50 dark:bg-neutral-900">
+        <span id="drawer-title" class="text-xl font-extrabold text-gray-900 dark:text-white uppercase tracking-wider">選單</span>
+        <button id="close-drawer-btn" class="p-2 rounded-full text-gray-500 hover:bg-gray-200 dark:hover:bg-neutral-800 hover:text-toyotaRed transition-colors outline-none">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <nav id="drawer-nav" class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+        <!-- Links injected by JS -->
+      </nav>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="pt-24 pb-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto flex-1 w-full min-h-[80vh]">
+    
+    <!-- HEADER / INTRO -->
+    <div id="intro" class="text-center py-4 md:py-8">
+      <h1 id="intro-header" class="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight mb-5">
+        豐田汽車成長與挑戰
+      </h1>
+      <div class="w-24 h-1.5 bg-toyotaRed mx-auto mb-6 rounded-full"></div>
+      <p class="text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed">
+        <span id="intro-title" class="font-bold text-gray-800 dark:text-gray-200">執行摘要: </span>
+        <span id="intro-desc">深入分析豐田汽車(Toyota)的策略定位，涵蓋垂直整合、水平多角化、全球擴張策略以及未來移動社會面臨的挑戰。</span>
+      </p>
+    </div>
+
+    <!-- INTERACTIVE QUICK-NAV TABS -->
+    <div class="mb-10 mt-6 relative z-10">
+      <div id="tab-nav" class="flex overflow-x-auto hide-scrollbar bg-white dark:bg-neutral-900 rounded-2xl shadow-sm border border-gray-200 dark:border-neutral-800 p-1.5">
+        <!-- Tabs injected by JS -->
+      </div>
+    </div>
+
+    <!-- ACTIVE SECTION CONTENT -->
+    <div id="section-content-wrapper" class="animate-fade-slide">
+      <!-- Section Card injected by JS -->
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#111111] text-gray-400 py-12 border-t-4 border-toyotaRed relative z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-end space-y-8 md:space-y-0 text-sm">
+        
+        <!-- Bottom-Left: Version, Copyright, Professor -->
+        <div class="space-y-2.5">
+          <p class="text-white font-extrabold text-xl mb-3 tracking-wide">TOYOTA STRATEGY</p>
+          <p class="flex items-center"><i data-lucide="target" class="w-3.5 h-3.5 mr-2 opacity-70"></i> <span id="footer-version"></span></p>
+          <p id="footer-copyright"></p>
+          <p id="footer-prof" class="text-toyotaRed font-bold mt-3 text-base"></p>
+        </div>
+
+        <!-- Bottom-Right: Group Members -->
+        <div class="md:text-right max-w-lg w-full">
+          <p id="footer-group-title" class="text-white font-bold mb-4 uppercase tracking-wider text-xs bg-white/10 inline-block px-3 py-1 rounded-full"></p>
+          <div id="footer-members" class="flex flex-wrap justify-start md:justify-end gap-x-4 gap-y-3">
+            <!-- Members injected by JS -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </footer>
+
+  <!-- BACK TO TOP BUTTON -->
+  <button id="back-to-top" class="hidden fixed bottom-8 right-8 p-3.5 rounded-full bg-toyotaRed text-white shadow-[0_8px_30px_rgb(235,10,30,0.4)] hover:bg-red-700 hover:-translate-y-1 transition-all z-50 group outline-none" title="Back to Top">
+    <i data-lucide="arrow-up" class="w-6 h-6 group-hover:animate-bounce"></i>
+  </button>
+
+  <!-- MEMBER ROLE MODAL -->
+  <div id="member-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 hidden">
+    <div id="modal-overlay" class="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity"></div>
+    <div class="relative bg-white dark:bg-neutral-900 rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden transform transition-all border-t-4 border-toyotaRed animate-zoom-in">
+      <div class="p-7">
+        <div class="flex justify-between items-start mb-6">
+          <div class="w-12 h-12 bg-red-50 dark:bg-red-500/10 rounded-full flex items-center justify-center mb-2">
+             <i data-lucide="user" class="text-toyotaRed w-6 h-6"></i>
+          </div>
+          <button id="close-modal-btn" class="text-gray-400 hover:text-gray-800 dark:hover:text-white transition-colors bg-gray-100 dark:bg-neutral-800 hover:bg-gray-200 p-1.5 rounded-full outline-none">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        
+        <h3 id="modal-title" class="text-2xl font-bold text-gray-900 dark:text-white mb-6"></h3>
+
+        <div class="space-y-5">
+          <div class="bg-gray-50 dark:bg-neutral-800/50 p-4 rounded-xl border border-gray-100 dark:border-neutral-800">
+            <p class="text-xs text-toyotaRed font-bold uppercase tracking-wider mb-1">Name / 姓名</p>
+            <p id="modal-name" class="text-lg font-bold text-gray-900 dark:text-white"></p>
+          </div>
+          <div class="bg-gray-50 dark:bg-neutral-800/50 p-4 rounded-xl border border-gray-100 dark:border-neutral-800">
+            <p class="text-xs text-toyotaRed font-bold uppercase tracking-wider mb-1">Task / 職責分配</p>
+            <p id="modal-role" class="text-lg text-gray-700 dark:text-gray-300 font-medium"></p>
+          </div>
+        </div>
+      </div>
+      <div class="bg-gray-50 dark:bg-neutral-800 px-7 py-5 flex justify-end border-t border-gray-100 dark:border-neutral-800">
+        <button id="modal-close-action" class="w-full bg-toyotaRed text-white px-5 py-3 rounded-xl font-bold hover:bg-red-700 shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 outline-none">
+          關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // --- Data Dictionary ---
+    const content = {
+      en: {
+        appTitle: "Toyota Strategy Analysis",
+        headerTitle: "Toyota Growth & Challenges",
+        menu: "Menu",
+        readPage: "Read Page",
+        stopReading: "Stop",
+        backToTop: "Back to Top",
+        exploreMore: "Explore Source",
+        print: "Print Report",
+        save: "Save",
+        saved: "Saved!",
+        share: "Share",
+        caseStudyTitle: "Key Case Studies",
+        referenceListTitle: "Reference List",
+        sections: {
+          intro: {
+            title: "Executive Summary",
+            desc: "An in-depth analysis of Toyota Motor Corporation's strategic positioning, covering vertical integration, market diversification, global expansion, and future mobility challenges."
+          },
+          vi: {
+            title: "1. Vertical Integration",
+            subtitle: "Upstream & Downstream Synergies",
+            tags: ["Battery Supply", "PEVE", "Arene OS", "MaaS", "KINTO"],
+            sourceLink: "https://www.sec.gov/Archives/edgar/data/1094517/000119312525142326/d925022d20f.htm",
+            paragraphs: [
+              { heading: "Upstream Integration (Core Tech):", text: "Toyota is aggressively moving upstream to secure core technologies and reduce supply chain uncertainties. A prime example is the full acquisition of Primearth EV Energy (PEVE) to guarantee the supply of batteries for both hybrid and pure electric vehicles. Furthermore, massive investments are being poured into the development of Arene OS through Woven by Toyota to control the software-defined vehicle (SDV) ecosystem." },
+              { heading: "Downstream Integration (MaaS):", text: "On the downstream side, Toyota is expanding beyond traditional auto manufacturing into Mobility as a Service (MaaS). Through platforms like KINTO, the company offers flexible vehicle subscription and car-sharing services, directly engaging with end-consumers and generating recurring revenue." },
+              { heading: "Strategic Rationale:", text: "By vertically integrating both physical components (batteries) and digital infrastructure (software), Toyota effectively protects its highly specific assets needed for the EV era while minimizing transaction costs associated with external suppliers." }
+            ],
+            caseStudies: [
+              { title: "PEVE Full Acquisition", text: "Toyota shifted Primearth EV Energy from a joint venture to a wholly-owned subsidiary to fully control battery production for HEVs, PHEVs, and BEVs." },
+              { title: "KINTO (Mobility as a Service)", text: "By launching KINTO, Toyota moved downstream into car subscriptions, capturing direct consumer data and recurring revenue beyond traditional car sales." }
+            ]
+          },
+          hd: {
+            title: "2. Horizontal Diversification",
+            subtitle: "BCG Matrix & Economies of Scope",
+            tags: ["Multi-Pathway", "TNGA Platform", "HEV Cash Cows", "Lexus", "Hydrogen FCEV"],
+            sourceLink: "https://pressroom.toyota.com/",
+            paragraphs: [
+              { heading: "Multi-Pathway Strategy:", text: "Toyota avoids putting all its eggs in one basket by pursuing a comprehensive product diversification strategy. Its portfolio spans Hybrid Electric Vehicles (HEVs), Plug-in Hybrids (PHEVs), Battery EVs (BEVs), and Hydrogen Fuel Cell Vehicles (FCEVs) to meet diverse global regulatory needs." },
+              { heading: "Economies of Scale (TNGA):", text: "The introduction of the Toyota New Global Architecture (TNGA) platform has been revolutionary. By standardizing components across different vehicle classes, parts sharing has reached up to 70-80%, effectively cutting R&D time and costs by 25%." },
+              { heading: "BCG Matrix Analysis:", text: "Within the BCG framework, HEVs currently act as 'Cash Cows', generating immense and steady profits to fund future tech. The TNGA global lineup and Lexus brand represent the 'Stars'. Meanwhile, BEVs and Hydrogen tech remain 'Question Marks'—requiring massive capital investment but holding the potential to dominate the future mobility market." }
+            ],
+            caseStudies: [
+              { title: "The TNGA Platform", text: "Through TNGA, Toyota standardized core components across disparate models. This allowed for massive economies of scale, reducing development resources by 25%." },
+              { title: "Multi-Pathway Portfolio", text: "While competitors focused solely on BEVs, Toyota's Prius (HEV) continues to act as a cash cow, funding high-risk R&D for the Mirai (FCEV) and solid-state tech." }
+            ]
+          },
+          ge: {
+            title: "3. Geographical Expansion",
+            subtitle: "Transnational Global Strategy",
+            tags: ["Transnational Strategy", "IRA Compliance", "Localization", "EV Startups"],
+            sourceLink: "https://www.reuters.com/business/autos-transportation/toyota-opens-us-battery-plant-confirms-up-10-billion-investment-plan-2025-11-12/",
+            paragraphs: [
+              { heading: "Transnational Approach:", text: "Toyota employs a sophisticated Transnational Strategy, perfectly balancing global efficiency with the need for high local responsiveness in different geographic markets." },
+              { heading: "North America (IRA Compliance):", text: "In the US, Toyota is committing a staggering $13.9 billion to the North Carolina battery plant. This massive localization effort is explicitly designed to build a robust local supply chain and comply with the Inflation Reduction Act (IRA) requirements." },
+              { heading: "China & Southeast Asia:", text: "In China, facing intense competition from domestic EV startups, Toyota is leaning heavily on joint ventures to accelerate 'China-specific' smart cabin and BEV developments. Conversely, in Southeast Asia, Toyota leverages its massive economies of scale to maintain near-absolute dominance in the traditional ICE and hybrid markets." }
+            ],
+            caseStudies: [
+              { title: "North Carolina Battery Plant", text: "Toyota committed over $10+ billion to build a localized battery plant in the US, perfectly aligning with the IRA to secure tax credits and stabilize the supply chain." },
+              { title: "BYD Joint Venture in China", text: "To compete in China's hyper-competitive EV market, Toyota formed a JV with local giant BYD to co-develop the bZ3 electric sedan, highly tailored to local preferences." }
+            ]
+          },
+          em: {
+            title: "4. Market Entry Modes",
+            subtitle: "Strategic Investments & M&A",
+            tags: ["Greenfield", "Joint Ventures", "M&A", "Daihatsu", "Woven Planet"],
+            sourceLink: "https://www.woven.toyota/en/news/20210715/",
+            paragraphs: [
+              { heading: "Greenfield Investments:", text: "For highly sensitive and core technologies, Toyota prefers Greenfield investments. The multi-billion dollar battery plants in the US and Japan are prime examples, allowing Toyota to maintain strict control over manufacturing IP, quality, and operational flow." },
+              { heading: "Joint Ventures (JVs):", text: "To navigate high-uncertainty markets and share exorbitant R&D costs, JVs are essential. Toyota has partnered with Panasonic for advanced battery manufacturing and formed strategic alliances with BYD in China to co-develop competitive pure electric vehicles." },
+              { heading: "Mergers & Acquisitions (M&A):", text: "Toyota utilizes M&A to rapidly acquire scarce assets. The full acquisition of Daihatsu strengthened its grip on the compact car segment. More critically, the acquisition of Lyft's Level 5 autonomous driving division by Woven Planet instantly injected top-tier AI and self-driving talent into Toyota's engineering pool." }
+            ],
+            caseStudies: [
+              { title: "Daihatsu Full Acquisition (2016)", text: "Toyota made Daihatsu a wholly-owned subsidiary to completely consolidate its small-car strategy, enhancing competitiveness in emerging markets like Southeast Asia." },
+              { title: "Woven Planet Acquires CARMERA (2021)", text: "Toyota's software arm acquired CARMERA to integrate next-generation HD mapping technology, a critical scarce asset needed for Level 4+ autonomous driving." }
+            ]
+          },
+          fc: {
+            title: "5. Future Challenges",
+            subtitle: "Threats & Strategic Recommendations",
+            tags: ["Solid-State Battery", "SDV Culture", "ESG", "3R Recycling", "Supply Chain"],
+            sourceLink: "https://www.sec.gov/Archives/edgar/data/1094517/000119312525142326/d925022d20f.htm",
+            paragraphs: [
+              { heading: "The BEV & Solid-State Race:", text: "Toyota faces intense pressure from rapid BEV adoption led by Tesla and Chinese manufacturers. The strategic recommendation is to accelerate the commercialization of solid-state batteries, which could provide the ultimate competitive edge in range, charging speed, and safety." },
+              { heading: "Software-Defined Vehicles (SDV):", text: "Transitioning from a hardware-centric manufacturing giant to a software-agile tech company is a monumental cultural challenge. Toyota must foster a Silicon Valley-like ecosystem to attract top-tier AI and software engineers to perfect the Arene OS." },
+              { heading: "ESG & Supply Chain Resilience:", text: "Geopolitical tensions threaten raw material supply chains. Toyota is advised to aggressively advance its ESG initiatives by implementing robust battery '3R' (Rebuild, Reuse, Recycle) programs, securing critical minerals locally while enhancing its global sustainability profile." }
+            ],
+            caseStudies: [
+              { title: "Solid-State Battery Roadmap", text: "To leapfrog current BEV limitations, Toyota is aggressively funding solid-state tech, aiming for a 10-minute fast charge and massive range extension by 2027-2028." },
+              { title: "Battery 3R Initiative", text: "Addressing ESG pressures, Toyota is establishing a closed-loop supply chain (Rebuild, Reuse, Recycle) to minimize dependency on critical mineral imports amid geopolitical tensions." }
+            ]
+          },
+          sources: {
+            title: "6. References & Sources",
+            subtitle: "Academic and Corporate Citations",
+            tags: ["SEC Edgar", "Reuters", "Pressroom", "Woven Planet"],
+            paragraphs: [
+              { heading: "Research Foundation:", text: "The strategic analysis presented in this SPA is firmly grounded in official corporate filings, reputable financial journalism, and direct press releases from Toyota Motor Corporation." }
+            ],
+            references: [
+              { author: "Reuters", title: "Toyota opens US battery plant, confirms up to $10 billion investment plan", date: "Nov 12, 2025", url: "https://www.reuters.com/business/autos-transportation/toyota-opens-us-battery-plant-confirms-up-10-billion-investment-plan-2025-11-12/" },
+              { author: "Toyota USA", title: "Toyota USA Newsroom", date: "2026", url: "https://pressroom.toyota.com/" },
+              { author: "U.S. Securities and Exchange Commission", title: "Toyota Motor Corp Form 20-F Annual Report", date: "2025", url: "https://www.sec.gov/Archives/edgar/data/1094517/000119312525142326/d925022d20f.htm" },
+              { author: "Woven Planet Holdings", title: "Woven Planet to acquire CARMERA, a leader in next-generation mapping for automated driving", date: "July 15, 2021", url: "https://www.woven.toyota/en/news/20210715/" },
+              { author: "Yahoo News (中央社)", title: "深化小型車布局 豐田將大發收為全資子公司", date: "Jan 29, 2016", url: "https://tw.news.yahoo.com/" }
+            ]
+          }
+        },
+        footer: {
+          version: "Version 1.0.0 SPA",
+          copyright: "© 2026 Toyota Strategy Project.",
+          professor: "Advisor: Professor Luo Shimin, PhD",
+          groupTitle: "Group 6 Members (Click for roles):",
+          membersList: [
+            { name: "Meggie Li", role: "Geographical Expansion Strategy" },
+            { name: "Corrine Jiang", role: "Strategic Alliances & M&A" },
+            { name: "Kimo Liu", role: "Horizontal Diversification Analysis" },
+            { name: "Cindy You", role: "Vertical Integration Analysis" },
+            { name: "Ruyi Xu", role: "Greenfield Investments & JVs" },
+            { name: "Ann Liu", role: "Geographical Expansion Strategy" }
+          ],
+          roleModal: { title: "Team Member Role", close: "Close" }
+        }
+      },
+      zh: {
+        appTitle: "Toyota 策略分析",
+        headerTitle: "豐田汽車成長與挑戰",
+        menu: "選單",
+        readPage: "語音導覽",
+        stopReading: "停止導覽",
+        backToTop: "回到頂部",
+        exploreMore: "查看參考文獻",
+        print: "列印報告",
+        save: "收藏",
+        saved: "已收藏",
+        share: "分享",
+        caseStudyTitle: "關鍵案例分析",
+        referenceListTitle: "參考文獻列表",
+        sections: {
+          intro: {
+            title: "執行摘要",
+            desc: "深入分析豐田汽車(Toyota)的策略定位，涵蓋垂直整合、水平多角化、全球擴張策略以及未來移動社會面臨的挑戰。"
+          },
+          vi: {
+            title: "1. 垂直整合 (Vertical Integration)",
+            subtitle: "上游技術掌控與下游服務拓展",
+            tags: ["電池供應", "PEVE", "Arene OS", "MaaS 移動服務", "KINTO"],
+            sourceLink: "https://www.sec.gov/Archives/edgar/data/1094517/000119312525142326/d925022d20f.htm",
+            paragraphs: [
+              { heading: "上游整合（核心技術）：", text: "Toyota 積極往價值鏈上游整合，以降低供應鏈風險並確保技術自主。例如，全資收購PEVE（Primearth EV Energy），以保障油電混合車與純電車的電池供應。此外，透過子公司Woven by Toyota大舉投資Arene OS，旨在掌控未來「軟體定義汽車」（SDV）的底層作業系統。" },
+              { heading: "下游整合（MaaS服務）：", text: "在下游端，Toyota 正從傳統汽車製造商轉型為「移動服務提供商」（Mobility as a Service, MaaS）。透過推出 KINTO 平台，提供汽車訂閱與共享服務，直接接觸終端消費者並創造持續性收入。" },
+              { heading: "策略意涵：", text: "透過軟硬體的垂直整合，Toyota 不僅能保護電動化時代高度專屬性的資產，還能有效降低外部技術仰賴所帶來的交易成本與不確定性。" }
+            ],
+            caseStudies: [
+              { title: "PEVE 全資收購案", text: "Toyota 將 Primearth EV Energy 從合資企業轉為全資子公司，藉此完全掌控 HEV、PHEV 與 BEV 的電池生產，不受外部供應鏈波動影響。" },
+              { title: "KINTO (MaaS 移動服務)", text: "透過推出 KINTO，Toyota 將版圖向下游拓展至汽車訂閱服務，直接獲取消費者數據並創造傳統汽車銷售以外的持續性收入。" }
+            ]
+          },
+          hd: {
+            title: "2. 水平多角化 (Horizontal Diversification)",
+            subtitle: "BCG矩陣與範疇經濟",
+            tags: ["全方位戰略", "TNGA 平台", "HEV 金牛", "Lexus", "氫燃料電池車"],
+            sourceLink: "https://pressroom.toyota.com/",
+            paragraphs: [
+              { heading: "全方位能源戰略：", text: "在產品線多角化上，Toyota 採取「全方位戰略」（Multi-pathway strategy），同時佈局HEV（油電車）、PHEV（插電式油電車）、BEV（純電車）及FCEV（氫燃料電池車），以滿足全球不同市場的基礎建設與法規需求。" },
+              { heading: "規模與範疇經濟（TNGA）：", text: "導入TNGA（Toyota New Global Architecture）模組化平台是關鍵。透過跨車型的零組件共用（比例高達70-80%），Toyota 成功實現規模經濟，並將整體研發工時與成本大幅降低了25%。" },
+              { heading: "BCG矩陣分析：", text: "在BCG矩陣中，HEV（油電車）扮演「金牛」角色，提供充沛的現金流；TNGA主力車款與Lexus品牌為穩健成長的「明星」；而BEV與氫能車則是亟待高額投資但潛力無窮的「問號」。" }
+            ],
+            caseStudies: [
+              { title: "TNGA 模組化平台導入", text: "透過 TNGA，Toyota 在不同車型間標準化了核心零組件。這不僅實現了龐大的規模經濟，更將研發資源與時間降低了 25%。" },
+              { title: "全方位能源佈局 (Multi-Pathway)", text: "當競爭對手僅專注於純電車時，Toyota 靠著 Prius (HEV) 穩定的「金牛」現金流，持續資助 Mirai (氫能車) 與固態電池的高風險研發。" }
+            ]
+          },
+          ge: {
+            title: "3. 地理擴張 (Geographical Expansion)",
+            subtitle: "跨國型策略布局",
+            tags: ["跨國型策略", "IRA 法案", "在地化生產", "新勢力競爭"],
+            sourceLink: "https://www.reuters.com/business/autos-transportation/toyota-opens-us-battery-plant-confirms-up-10-billion-investment-plan-2025-11-12/",
+            paragraphs: [
+              { heading: "跨國型策略：", text: "Toyota 採取跨國型策略（Transnational Strategy），在追求全球整合效率的同時，高度重視各地市場的在地回應能力。" },
+              { heading: "北美市場（IRA法案因應）：", text: "在美國，為符合《降低通膨法案》（IRA）的嚴格規定並建立在地供應鏈，Toyota 宣布對北卡羅來納州電池工廠投入高達139億美元的巨額資金，深化在地製造。" },
+              { heading: "中國與東南亞市場：", text: "面對中國激烈的新能源車競爭，Toyota 透過加深在地合資企業的合作，加速研發「中國專屬」的純電車與智慧座艙。在東南亞，則充分發揮全球化生產的規模優勢，鞏固燃油車與混合動力車的絕對市佔率。" }
+            ],
+            caseStudies: [
+              { title: "美國北卡羅來納州電池廠", text: "Toyota 投入超過百億美元於美國建立在地電池廠，完美契合 IRA 法案以獲取稅收抵免並穩定北美供應鏈。" },
+              { title: "中國市場 BYD 合資案", text: "為了在競爭激烈的中國市場突圍，Toyota 與當地巨頭比亞迪 (BYD) 成立合資企業，共同開發高度符合當地偏好的 bZ3 純電轎車。" }
+            ]
+          },
+          em: {
+            title: "4. 進入模式 (Entry Modes)",
+            subtitle: "自建、合資與併購的靈活運用",
+            tags: ["綠地開發", "合資企業", "策略併購", "大發汽車", "Woven Planet"],
+            sourceLink: "https://www.woven.toyota/en/news/20210715/",
+            paragraphs: [
+              { heading: "綠地開發 (Greenfield)：", text: "對於極具機密性的核心技術，Toyota 傾向自建工廠。例如在美國與日本投資數百億美元建立的全新電池廠，確保了對智慧財產權與生產品質的絕對控制。" },
+              { heading: "合資企業 (Joint Ventures)：", text: "在高風險或需要分擔龐大研發成本的領域，合資是最佳選擇。例如與Panasonic合資生產電池，以及在中國與比亞迪（BYD）合資研發純電車，藉此截長補短。" },
+              { heading: "策略併購 (M&A)：", text: "透過併購快速獲取稀缺資源與技術。除了全資收購大發汽車（Daihatsu）以鞏固小型車市場外，Woven Planet 收購 Lyft 的自動駕駛部門 (Level 5) 更是關鍵一步，使 Toyota 瞬間獲得世界頂尖的AI與自駕軟體人才。" }
+            ],
+            caseStudies: [
+              { title: "大發汽車 (Daihatsu) 全資收購 (2016)", text: "Toyota 將大發汽車收編為全資子公司，藉此完全整合小型車策略，大幅提升在東南亞等新興市場的競爭力。" },
+              { title: "Woven Planet 收購 CARMERA (2021)", text: "Toyota 的軟體子公司收購了 CARMERA，成功整合次世代高精地圖技術，這是實現 Level 4 以上自動駕駛極其關鍵的稀缺資產。" }
+            ]
+          },
+          fc: {
+            title: "5. 未來挑戰與建議 (Challenges & Suggestions)",
+            subtitle: "轉型壓力與永續發展",
+            tags: ["固態電池", "SDV 軟體文化", "ESG", "3R 循環系統", "供應鏈韌性"],
+            sourceLink: "https://www.sec.gov/Archives/edgar/data/1094517/000119312525142326/d925022d20f.htm",
+            paragraphs: [
+              { heading: "純電轉型與固態電池：", text: "面對Tesla與中國車廠在純電領域的夾擊，建議 Toyota 必須加速「全固態電池」（Solid-state batteries）的商業化量產，這將是顛覆續航力與充電速度劣勢的終極武器。" },
+              { heading: "軟體定義汽車 (SDV) 挑戰：", text: "傳統車廠的硬體思維必須轉變。Toyota 面臨軟體人才不足的困境，建議建立更接近矽谷科技公司的敏捷開發文化，以提升 Arene OS 在智慧座艙與自駕系統的競爭力。" },
+              { heading: "ESG與供應鏈韌性：", text: "面對地緣政治帶來的斷鏈風險與原物料競爭，Toyota 應積極深化電池 3R（Rebuild 重建, Reuse 再利用, Recycle 回收）循環系統。這不僅能確保稀缺金屬的穩定來源，更能大幅提升企業的 ESG 與永續競爭力。" }
+            ],
+            caseStudies: [
+              { title: "全固態電池研發藍圖", text: "為突破現有純電車瓶頸，Toyota 正積極投入固態電池研發，目標在 2027-2028 年實現 10 分鐘快充與大幅延長續航里程。" },
+              { title: "電池 3R 永續計畫", text: "為應對 ESG 壓力與地緣政治，Toyota 正建立閉環供應鏈 (重建、再利用、回收)，以最小化對進口稀有金屬的依賴。" }
+            ]
+          },
+          sources: {
+            title: "6. 參考文獻 (References)",
+            subtitle: "學術與企業資料來源",
+            tags: ["SEC Edgar", "路透社", "企業新聞稿", "Woven Planet"],
+            paragraphs: [
+              { heading: "研究基礎：", text: "本 SPA 網頁所呈現之策略分析，均奠基於豐田汽車官方財報、具公信力之財經新聞報導，以及企業發布之官方新聞稿。" }
+            ],
+            references: [
+              { author: "Reuters", title: "Toyota opens US battery plant, confirms up to $10 billion investment plan", date: "2025年11月12日", url: "https://www.reuters.com/business/autos-transportation/toyota-opens-us-battery-plant-confirms-up-10-billion-investment-plan-2025-11-12/" },
+              { author: "Toyota USA", title: "Toyota USA Newsroom", date: "2026年", url: "https://pressroom.toyota.com/" },
+              { author: "美國證券交易委員會 (SEC)", title: "Toyota Motor Corp Form 20-F Annual Report", date: "2025年", url: "https://www.sec.gov/Archives/edgar/data/1094517/000119312525142326/d925022d20f.htm" },
+              { author: "Woven Planet Holdings", title: "Woven Planet to acquire CARMERA, a leader in next-generation mapping for automated driving", date: "2021年7月15日", url: "https://www.woven.toyota/en/news/20210715/" },
+              { author: "Yahoo 新聞 (中央社)", title: "深化小型車布局 豐田將大發收為全資子公司", date: "2016年1月29日", url: "https://tw.news.yahoo.com/" }
+            ]
+          }
+        },
+        footer: {
+          version: "版本 1.0.0 SPA",
+          copyright: "© 2026 Toyota 策略分析專案",
+          professor: "指導教授：駱世民教授, 博士",
+          groupTitle: "第六組成員 (點擊查看職責)：",
+          membersList: [
+            { name: "Meggie 李采妤", role: "地理擴張策略" },
+            { name: "Corrine 江禹萱", role: "策略聯盟、併購" },
+            { name: "Kimo 劉斯圓", role: "水平多角化分析" },
+            { name: "Cindy 游聿慈", role: "垂直整合分析" },
+            { name: "Ruyi 許茹詒", role: "綠地開發、合資企業" },
+            { name: "Ann 劉子熏", role: "地理擴張策略" },
+          ],
+          roleModal: { title: "組員職責", close: "關閉" }
+        }
+      }
+    };
+
+    // Configuration Maps
+    const sectionKeys = ['vi', 'hd', 'ge', 'em', 'fc', 'sources'];
+    const iconsMap = { vi: 'settings', hd: 'grid', ge: 'globe', em: 'map', fc: 'alert-triangle', sources: 'library' };
+    const tabNavMap = [
+      { id: 'vi', shortEn: 'Vertical', shortZh: '垂直整合' },
+      { id: 'hd', shortEn: 'Horizontal', shortZh: '水平多角化' },
+      { id: 'ge', shortEn: 'Global', shortZh: '地理擴張' },
+      { id: 'em', shortEn: 'Entry', shortZh: '進入模式' },
+      { id: 'fc', shortEn: 'Challenges', shortZh: '未來挑戰' },
+      { id: 'sources', shortEn: 'Sources', shortZh: '參考文獻' }
+    ];
+
+    // State
+    let currentLang = 'zh';
+    let isDarkMode = false;
+    let activeSection = 'vi';
+    let isSpeaking = false;
+    let synth = window.speechSynthesis;
+    let savedState = false; // Mock toggle state for saved button
+
+    // Initialization
+    document.addEventListener("DOMContentLoaded", () => {
+      updateUI();
+      setupEventListeners();
+      lucide.createIcons();
+    });
+
+    // Main Render Function
+    function updateUI() {
+      const t = content[currentLang];
+      
+      // Update HTML lang attribute
+      document.documentElement.lang = currentLang === 'en' ? 'en-US' : 'zh-TW';
+
+      // Header & Intro
+      document.getElementById('lang-label').innerText = currentLang === 'en' ? 'EN' : '中';
+      document.getElementById('header-app-title').innerText = t.appTitle;
+      document.getElementById('intro-header').innerText = t.headerTitle;
+      document.getElementById('intro-title').innerText = t.sections.intro.title + ': ';
+      document.getElementById('intro-desc').innerText = t.sections.intro.desc;
+      document.getElementById('drawer-title').innerText = t.menu;
+
+      // Render Tabs
+      renderTabs();
+      // Render Sidebar Navigation
+      renderDrawerNav(t);
+      // Render the active main section
+      renderActiveSection(t);
+      // Render Footer
+      renderFooter(t);
+
+      // Re-initialize Lucide icons for injected HTML
+      lucide.createIcons();
+    }
+
+    function renderTabs() {
+      const tabContainer = document.getElementById('tab-nav');
+      tabContainer.innerHTML = '';
+      
+      tabNavMap.forEach(tab => {
+        const isActive = activeSection === tab.id;
+        const iconName = iconsMap[tab.id];
+        const label = currentLang === 'en' ? tab.shortEn : tab.shortZh;
+        
+        const btnClass = isActive 
+          ? 'bg-gray-100 dark:bg-neutral-800 shadow-inner' 
+          : 'hover:bg-gray-50 dark:hover:bg-neutral-800/50 text-gray-500 hover:text-gray-800 dark:hover:text-gray-200';
+        
+        const iconColor = isActive ? 'text-toyotaRed' : 'opacity-60';
+        const textColor = isActive ? 'text-toyotaRed' : '';
+
+        const button = document.createElement('button');
+        button.className = `flex-1 flex flex-col items-center justify-center min-w-[90px] py-3 px-2 rounded-xl transition-all duration-300 outline-none ${btnClass}`;
+        button.onclick = () => handlePageChange(tab.id);
+        button.innerHTML = `
+          <i data-lucide="${iconName}" class="w-5 h-5 mb-1.5 ${iconColor}"></i>
+          <span class="text-xs font-bold whitespace-nowrap ${textColor}">${label}</span>
+        `;
+        tabContainer.appendChild(button);
+      });
+    }
+
+    function renderDrawerNav(t) {
+      const navContainer = document.getElementById('drawer-nav');
+      navContainer.innerHTML = '';
+
+      sectionKeys.forEach(key => {
+        const isActive = activeSection === key;
+        const btnClass = isActive 
+          ? 'bg-toyotaRed text-white shadow-md transform scale-[1.02]' 
+          : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-neutral-800 hover:text-toyotaRed dark:hover:text-toyotaRed';
+        
+        const button = document.createElement('button');
+        button.className = `w-full flex items-center px-4 py-3.5 rounded-xl font-semibold transition-all outline-none ${btnClass}`;
+        button.onclick = () => handlePageChange(key);
+        button.innerHTML = `
+          <span class="mr-3 opacity-80"><i data-lucide="${iconsMap[key]}" class="w-4 h-4"></i></span>
+          ${t.sections[key].title}
+        `;
+        navContainer.appendChild(button);
+      });
+    }
+
+    function renderActiveSection(t) {
+      const wrapper = document.getElementById('section-content-wrapper');
+      const data = t.sections[activeSection];
+      const iconName = iconsMap[activeSection];
+
+      // Reset animation
+      wrapper.classList.remove('animate-fade-slide');
+      void wrapper.offsetWidth; // trigger reflow
+      wrapper.classList.add('animate-fade-slide');
+
+      // Tags HTML
+      const tagsHtml = data.tags ? data.tags.map(tag => `
+        <span class="inline-flex items-center px-3 py-1.5 rounded-full bg-gray-100 dark:bg-neutral-800 text-xs font-semibold text-gray-600 dark:text-gray-400">
+          <i data-lucide="tag" class="w-3 h-3 mr-1.5 opacity-70"></i> ${tag}
+        </span>
+      `).join('') : '';
+
+      // Paragraphs HTML
+      const paragraphsHtml = data.paragraphs ? data.paragraphs.map(p => `
+        <p class="text-gray-700 dark:text-gray-300 leading-relaxed text-lg text-justify">
+          ${p.heading ? `<strong class="text-gray-900 dark:text-white font-bold block mb-1.5 text-xl">${p.heading}</strong>` : ''}
+          ${p.text}
+        </p>
+      `).join('') : '';
+
+      // Case Studies HTML
+      let caseStudiesHtml = '';
+      if (data.caseStudies && data.caseStudies.length > 0) {
+        const cards = data.caseStudies.map(cs => `
+          <div class="bg-red-50 dark:bg-toyotaRed/10 border-l-4 border-toyotaRed p-5 rounded-r-xl shadow-sm hover:shadow-md transition-shadow">
+            <h4 class="font-bold text-gray-900 dark:text-white text-lg mb-2">${cs.title}</h4>
+            <p class="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">${cs.text}</p>
+          </div>
+        `).join('');
+        caseStudiesHtml = `
+          <div class="mb-10 space-y-4">
+            <h3 class="flex items-center text-xl font-bold text-gray-900 dark:text-white mb-5 border-b border-gray-200 dark:border-neutral-800 pb-3">
+              <i data-lucide="book-open" class="text-toyotaRed mr-3 w-6 h-6"></i> ${t.caseStudyTitle}
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${cards}</div>
+          </div>
+        `;
+      }
+
+      // References HTML
+      let referencesHtml = '';
+      if (data.references && data.references.length > 0) {
+        const refsList = data.references.map(ref => `
+          <a href="${ref.url}" target="_blank" rel="noopener noreferrer" class="group flex flex-col md:flex-row md:items-center justify-between p-4 rounded-xl bg-gray-50 hover:bg-red-50 dark:bg-neutral-800/50 dark:hover:bg-toyotaRed/10 border border-gray-100 dark:border-neutral-800 transition-colors outline-none">
+            <div class="flex-1 pr-4">
+              <p class="text-sm text-toyotaRed font-bold mb-1">${ref.author} • ${ref.date}</p>
+              <p class="text-gray-900 dark:text-white font-medium group-hover:text-toyotaRed transition-colors">${ref.title}</p>
+            </div>
+            <i data-lucide="external-link" class="w-5 h-5 text-gray-400 group-hover:text-toyotaRed mt-3 md:mt-0 flex-shrink-0"></i>
+          </a>
+        `).join('');
+        referencesHtml = `
+          <div class="mb-10 space-y-4">
+            <h3 class="flex items-center text-xl font-bold text-gray-900 dark:text-white mb-5 border-b border-gray-200 dark:border-neutral-800 pb-3">
+              <i data-lucide="library" class="text-toyotaRed mr-3 w-6 h-6"></i> ${t.referenceListTitle}
+            </h3>
+            <div class="space-y-3">${refsList}</div>
+          </div>
+        `;
+      }
+
+      // Action Bar HTML
+      const saveBtnClass = savedState 
+        ? 'bg-toyotaRed/10 text-toyotaRed dark:bg-toyotaRed/20' 
+        : 'text-gray-600 dark:text-gray-400 bg-gray-50 hover:bg-gray-100 dark:bg-neutral-800 dark:hover:bg-neutral-700';
+      const saveIconFill = savedState ? 'fill-current' : '';
+      const saveText = savedState ? t.saved : t.save;
+
+      let exploreLinkHtml = '';
+      if (data.sourceLink) {
+        exploreLinkHtml = `
+          <a href="${data.sourceLink}" target="_blank" rel="noopener noreferrer" class="flex items-center px-5 py-2.5 rounded-full text-sm font-bold text-white bg-toyotaRed hover:bg-red-700 shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 outline-none">
+            <i data-lucide="external-link" class="w-4 h-4 mr-2"></i> ${t.exploreMore}
+          </a>
+        `;
+      }
+
+      wrapper.innerHTML = `
+        <section id="${activeSection}" class="py-6 scroll-mt-32 group">
+          <div class="bg-white dark:bg-neutral-900 rounded-2xl shadow-xl border-t-4 border-toyotaRed p-6 md:p-10 transition-all duration-300 hover:shadow-2xl">
+            <div class="flex items-center mb-6">
+              <div class="bg-toyotaRed p-4 rounded-xl text-white mr-5 shadow-lg transform transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
+                <i data-lucide="${iconName}" class="w-8 h-8"></i>
+              </div>
+              <div>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white leading-tight">${data.title}</h2>
+                <p class="text-toyotaRed font-bold text-sm md:text-base mt-1 tracking-wide">${data.subtitle}</p>
+              </div>
+            </div>
+            
+            <div class="flex flex-wrap gap-2 mb-8 border-b border-gray-100 dark:border-neutral-800 pb-6">
+              ${tagsHtml}
+            </div>
+            
+            <div class="space-y-6 mb-10">
+              ${paragraphsHtml}
+            </div>
+            
+            ${caseStudiesHtml}
+            ${referencesHtml}
+            
+            <!-- Action Bar -->
+            <div class="flex flex-wrap items-center justify-between border-t border-gray-100 dark:border-neutral-800 pt-6 gap-4">
+              <div class="flex items-center space-x-2 sm:space-x-4">
+                <button id="save-btn" class="flex items-center px-4 py-2 rounded-lg text-sm font-semibold transition-colors focus:outline-none ${saveBtnClass}">
+                  <i data-lucide="bookmark" class="w-4 h-4 mr-2 ${saveIconFill}"></i> ${saveText}
+                </button>
+              </div>
+              <div class="flex items-center space-x-2 sm:space-x-4 ml-auto">
+                <button id="share-btn" class="flex items-center p-2 rounded-full text-gray-500 hover:text-toyotaRed hover:bg-red-50 dark:hover:bg-neutral-800 transition-colors focus:outline-none" title="${t.share}">
+                  <i data-lucide="share-2" id="share-icon" class="w-5 h-5"></i>
+                </button>
+                ${exploreLinkHtml}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+
+      // Re-bind dynamic section buttons
+      document.getElementById('save-btn').onclick = () => {
+        savedState = !savedState;
+        updateUI();
+      };
+      document.getElementById('share-btn').onclick = () => {
+        const shareIcon = document.getElementById('share-icon');
+        shareIcon.classList.add('animate-pulse', 'text-toyotaRed');
+        setTimeout(() => shareIcon.classList.remove('animate-pulse', 'text-toyotaRed'), 2000);
+        if (navigator.share) {
+          navigator.share({ title: data.title, url: window.location.href });
+        }
+      };
+    }
+
+    function renderFooter(t) {
+      document.getElementById('footer-version').innerText = t.footer.version;
+      document.getElementById('footer-copyright').innerText = t.footer.copyright;
+      document.getElementById('footer-prof').innerText = t.footer.professor;
+      document.getElementById('footer-group-title').innerText = t.footer.groupTitle;
+
+      const membersContainer = document.getElementById('footer-members');
+      membersContainer.innerHTML = '';
+      t.footer.membersList.forEach(member => {
+        const btn = document.createElement('button');
+        btn.className = "flex items-center hover:text-white group transition-colors outline-none";
+        btn.onclick = () => openModal(member);
+        btn.innerHTML = `
+          <span class="w-1.5 h-1.5 rounded-full bg-gray-600 group-hover:bg-toyotaRed mr-2 transition-colors"></span>
+          <span class="border-b border-transparent group-hover:border-toyotaRed pb-0.5 transition-colors">${member.name}</span>
+        `;
+        membersContainer.appendChild(btn);
+      });
+      
+      document.getElementById('modal-title').innerText = t.footer.roleModal.title;
+      document.getElementById('modal-close-action').innerText = t.footer.roleModal.close;
+    }
+
+    function handlePageChange(id) {
+      if (isSpeaking) stopSpeaking();
+      activeSection = id;
+      closeDrawer();
+      updateUI();
+      
+      const introEl = document.getElementById('intro');
+      if (introEl) {
+        const offset = introEl.offsetHeight + 60; 
+        window.scrollTo({ top: offset, behavior: 'smooth' });
+      }
+    }
+
+    // Modal Handlers
+    function openModal(member) {
+      document.getElementById('modal-name').innerText = member.name;
+      document.getElementById('modal-role').innerText = member.role;
+      document.getElementById('member-modal').classList.remove('hidden');
+    }
+    function closeModal() {
+      document.getElementById('member-modal').classList.add('hidden');
+    }
+
+    // Drawer Handlers
+    function openDrawer() {
+      const container = document.getElementById('drawer-container');
+      const drawer = document.getElementById('drawer');
+      container.classList.remove('hidden');
+      setTimeout(() => { drawer.classList.remove('-translate-x-full'); }, 10);
+    }
+    function closeDrawer() {
+      const container = document.getElementById('drawer-container');
+      const drawer = document.getElementById('drawer');
+      drawer.classList.add('-translate-x-full');
+      setTimeout(() => { container.classList.add('hidden'); }, 300);
+    }
+
+    // Voice Synthesis
+    function toggleSpeaking() {
+      const t = content[currentLang];
+      if (isSpeaking) {
+        stopSpeaking();
+      } else {
+        const activeData = t.sections[activeSection];
+        const sectionContentText = activeData.paragraphs ? activeData.paragraphs.map(p => `${p.heading || ''} ${p.text}`).join(". ") : "";
+        const caseStudiesText = activeData.caseStudies ? activeData.caseStudies.map(cs => `${cs.title}: ${cs.text}`).join(". ") : "";
+        const textToRead = `${t.headerTitle}. ${t.sections.intro.title}. ${t.sections.intro.desc}. ${activeData.title}. ${sectionContentText}. ${t.caseStudyTitle}: ${caseStudiesText}`;
+        
+        const utterance = new SpeechSynthesisUtterance(textToRead);
+        utterance.lang = currentLang === 'en' ? 'en-US' : 'zh-TW';
+        utterance.onend = () => {
+          isSpeaking = false;
+          updateSpeakButtonState();
+        };
+        
+        synth.speak(utterance);
+        isSpeaking = true;
+        updateSpeakButtonState();
+      }
+    }
+    function stopSpeaking() {
+      synth.cancel();
+      isSpeaking = false;
+      updateSpeakButtonState();
+    }
+    function updateSpeakButtonState() {
+      const btn = document.getElementById('speak-btn');
+      const icon = document.getElementById('speak-icon');
+      if (isSpeaking) {
+        btn.classList.add('bg-toyotaRed', 'text-white', 'shadow-md');
+        icon.setAttribute('data-lucide', 'square');
+        icon.classList.add('fill-current', 'animate-pulse');
+      } else {
+        btn.classList.remove('bg-toyotaRed', 'text-white', 'shadow-md');
+        icon.setAttribute('data-lucide', 'volume-2');
+        icon.classList.remove('fill-current', 'animate-pulse');
+      }
+      lucide.createIcons(); // refresh icon morph
+    }
+
+    // Setup Fixed Event Listeners
+    function setupEventListeners() {
+      // Top Navigation
+      document.getElementById('menu-btn').onclick = openDrawer;
+      document.getElementById('close-drawer-btn').onclick = closeDrawer;
+      document.getElementById('drawer-overlay').onclick = closeDrawer;
+      
+      document.getElementById('print-btn').onclick = () => window.print();
+      document.getElementById('speak-btn').onclick = toggleSpeaking;
+      
+      document.getElementById('lang-btn').onclick = () => {
+        currentLang = currentLang === 'en' ? 'zh' : 'en';
+        if (isSpeaking) stopSpeaking();
+        updateUI();
+      };
+      
+      document.getElementById('theme-btn').onclick = () => {
+        isDarkMode = !isDarkMode;
+        const html = document.documentElement;
+        const themeIcon = document.getElementById('theme-icon');
+        if (isDarkMode) {
+          html.classList.add('dark');
+          themeIcon.setAttribute('data-lucide', 'sun');
+        } else {
+          html.classList.remove('dark');
+          themeIcon.setAttribute('data-lucide', 'moon');
+        }
+        lucide.createIcons();
+      };
+
+      // Modal
+      document.getElementById('close-modal-btn').onclick = closeModal;
+      document.getElementById('modal-close-action').onclick = closeModal;
+      document.getElementById('modal-overlay').onclick = closeModal;
+
+      // Scroll Event for Back to Top
+      const backToTopBtn = document.getElementById('back-to-top');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 300) {
+          backToTopBtn.classList.remove('hidden');
+        } else {
+          backToTopBtn.classList.add('hidden');
+        }
+      });
+      backToTopBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Handle page unload for speech synthesis
+    window.addEventListener('beforeunload', () => {
+      if (synth) synth.cancel();
+    });
+
+  </script>
+</body>
+</html>

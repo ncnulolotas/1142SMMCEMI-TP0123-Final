@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>奇鋐科技股份有限公司 (Asia Vital Components)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        avcblue: '#0033A0',
+                        darkbg: '#0f172a',
+                        darkcard: '#1e293b',
+                        darkborder: '#334155'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Flip Card Base Styles */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        
+        /* Custom Scrollbar for better UX */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        /* Content Spacing */
+        .content-block p {
+            margin-bottom: 1.25rem;
+            line-height: 1.8;
+        }
+        .matrix-container::-webkit-scrollbar {
+            height: 12px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 dark:bg-darkbg dark:text-gray-200 transition-colors duration-300 font-sans leading-relaxed">
+ 
+    <header class="fixed top-0 w-full bg-white dark:bg-gray-800 shadow-md z-40 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Left: Hamburger & Info -->
+                <div class="flex items-center space-x-4">
+                    <button id="menu-btn" onclick="toggleSidebar()" class="text-gray-600 dark:text-gray-300 hover:text-avcblue focus:outline-none text-2xl">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="flex flex-col hidden sm:flex">
+                        <span class="text-xs text-gray-500 dark:text-gray-400 font-semibold">SMMC-EMI_G5_Term Project 3</span>
+                        <div class="flex items-center space-x-2 mt-1">
+                            <!-- CSS AVC Logo -->
+                            <div class="bg-avcblue text-white px-2 py-0.5 font-bold text-sm tracking-wider shadow-sm">AVC</div>
+                            <h1 class="text-lg md:text-xl font-bold lang-zh block">奇鋐科技股份有限公司</h1>
+                            <h1 class="text-lg md:text-xl font-bold lang-en hidden">Asia Vital Components (AVC)</h1>
+                            <span class="text-sm font-medium bg-gray-200 dark:bg-gray-700 px-2 py-0.5 rounded text-gray-700 dark:text-gray-300 shadow-sm border border-gray-300 dark:border-gray-600">3017</span>
+                        </div>
+                    </div>
+                </div>
+ 
+                <!-- Right: Tool Bar -->
+                <div class="flex items-center space-x-3 md:space-x-5">
+                    <a id="avc-link" href="https://www.avc.co/zh-tw/" target="_blank" class="flex items-center text-gray-600 dark:text-gray-300 hover:text-avcblue dark:hover:text-blue-400 transition-colors" title="Official Website">
+                        <i class="fas fa-external-link-alt text-lg"></i>
+                        <span class="ml-1 hidden md:inline text-sm font-semibold lang-zh block">官網連結</span>
+                        <span class="ml-1 hidden md:inline text-sm font-semibold lang-en hidden">Official Link</span>
+                    </a>
+                    
+                    <!-- TTS Controls Group -->
+                    <div class="flex items-center bg-gray-100 dark:bg-gray-700 rounded-full px-2 py-1 shadow-inner border border-gray-200 dark:border-gray-600">
+                        <button id="tts-play-btn" onclick="toggleTTS()" class="text-gray-600 dark:text-gray-300 hover:text-green-500 dark:hover:text-green-400 transition-colors p-1" title="播放 / 暫停語音 (Play/Pause TTS)">
+                            <i id="tts-play-icon" class="fas fa-volume-up text-xl w-6 text-center"></i>
+                        </button>
+                        <div class="w-px h-4 bg-gray-300 dark:bg-gray-500 mx-1"></div>
+                        <button id="tts-stop-btn" onclick="stopTTS()" class="text-gray-600 dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 transition-colors p-1" title="停止語音 (Stop TTS)">
+                            <i class="fas fa-stop-circle text-lg w-6 text-center"></i>
+                        </button>
+                    </div>
+                    
+                    <button onclick="toggleLanguage()" class="flex items-center font-bold text-gray-600 dark:text-gray-300 hover:text-avcblue dark:hover:text-blue-400 transition-colors px-2 py-1 rounded border border-gray-300 dark:border-gray-600 hover:border-avcblue dark:hover:border-blue-400">
+                        <i class="fas fa-language mr-1"></i>
+                        <span id="lang-text">EN</span>
+                    </button>
+                    
+                    <button onclick="toggleTheme()" class="text-gray-600 dark:text-gray-300 hover:text-yellow-500 dark:hover:text-yellow-400 transition-colors text-xl">
+                        <i id="theme-icon" class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- Mobile Title Display -->
+            <div class="sm:hidden pb-3 flex items-center space-x-2">
+                <div class="bg-avcblue text-white px-2 py-0.5 font-bold text-xs tracking-wider">AVC</div>
+                <h1 class="text-sm font-bold truncate flex-1 lang-zh block">奇鋐科技股份有限公司</h1>
+                <h1 class="text-sm font-bold truncate flex-1 lang-en hidden">Asia Vital Components</h1>
+                <span class="text-xs font-medium bg-gray-200 dark:bg-gray-700 px-1.5 py-0.5 rounded text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600">3017</span>
+            </div>
+        </div>
+    </header>
+ 
+    <!-- Sidebar Navigation -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden transition-opacity"></div>
+    <aside id="sidebar" class="fixed top-0 left-0 w-72 h-full bg-white dark:bg-gray-800 shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 overflow-y-auto flex flex-col">
+        <div class="p-5 flex justify-between items-center border-b dark:border-gray-700">
+            <h2 class="text-xl font-bold text-avcblue dark:text-blue-400 lang-zh block">目錄章節</h2>
+            <h2 class="text-xl font-bold text-avcblue dark:text-blue-400 lang-en hidden">Contents</h2>
+            <button onclick="toggleSidebar()" class="text-gray-500 hover:text-red-500 text-2xl focus:outline-none transition-colors">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <nav class="p-4 space-y-2 flex-1" id="sidebar-menu">
+            <!-- Dynamically generated menu -->
+        </nav>
+    </aside>
+ 
+    <!-- Main Content Area -->
+    <main class="pt-28 sm:pt-24 pb-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto min-h-screen">
+        
+        <!-- Chapter 1: Team Introduction -->
+        <section id="chapter-1" class="chapter-content">
+            <h2 class="text-3xl font-extrabold mb-8 text-avcblue dark:text-blue-400 border-b-2 border-gray-200 dark:border-darkborder pb-3">
+                <span class="lang-zh block">1. 團隊介紹</span>
+                <span class="lang-en hidden">1. Team Introduction</span>
+            </h2>
+            <div id="team-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 readable-content">
+                <!-- Data will be injected here safely via JS -->
+            </div>
+        </section>
+ 
+        <!-- Chapter 2: Vertical Integration -->
+        <section id="chapter-2" class="chapter-content hidden">
+            <h2 class="text-3xl font-extrabold mb-8 text-avcblue dark:text-blue-400 border-b-2 border-gray-200 dark:border-darkborder pb-3">
+                <span class="lang-zh block">2. 垂直整合</span>
+                <span class="lang-en hidden">2. Vertical Integration</span>
+            </h2>
+            <div class="readable-content text-lg content-block">
+                
+                <div class="bg-gradient-to-r from-blue-50 to-white dark:from-gray-800 dark:to-darkbg p-6 rounded-xl border-l-4 border-avcblue shadow-sm mb-8">
+                    <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mt-0 mb-4 lang-zh block">垂直整合方向—上游與下游並進</h3>
+                    <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mt-0 mb-4 lang-en hidden">Vertical Integration Direction—Upstream & Downstream</h3>
+                    
+                    <p class="lang-zh block">奇鋐垂直整合主要往產業價值鏈上游（材料與關鍵零組件，如熱管、風扇）和下游（系統模組與機箱整合），從單一散熱零件轉為系統級解決方案。以交易成本理論觀點，此舉降低外部採購協調成本，保障AI伺服器高功耗產品供應穩定，尤其液冷散熱元年（2025年）伺服器營收佔比逾50%。近5年資本支出逾150億元擴產水冷板（月產能增4倍至100萬組），佐證成長效益，員人數與資產同步擴增。</p>
+                    
+                    <p class="lang-en hidden">AVC's vertical integration targets upstream (materials/key components) and downstream (system modules/chassis integration), transitioning to a system-level solution provider. From a transaction cost theory perspective, this reduces coordination costs and secures stable supply for high-power AI servers. In 2025, server revenue exceeds 50%. Over the past 5 years, CapEx >NT$15 billion expanded cold plate capacity 4x to 1 million sets/month, expanding both assets and workforce.</p>
+                </div>
+ 
+                <div class="mt-10 mb-12">
+                    <h3 class="text-2xl font-bold text-center mb-6">
+                        <span class="lang-zh block">以交易成本理論評估其投入 VI 的正當性與可能效益 (點擊翻轉卡片)</span>
+                        <span class="lang-en hidden">Transaction Cost Theory Evaluation of VI (Click Cards to Flip)</span>
+                    </h3>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 perspective-1000">
+                        <!-- Card 1 -->
+                        <div class="h-[320px] cursor-pointer group" onclick="this.querySelector('.transform-style-3d').classList.toggle('rotate-y-180')">
+                            <div class="relative w-full h-full transform-style-3d shadow-xl rounded-2xl">
+                                <div class="absolute w-full h-full bg-gradient-to-br from-blue-600 to-blue-800 text-white rounded-2xl flex flex-col justify-center items-center p-8 backface-hidden">
+                                    <i class="fas fa-project-diagram text-6xl mb-6"></i>
+                                    <h4 class="text-2xl font-bold lang-zh block">資產專屬性 (Asset Specificity)</h4>
+                                    <h4 class="text-2xl font-bold lang-en hidden">Asset Specificity</h4>
+                                    <p class="mt-4 text-blue-100 opacity-80 lang-zh block">點擊翻轉查看說明</p>
+                                    <p class="mt-4 text-blue-100 opacity-80 lang-en hidden">Click to flip</p>
+                                </div>
+                                <div class="absolute w-full h-full bg-white dark:bg-darkcard border-2 border-blue-600 dark:border-blue-500 rounded-2xl p-6 backface-hidden rotate-y-180 overflow-y-auto">
+                                    <h4 class="text-xl font-bold mb-4 text-blue-600 dark:text-blue-400 border-b pb-2 lang-zh block">資產專屬性高</h4>
+                                    <h4 class="text-xl font-bold mb-4 text-blue-600 dark:text-blue-400 border-b pb-2 lang-en hidden">High Asset Specificity</h4>
+                                    <div class="text-base text-gray-700 dark:text-gray-300 space-y-2">
+                                        <p class="lang-zh block">AI散熱需客製化熱管、水冷板等專屬設計，若外部交易易遭機會主義剝削（如供應商漲價），內部整合降低特定資產（如越南廠自動化線）沉沒成本風險，提升效益。</p>
+                                        <p class="lang-en hidden">AI cooling requires customized heat pipes and cold plates. External trading risks opportunism (e.g., supplier price hikes). Internal integration lowers sunk cost risks of specific assets (like Vietnam automated lines), boosting efficiency.</p>
+                                   </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Card 2 -->
+                        <div class="h-[320px] cursor-pointer group" onclick="this.querySelector('.transform-style-3d').classList.toggle('rotate-y-180')">
+                            <div class="relative w-full h-full transform-style-3d shadow-xl rounded-2xl">
+                                <div class="absolute w-full h-full bg-gradient-to-br from-green-500 to-green-700 text-white rounded-2xl flex flex-col justify-center items-center p-8 backface-hidden">
+                                    <i class="fas fa-sync-alt text-6xl mb-6"></i>
+                                    <h4 class="text-2xl font-bold lang-zh block">交易頻率 (Frequency)</h4>
+                                    <h4 class="text-2xl font-bold lang-en hidden">Transaction Frequency</h4>
+                                    <p class="mt-4 text-green-100 opacity-80 lang-zh block">點擊翻轉查看說明</p>
+                                    <p class="mt-4 text-green-100 opacity-80 lang-en hidden">Click to flip</p>
+                                </div>
+                                <div class="absolute w-full h-full bg-white dark:bg-darkcard border-2 border-green-500 rounded-2xl p-6 backface-hidden rotate-y-180 overflow-y-auto">
+                                    <h4 class="text-xl font-bold mb-4 text-green-600 dark:text-green-400 border-b pb-2 lang-zh block">交易頻率高</h4>
+                                    <h4 class="text-xl font-bold mb-4 text-green-600 dark:text-green-400 border-b pb-2 lang-en hidden">High Frequency</h4>
+                                    <div class="text-base text-gray-700 dark:text-gray-300 space-y-2">
+                                        <p class="lang-zh block">伺服器訂單穩定高頻（訂單能見度至2028年），市場波動下外部合約重複議價成本過高，VI轉為內部治理更有效率。</p>
+                                        <p class="lang-en hidden">Server orders are stable and highly frequent (visibility to 2028). Under market volatility, repeated external contract negotiations are too costly; VI shifts this to internal governance for higher efficiency.</p>
+                                   </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Card 3 -->
+                        <div class="h-[320px] cursor-pointer group" onclick="this.querySelector('.transform-style-3d').classList.toggle('rotate-y-180')">
+                            <div class="relative w-full h-full transform-style-3d shadow-xl rounded-2xl">
+                                <div class="absolute w-full h-full bg-gradient-to-br from-purple-500 to-purple-700 text-white rounded-2xl flex flex-col justify-center items-center p-8 backface-hidden">
+                                    <i class="fas fa-exclamation-triangle text-6xl mb-6"></i>
+                                    <h4 class="text-2xl font-bold lang-zh block">交易不確定性 (Uncertainty)</h4>
+                                    <h4 class="text-2xl font-bold lang-en hidden">Uncertainty</h4>
+                                    <p class="mt-4 text-purple-100 opacity-80 lang-zh block">點擊翻轉查看說明</p>
+                                    <p class="mt-4 text-purple-100 opacity-80 lang-en hidden">Click to flip</p>
+                                </div>
+                                <div class="absolute w-full h-full bg-white dark:bg-darkcard border-2 border-purple-500 rounded-2xl p-6 backface-hidden rotate-y-180 overflow-y-auto">
+                                    <h4 class="text-xl font-bold mb-4 text-purple-600 dark:text-purple-400 border-b pb-2 lang-zh block">交易不確定性高</h4>
+                                    <h4 class="text-xl font-bold mb-4 text-purple-600 dark:text-purple-400 border-b pb-2 lang-en hidden">High Uncertainty</h4>
+                                    <div class="text-base text-gray-700 dark:text-gray-300 space-y-2">
+                                        <p class="lang-zh block">AI需求急增（GB200/GB300平台），技術迭代快（如從風冷轉液冷），外部不確定性導致延遲風險，VI確保品質與交期，2025年散熱營收年增逾90%。此三因素正當化VI投入，預期效益包括毛利率季增、規模護城河（千億營收門檻），優於純外包競爭者。</p>
+                                        <p class="lang-en hidden">Rapid AI demand surge and fast tech iteration. External uncertainty brings delay risks. VI ensures quality and delivery, driving >90% YoY thermal revenue growth in 2025. These justify VI, expecting margin expansion and a scale moat.</p>
+                                   </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+ 
+                <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mt-12 mb-6 border-l-4 border-avcblue pl-3">
+                    <span class="lang-zh block">治理機制以「併購」與「策略聯盟」為主</span>
+                    <span class="lang-en hidden">Governance: M&A and Strategic Alliances</span>
+                </h3>
+                <p class="lang-zh block text-gray-700 dark:text-gray-300 mb-6">奇鋐採用併購與策略聯盟進入VI，選擇對象聚焦技術互補。整體來看，佈局目的皆為支撐從零組件供應商邁向系統級整合者的轉型。由於近五年業務重心擴展至完整方案，反映在2024至2025年主營業務成長加速。整體而言，奇鋐目前並無明顯撤資案例，顯示公司對於散熱事業長期投入方向明確。</p>
+                <p class="lang-en hidden text-gray-700 dark:text-gray-300 mb-6">AVC uses M&A and alliances to enter VI, focusing on tech complementarity, to transform into a system-level integrator. This reflects in the 2024-2025 growth acceleration. There are currently no obvious divestiture cases, showing a clear long-term commitment.</p>
+ 
+                <!-- M&A vs Alliances Comparison Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-lg border-t-4 border-avcblue relative overflow-hidden">
+                        <div class="absolute -right-4 -top-4 opacity-10 text-avcblue text-9xl"><i class="fas fa-handshake"></i></div>
+                        <h4 class="text-xl font-bold mb-4 text-avcblue dark:text-blue-400 flex items-center">
+                            <i class="fas fa-building mr-3"></i>
+                            <span class="lang-zh block">併購 (M&A)</span>
+                            <span class="lang-en hidden">M&A</span>
+                        </h4>
+                        <p class="lang-zh block text-gray-700 dark:text-gray-300 relative z-10 text-base">
+                            奇鋐透過收購風扇廠達隆科技、機殼廠富世達等相關企業，逐步補強水冷接頭、泵浦及銦片等能力。核心目的在於<strong class="text-avcblue dark:text-blue-400">快速取得具高度專屬性的技術與資產</strong>，降低外部合作的整合風險與協調成本。這不僅擴張產品項目，更助其短時間完成散熱產品線整合。此外，東莞明鑫電子有限公司作為旗下位於中國東莞的子公司，負責散熱電子零組件生產組裝，強化當地製造能力與整體營運效率。從公司治理看，相關安排亦可能涉及資金貸與、董事改派等內部管理機制。
+                        </p>
+                        <p class="lang-en hidden text-gray-700 dark:text-gray-300 relative z-10 text-base">
+                            Acquired Dalong Tech and Fositek to quickly reinforce capabilities in liquid cooling connectors and pumps. The goal is to rapidly acquire highly specific tech and assets, reducing external coordination costs. Dongguan Mingxin Electronics assembles thermal components, enhancing local capacity. From a governance perspective, this involves capital lending and board reshuffling.
+                        </p>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-lg border-t-4 border-green-500 relative overflow-hidden">
+                        <div class="absolute -right-4 -top-4 opacity-10 text-green-500 text-9xl"><i class="fas fa-network-wired"></i></div>
+                        <h4 class="text-xl font-bold mb-4 text-green-600 dark:text-green-400 flex items-center">
+                            <i class="fas fa-link mr-3"></i>
+                            <span class="lang-zh block">策略聯盟 (Strategic Alliances)</span>
+                            <span class="lang-en hidden">Strategic Alliances</span>
+                        </h4>
+                        <p class="lang-zh block text-gray-700 dark:text-gray-300 relative z-10 text-base">
+                            透過引進日本古河電工等合作夥伴的技術或資源，補強熱管等核心技術能力。<strong class="text-green-600 dark:text-green-400">相較於自行從零開始投入研發，能有效分擔技術開發的不確定性與投資風險。</strong>透過股權合作或技術協作共享知識與研發成果，使公司在不必完全承擔綠地投資高風險的情況下，仍能持續推進技術升級，更快回應液冷散熱與高階市場需求變化。
+                        </p>
+                        <p class="lang-en hidden text-gray-700 dark:text-gray-300 relative z-10 text-base">
+                            Partnering with Furukawa Electric strengthens core tech like heat pipes. Compared to starting R&D from scratch, it effectively shares tech uncertainty and investment risk. Through equity or technical cooperation, AVC advances tech upgrades without fully bearing the high risks of greenfield investments.
+                        </p>
+                    </div>
+                </div>
+ 
+           </div>
+        </section>
+ 
+        <!-- Chapter 3: Product Diversification -->
+        <section id="chapter-3" class="chapter-content hidden">
+            <h2 class="text-3xl font-extrabold mb-8 text-avcblue dark:text-blue-400 border-b-2 border-gray-200 dark:border-darkborder pb-3">
+                <span class="lang-zh block">3. 產品多角化</span>
+                <span class="lang-en hidden">3. Product Diversification</span>
+            </h2>
+            <div class="readable-content text-lg content-block">
+                
+                <div class="mb-8 p-6 bg-gray-100 dark:bg-gray-800 rounded-xl">
+                    <p class="lang-zh block text-gray-800 dark:text-gray-200 mb-4">奇鋐不是無關式擴張，而是沿著「熱管理—機構—液冷系統」加深，屬於<strong class="text-avcblue dark:text-blue-400">高度相關多角化</strong>。多角化關鍵在於產品彼此共用客戶、技術、製程與驗證體系，把單點零件擴大成平台級收入。</p>
+                    <ul class="list-disc pl-6 space-y-2 lang-zh block text-base text-gray-700 dark:text-gray-300">
+                       <li><strong>需求面：</strong> 多數新產品服務同一批 B2B 客戶（ODM、CSP、伺服器平台）。KGI提到，GB200液冷訂單中奇鋐初期供應冷板、機殼與風扇，後續延伸至 manifold, QD, CDU。在同一專案逐步吃下更多BOM項目。力量來自「同一客戶、同一平台、多品類滲透」。</li>
+                       <li><strong>供給面：</strong> 產品共享強大製造與工程基礎（熱設計、可靠度驗證）。液冷場景需整合重量、流體與結構，供應鏈相關度極高。能降低進入邊際成本，並容易做「整包式供應」。</li>
+                       <li><strong>核心能耐：</strong> 「高階散熱技術研發與精密製造能力（3D VC 與液冷冷卻板落樣量產）」及「與晶片大廠（如 NVIDIA）共同開發（Co-design）能力」。</li>
+                       <li><strong>互補性資產：</strong> 外部生態系整合能力（NVIDIA供應鏈），以及集中東亞的製造與供應鏈體系，降低交易成本。</li>
+                    </ul>
+ 
+                    <p class="lang-en hidden text-gray-800 dark:text-gray-200 mb-4">AVC pursues <strong>Highly Related Diversification</strong> along "Thermal - Mechanics - Liquid Cooling." Products share clients, tech, and processes, expanding from parts to platform revenues.</p>
+                    <ul class="list-disc pl-6 space-y-2 lang-en hidden text-base text-gray-700 dark:text-gray-300">
+                       <li><strong>Demand Side:</strong> Serves identical B2B clients (ODM, CSP). Per KGI, GB200 orders start with cold plates/chassis/fans, extending to manifolds, QD, CDU. Power comes from "Same client, same platform, multi-category penetration."</li>
+                       <li><strong>Supply Side:</strong> Shared manufacturing/engineering. Liquid cooling requires structural and fluid integration, lowering marginal entry costs and enabling "turnkey supply."</li>
+                       <li><strong>Core Competence:</strong> High-end R&D/precision manufacturing (3D VC/Cold plates) and Co-design capabilities with giants like NVIDIA.</li>
+                       <li><strong>Complementary Assets:</strong> External ecosystem integration and East Asia supply chain concentration, lowering transaction costs.</li>
+                    </ul>
+                </div>
+                
+                <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-6 border-l-4 border-avcblue pl-3">
+                    <span class="lang-zh block">經濟效應分析</span>
+                    <span class="lang-en hidden">Economic Effects Analysis</span>
+                </h3>
+                
+                <!-- 2x2 Grid for Economic Effects -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition">
+                        <h4 class="text-xl font-bold mb-3 text-indigo-600 dark:text-indigo-400 flex items-center">
+                            <i class="fas fa-industry mr-2"></i>
+                            <span class="lang-zh block">供給面規模經濟</span>
+                            <span class="lang-en hidden">Supply-side Economies of Scale</span>
+                        </h4>
+                        <p class="text-base text-gray-600 dark:text-gray-300 lang-zh block">液冷時代研發與測試設備（如氣密測試、熱阻量測）固定成本極高。奇鋐憑藉龐大出貨量將成本分攤，單位固定成本大幅下降。晶片大廠認證門檻高，形成對手難以趕超的規模優勢。</p>
+                        <p class="text-base text-gray-600 dark:text-gray-300 lang-en hidden">R&D and testing equipment in the liquid cooling era have extremely high fixed costs. AVC amortizes these costs through massive shipping volumes, significantly reducing unit fixed costs. High certification barriers create a scale advantage hard for competitors to catch up with.</p>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition">
+                        <h4 class="text-xl font-bold mb-3 text-pink-600 dark:text-pink-400 flex items-center">
+                            <i class="fas fa-users mr-2"></i>
+                            <span class="lang-zh block">需求面規模經濟</span>
+                            <span class="lang-en hidden">Demand-side Economies of Scale</span>
+                        </h4>
+                        <p class="text-base text-gray-600 dark:text-gray-300 lang-zh block">雙向鎖定與生態系協同。越多主流 CSP（如微軟、AWS）和 ODM（如鴻海、廣達）選擇奇鋐為標準配備，晶片大廠（如NVIDIA）越傾向進行原生相容 (Co-design)，形成正向循環。</p>
+                        <p class="text-base text-gray-600 dark:text-gray-300 lang-en hidden">Two-way lock-in and ecosystem synergy. The more mainstream CSPs (like Microsoft, AWS) and ODMs choose AVC, the more chip giants (like NVIDIA) tend to engage in native compatibility (Co-design), forming a positive cycle.</p>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition">
+                        <h4 class="text-xl font-bold mb-3 text-orange-600 dark:text-orange-400 flex items-center">
+                            <i class="fas fa-chart-line mr-2"></i>
+                            <span class="lang-zh block">經驗曲線 (做中學)</span>
+                            <span class="lang-en hidden">Experience Curve (Learning-by-doing)</span>
+                        </h4>
+                        <p class="text-base text-gray-600 dark:text-gray-300 lang-zh block">3D VC的擴散焊接與防漏液工藝複雜。奇鋐起步早、接單量大，透過「做中學(Learning-by-doing)」比對手更快走過良率低迷陣痛期，單位變動成本隨產量增加顯著下降。</p>
+                        <p class="text-base text-gray-600 dark:text-gray-300 lang-en hidden">3D VC processes are complex. With an early start and large orders, AVC passed the low-yield transition period faster than competitors through "learning-by-doing," significantly dropping unit variable costs.</p>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition">
+                        <h4 class="text-xl font-bold mb-3 text-teal-600 dark:text-teal-400 flex items-center">
+                            <i class="fas fa-cubes mr-2"></i>
+                            <span class="lang-zh block">範疇經濟</span>
+                            <span class="lang-en hidden">Economies of Scope</span>
+                        </h4>
+                        <p class="text-base text-gray-600 dark:text-gray-300 lang-zh block">垂直整合散熱平台。利用相同銷售管道與CRM資源推銷多種產品（風扇、機殼、液冷）。提供客戶「一站式購足」服務，降低行銷通路成本並提升交叉銷售黏著度。</p>
+                        <p class="text-base text-gray-600 dark:text-gray-300 lang-en hidden">Vertically integrated thermal platform. Utilizes the same sales channels to push multiple products (fans, chassis, liquid cooling). Provides a "one-stop shop" service, lowering marketing costs and increasing cross-selling stickiness.</p>
+                    </div>
+                </div>
+ 
+                <!-- Fully Redesigned BCG Matrix (Flexbox Structure to guarantee no overlap) -->
+                <div class="mt-12 bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-4 lg:p-10 border border-gray-200 dark:border-darkborder">
+                    <h3 class="text-2xl font-bold text-center mb-8 text-avcblue dark:text-blue-400">
+                        <span class="lang-zh block">BCG Matrix (波士頓矩陣)</span>
+                        <span class="lang-en hidden">BCG Matrix</span>
+                    </h3>
+                    
+                    <!-- Scrollable container for mobile to maintain Matrix shape -->
+                    <div class="w-full overflow-x-auto matrix-container pb-4">
+                        <!-- Minimum width applied to ensure matrix never breaks its 2x2 layout -->
+                        <div class="flex flex-row min-w-[700px] max-w-5xl mx-auto">
+                            
+                            <!-- Y-Axis Container (Independent Col) -->
+                            <div class="w-24 sm:w-32 relative flex-shrink-0 flex items-center justify-center">
+                                <!-- Rotated Label strictly positioned relative to its container -->
+                                <div class="-rotate-90 whitespace-nowrap font-extrabold text-gray-700 dark:text-gray-300 text-lg sm:text-xl tracking-wider absolute">
+                                    <span class="lang-zh block">預期市場成長率</span>
+                                    <span class="lang-en hidden">Expected Market Growth Rate</span>
+                                </div>
+                                <!-- High/Low Labels for Y Axis -->
+                                <div class="absolute top-2 right-4 text-base font-bold text-gray-500">
+                                    <span class="lang-zh block">高 (High)</span>
+                                    <span class="lang-en hidden">High</span>
+                                </div>
+                                <div class="absolute bottom-2 right-4 text-base font-bold text-gray-500">
+                                    <span class="lang-zh block">低 (Low)</span>
+                                    <span class="lang-en hidden">Low</span>
+                                </div>
+                            </div>
+ 
+                            <!-- Matrix Grid + X-Axis Container -->
+                            <div class="flex-1 flex flex-col">
+                                
+                                <!-- 2x2 Grid (Strict left-bottom borders for axes) -->
+                                <div class="grid grid-cols-2 grid-rows-2 gap-4 border-l-4 border-b-4 border-gray-800 dark:border-gray-200 pl-4 pb-4">
+                                    
+                                    <!-- Top Left: Question Mark (High/Low) -->
+                                    <div class="bg-purple-50 dark:bg-purple-900/20 p-5 rounded-lg border border-purple-200 dark:border-purple-700/50 flex flex-col">
+                                        <div class="flex items-center mb-3 border-b border-purple-200 dark:border-purple-800 pb-2">
+                                           <i class="fas fa-question-circle text-3xl text-purple-500 mr-3"></i>
+                                           <h4 class="font-bold text-xl text-purple-700 dark:text-purple-400">
+                                               <span class="lang-zh block">問號 (Question Mark)</span>
+                                               <span class="lang-en hidden">Question Mark</span>
+                                           </h4>
+                                       </div>
+                                        <p class="text-sm font-bold mb-2">
+                                           <span class="lang-zh block">車用熱管理、新能源應用、浸沒式液冷</span>
+                                           <span class="lang-en hidden">Automotive Thermal, New Energy Apps, Immersion Cooling</span>
+                                       </p>
+                                        <p class="text-xs text-gray-600 dark:text-gray-400 lang-zh block">潛力高競爭激烈，需大量投資研發、設備與認證，目前短期獲利有限，但成功切入後可能轉為明星事業。</p>
+                                        <p class="text-xs text-gray-600 dark:text-gray-400 lang-en hidden">High potential but fierce competition. Needs heavy R&D but could become a Star, diversifying reliance.</p>
+                                   </div>
+ 
+                                    <!-- Top Right: Star (High/High) -->
+                                    <div class="bg-yellow-50 dark:bg-yellow-900/20 p-5 rounded-lg border border-yellow-200 dark:border-yellow-700/50 relative overflow-hidden flex flex-col">
+                                        <div class="absolute -right-2 -top-2 text-yellow-200 dark:text-yellow-800 opacity-20 text-6xl"><i class="fas fa-star"></i></div>
+                                        <div class="flex items-center mb-3 border-b border-yellow-200 dark:border-yellow-800 pb-2 relative z-10">
+                                           <i class="fas fa-star text-3xl text-yellow-500 mr-3"></i>
+                                           <h4 class="font-bold text-xl text-yellow-700 dark:text-yellow-400">
+                                               <span class="lang-zh block">明星 (Star)</span>
+                                               <span class="lang-en hidden">Star</span>
+                                           </h4>
+                                       </div>
+                                        <p class="text-sm font-bold mb-2 relative z-10">
+                                           <span class="lang-zh block">AI伺服器液冷散熱、CDU、水冷板、3D VC</span>
+                                           <span class="lang-en hidden">AI Server Liquid Cooling, CDU, Cold Plates, 3D VC</span>
+                                       </p>
+                                        <p class="text-xs text-gray-600 dark:text-gray-400 lang-zh block relative z-10">最具成長性事業。隨AI晶片功耗提升液冷高速成長。打入全球雲端與AI供應鏈，具高成長率與高市占，帶來高毛利。</p>
+                                        <p class="text-xs text-gray-600 dark:text-gray-400 lang-en hidden relative z-10">Highest growth segment. Secures global AI data center supply chain with high growth, share, and margins.</p>
+                                   </div>
+ 
+                                    <!-- Bottom Left: Dog (Low/Low) -->
+                                    <div class="bg-gray-100 dark:bg-gray-700 p-5 rounded-lg border border-gray-300 dark:border-gray-600 flex flex-col">
+                                        <div class="flex items-center mb-3 border-b border-gray-300 dark:border-gray-500 pb-2">
+                                           <i class="fas fa-bone text-3xl text-gray-500 mr-3"></i>
+                                           <h4 class="font-bold text-xl text-gray-700 dark:text-gray-300">
+                                               <span class="lang-zh block">老狗 (Dog)</span>
+                                               <span class="lang-en hidden">Dog</span>
+                                           </h4>
+                                       </div>
+                                        <p class="text-sm font-bold mb-2">
+                                           <span class="lang-zh block">低階消費性電子散熱產品</span>
+                                           <span class="lang-en hidden">Low-end Consumer Electronics Thermal Products</span>
+                                       </p>
+                                        <p class="text-xs text-gray-600 dark:text-gray-400 lang-zh block">傳統手機散熱零件等。市場成熟標準化，陷入價格競爭獲利有限。降低投資比重，逐步資源轉移。</p>
+                                        <p class="text-xs text-gray-600 dark:text-gray-400 lang-en hidden">Low-end smartphone parts. Standardized market driven by price wars. Reducing investment, shifting resources.</p>
+                                   </div>
+ 
+                                    <!-- Bottom Right: Cash Cow (Low/High) -->
+                                    <div class="bg-green-50 dark:bg-green-900/20 p-5 rounded-lg border border-green-200 dark:border-green-700/50 flex flex-col">
+                                        <div class="flex items-center mb-3 border-b border-green-200 dark:border-green-800 pb-2">
+                                           <i class="fas fa-coins text-3xl text-green-500 mr-3"></i>
+                                           <h4 class="font-bold text-xl text-green-700 dark:text-green-400">
+                                               <span class="lang-zh block">金牛 (Cash Cow)</span>
+                                               <span class="lang-en hidden">Cash Cow</span>
+                                           </h4>
+                                       </div>
+                                        <p class="text-sm font-bold mb-2">
+                                           <span class="lang-zh block">傳統PC散熱模組、風扇、筆電散熱</span>
+                                           <span class="lang-en hidden">Traditional PC Thermal Modules, Fans, Laptop Cooling</span>
+                                       </p>
+                                        <p class="text-xs text-gray-600 dark:text-gray-400 lang-zh block">PC市場趨於成熟，但奇鋐具穩定市占與規模經濟，能創造穩定現金流，支援AI液冷研發（以成熟養新事業）。</p>
+                                        <p class="text-xs text-gray-600 dark:text-gray-400 lang-en hidden">Mature PC market. Stable market share provides massive cash flow, used to fund AI liquid cooling R&D.</p>
+                                   </div>
+ 
+                                </div>
+ 
+                                <!-- X-Axis Container -->
+                                <div class="h-16 relative w-full mt-2 pl-4">
+                                    <div class="absolute top-1 left-4 text-base font-bold text-gray-500">
+                                       <span class="lang-zh block">低 (Low)</span>
+                                       <span class="lang-en hidden">Low</span>
+                                   </div>
+                                    <div class="absolute top-1 right-0 text-base font-bold text-gray-500">
+                                       <span class="lang-zh block">高 (High)</span>
+                                       <span class="lang-en hidden">High</span>
+                                   </div>
+                                    <div class="absolute inset-0 flex items-center justify-center font-extrabold text-gray-700 dark:text-gray-300 text-lg sm:text-xl tracking-wider">
+                                       <span class="lang-zh block">相對市場占有率</span>
+                                       <span class="lang-en hidden">Relative Market Share</span>
+                                   </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+ 
+                <div class="mt-12 bg-gray-100 dark:bg-gray-800 p-6 rounded-lg border-l-4 border-avcblue">
+                    <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mt-0 mb-3 lang-zh block">治理機制：自行開發 (Greenfield)</h3>
+                    <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mt-0 mb-3 lang-en hidden">Governance Mechanism: In-house Development</h3>
+                    
+                    <p class="text-base lang-zh block mb-3">奇鋐在產品多角化主要採取「自行開發」作為核心治理機制，而非依賴外部收購。北京奇宏研發中心從事電子產品研發，財報中亦未見巨額商譽，反映出建立在核心能力之上有機成長。主要原因：</p>
+                    <ul class="list-disc pl-6 space-y-2 lang-zh block text-base text-gray-700 dark:text-gray-300">
+                       <li><strong>掌握核心技術：</strong> AI液冷門檻高，客戶要求高，透過內部研發避免技術外流與依賴外部。</li>
+                       <li><strong>既有能力延伸：</strong> 利用原有的熱傳導、流體設計能力進行升級，不需要從零開始，有效降低新產品開發風險。</li>
+                       <li><strong>高度客製化：</strong> 自行開發能直接依照NVIDIA等不同 GPU 架構與機櫃設計客戶需求，快速調整產品規格與方案。</li>
+                       <li><strong>技術累積與整合：</strong> 散熱是系統化方案，自行開發有助長期累積形成技術護城河。多數子公司(100%持股)集中於散熱製造。</li>
+                    </ul>
+ 
+                    <p class="text-base lang-en hidden mb-3">AVC adopts "In-house Development" as the core governance for product diversification. (e.g., Beijing R&D center). Reasons include:</p>
+                    <ul class="list-disc pl-6 space-y-2 lang-en hidden text-base text-gray-700 dark:text-gray-300">
+                       <li><strong>Core Tech Mastery:</strong> Avoids tech leaks in high-barrier AI cooling.</li>
+                       <li><strong>Capability Extension:</strong> Upgrades existing thermal/fluid dynamics design, lowering risks.</li>
+                       <li><strong>High Customization:</strong> Directly tweaks specs based on client (e.g., NVIDIA) architectures.</li>
+                       <li><strong>Tech Accumulation:</strong> Builds a long-term tech moat (100% owned subsidiaries focus on thermal manufacturing).</li>
+                    </ul>
+                </div>
+ 
+           </div>
+        </section>
+ 
+        <!-- Chapter 4: Geographical Expansion -->
+        <section id="chapter-4" class="chapter-content hidden">
+            <h2 class="text-3xl font-extrabold mb-8 text-avcblue dark:text-blue-400 border-b-2 border-gray-200 dark:border-darkborder pb-3">
+                <span class="lang-zh block">4. 地理區域擴張</span>
+                <span class="lang-en hidden">4. Geographical Expansion</span>
+            </h2>
+            <div class="readable-content text-lg content-block">
+                
+                <div class="mb-6">
+                    <p class="lang-zh block text-gray-700 dark:text-gray-300">奇鋐（AVC）的地理區域擴張（GE）並非傳統意義上的產能平移，而是採取「以 GE 為策略載體，同步深化垂直整合（VI）並引導水平多角化（HD）」的複合型成長策略。藉由GE建立區域韌性與規模經濟 ⭢ 藉VI提升毛利與自主 ⭢ 支撐HD進入高附加價值市場。</p>
+                    <p class="lang-en hidden text-gray-700 dark:text-gray-300">AVC's Geographical Expansion (GE) is a compound strategy: "Using GE to deepen Vertical Integration and guide Horizontal Diversification." GE builds regional resilience ⭢ VI boosts margins ⭢ HD enters high-value markets.</p>
+                </div>
+                
+                <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-6 border-l-4 border-avcblue pl-3">
+                    <span class="lang-zh block">跨國型策略 (Transnational Strategy) 之全球分工佈局</span>
+                    <span class="lang-en hidden">Transnational Strategy Layout</span>
+                </h3>
+                <p class="lang-zh block text-base mb-6">奇鋐面臨高成本壓力與高在地回應的雙重壓力，因此落點在跨國型策略。堅持不赴美設大規模工廠，僅投放在地資源，在確保全球成本最優解前提下進行知識與技術的跨國流動。</p>
+                <p class="lang-en hidden text-base mb-6">Facing dual pressures of high cost reduction and high local responsiveness, AVC adopts a transnational strategy. It insists on not building large-scale factories in the US, deploying only local resources, ensuring cross-border flow of knowledge.</p>
+ 
+                <!-- 3 Columns for Location Strategy -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
+                    
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border-t-4 border-green-500 p-6 transform hover:-translate-y-1 transition duration-300">
+                        <div class="w-14 h-14 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center mb-4 text-green-600 dark:text-green-400 text-2xl">
+                            <i class="fas fa-industry"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-2 lang-zh block">越南 (Vietnam) <br><span class="text-sm text-gray-500">低成本量產中心</span></h4>
+                        <h4 class="text-xl font-bold mb-2 lang-en hidden">Vietnam <br><span class="text-sm text-gray-500">Mass Production Center</span></h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-300 lang-zh block">
+                            <strong>高全球整合壓力(降低成本)：</strong> 勞動力成本長年低於中國沿海約40%。<br><br>
+                           <strong>Porter鑽石模型與競爭優勢：</strong> 越南 2026 年《數位科技法》提供稅務優惠（研發製造僅 5% 稅率），結合已簽署 18 項 FTA 及三星/富士康聚落。大坡度轉移產能也是為了回應 AI 客戶對 China+1 供應鏈韌性的要求。
+                        </p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300 lang-en hidden">
+                            <strong>High Global Integration Pressure:</strong> Labor costs are ~40% lower than coastal China.<br><br>
+                           <strong>Porter's Diamond & Edge:</strong> Vietnam's 2026 "Digital Tech Law" offers tax perks (5% rate), combined with 18 FTAs and Foxconn clusters. This massively fulfills AI clients' demands for China+1 supply chain resilience.
+                        </p>
+                    </div>
+ 
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border-t-4 border-blue-500 p-6 transform hover:-translate-y-1 transition duration-300">
+                        <div class="w-14 h-14 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mb-4 text-blue-600 dark:text-blue-400 text-2xl">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-2 lang-zh block">美國 (USA - 西雅圖) <br><span class="text-sm text-gray-500">在地回應中心</span></h4>
+                        <h4 class="text-xl font-bold mb-2 lang-en hidden">USA (Seattle) <br><span class="text-sm text-gray-500">Local Response Center</span></h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-300 lang-zh block">
+                            <strong>高在地回應壓力(客戶適應)：</strong> AI伺服器散熱需高度客製化與架構匹配。設立研發中心與北美 CSP 客戶（如NVIDIA, AWS）近距離進行規格溝通與樣品打樣（Prototyping / Co-Design）。
+                        </p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300 lang-en hidden">
+                            <strong>High Local Responsiveness Pressure:</strong> AI server cooling requires high customization. R&D center allows for close-range specification communication and rapid prototyping (Co-Design) with North American CSPs (like NVIDIA, AWS).
+                        </p>
+                    </div>
+ 
+                    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-md border-t-4 border-purple-500 p-6 transform hover:-translate-y-1 transition duration-300">
+                        <div class="w-14 h-14 bg-purple-100 dark:bg-purple-900 rounded-full flex items-center justify-center mb-4 text-purple-600 dark:text-purple-400 text-2xl">
+                            <i class="fas fa-microchip"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-2 lang-zh block">台灣 (Taiwan) <br><span class="text-sm text-gray-500">研發核心中心</span></h4>
+                        <h4 class="text-xl font-bold mb-2 lang-en hidden">Taiwan <br><span class="text-sm text-gray-500">Core R&D Center</span></h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-300 lang-zh block">
+                            負責核心技術決策、超過600件專利技術固化與營運調度。<br><br>
+                            <strong>知識流動(非對稱環路)：</strong> 建立了「台灣開發技術⭢越南導入量產⭢美國蒐集回饋」的雙向迴路。確保地主國品質並快速因應不到一年的換代需求，降低技術流失風險。
+                        </p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300 lang-en hidden">
+                            Handles core technology decisions, >600 patents, and operational dispatch.<br><br>
+                           <strong>Knowledge Flow:</strong> Creates an asymmetric loop ("Taiwan R&D ⭢ Vietnam Mass Production ⭢ US Feedback") to ensure host country quality, iterate rapidly, and reduce the risk of technology loss.
+                        </p>
+                    </div>
+ 
+                </div>
+ 
+                <div class="bg-gray-100 dark:bg-gray-800 p-6 rounded-lg border-l-4 border-gray-400 dark:border-gray-500 mb-8">
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mt-0 mb-3 lang-zh block">治理機制：自行設立 (Greenfield Investment) 與 組織協調</h3>
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mt-0 mb-3 lang-en hidden">Governance: Greenfield Investment & Coordination</h3>
+                    <ul class="list-disc pl-6 space-y-3 lang-zh block text-base text-gray-700 dark:text-gray-300">
+                       <li><strong>自行設立 (Greenfield)：</strong> 在越南建置8座目前擴至15座廠房，而非併購當地廠商。原因在於AI水冷產品對製程精度與排他性嚴苛，需確保微流道水冷板(MCL)等核心專利不外流，並能高度自主設計自動化產線以符合NVIDIA良率要求。此舉讓超過150億資本支出化為實體護城河，預計貢獻集團30%以上營收，並帶來規模經濟與5%稅率優惠的極大盈利能力（Margin Expansion）。目前無撤資案例，全神貫注擴張。</li>
+                       <li><strong>協調與管控 (Coordination vs Control)：</strong> 展現「策略集權、營運分權」特質。利用<strong>數位化協調</strong>(建置端到端運營系統與NVIDIA系統對接，實現 JIT 準時交貨)；以及<strong>管理在地化</strong>(派駐10年以上經驗主管解決台越文化差異，降低代理成本)。</li>
+                    </ul>
+                    <ul class="list-disc pl-6 space-y-3 lang-en hidden text-base text-gray-700 dark:text-gray-300">
+                       <li><strong>Greenfield Investment:</strong> Building 15 plants in Vietnam rather than M&A to protect core patents (like MCL) and autonomously design lines matching NVIDIA's yield. >NT$15B CapEx turns into a physical moat, expected to contribute >30% revenue, driving immense Margin Expansion (aided by 5% tax). Focused entirely on expansion.</li>
+                       <li><strong>Coordination vs Control:</strong> Demonstrates "strategic centralization, operational decentralization." Utilizes <strong>digital coordination</strong> (end-to-end operational systems connecting with NVIDIA for JIT delivery) and <strong>localized management</strong> (dispatching 10+ year experienced executives to bridge cultural gaps and reduce agency costs).</li>
+                    </ul>
+                </div>
+ 
+           </div>
+        </section>
+ 
+        <!-- Chapter 5: Future Challenges & ESG -->
+        <section id="chapter-5" class="chapter-content hidden">
+            <h2 class="text-3xl font-extrabold mb-8 text-avcblue dark:text-blue-400 border-b-2 border-gray-200 dark:border-darkborder pb-3">
+                <span class="lang-zh block">5. 未來挑戰與成長建議</span>
+                <span class="lang-en hidden">5. Future Challenges and Growth Suggestions</span>
+            </h2>
+            <div class="readable-content text-lg content-block">
+                
+                <!-- Stylized Alert/Banner for Future Challenges -->
+                <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-6 rounded-xl mb-10">
+                    <h3 class="text-2xl font-bold text-red-700 dark:text-red-400 mt-0 mb-4 flex items-center">
+                        <i class="fas fa-rocket mr-3"></i> 
+                        <span class="lang-zh block">生命週期定位與創新變革</span>
+                        <span class="lang-en hidden">Lifecycle Positioning & Innovation</span>
+                    </h3>
+                    <p class="lang-zh block text-red-900 dark:text-red-200 text-base">
+                        奇鋐正從傳統PC散熱成熟期邁入由AI與高算力驅動的「第二成長曲線（跨越期）」。商業模式升級為高度客製化「整體散熱解決方案」。<br>
+                        <strong>未來挑戰：</strong> 雙鴻、台達電等積極擴產可能帶來<strong>水冷產能過剩或價格戰風險</strong>，以及<strong>晶片規格變動風險</strong>（如2026年5月Rubin GPU散熱設計變更傳聞，曾導致股價短線回落2成）。<br>
+                        <strong>建議行動：</strong> 
+                        1. 從液冷邁向「浸沒式散熱 (Immersion Cooling)」，超前部署下一代100kW以上解熱需求。
+                        2. 深化 China+1 策略，將水冷模組產能向越南分散降低風險。
+                        3. 擴大各大雲端廠自研晶片 (ASIC) 客戶佔比，減少對單一GPU巨頭依賴。
+                        4. 趁當前高本益比時機籌資（發行ECB或現增），集中資源於高毛利AI水冷模組。
+                    </p>
+                    <p class="lang-en hidden text-red-900 dark:text-red-200 text-base">
+                        AVC is transitioning from mature PC cooling to an AI-driven "Second Growth Curve (Transition Period)." The business model upgraded to a highly customized "total thermal solution."<br>
+                        <strong>Future Challenges:</strong> Active capacity expansion by rivals (like Auras, Delta) may bring <strong>liquid cooling overcapacity or price war risks</strong>, as well as <strong>chip specification change risks</strong> (e.g., rumors of Rubin GPU thermal design changes in May 2026 caused a short-term 20% stock drop).<br>
+                        <strong>Suggested Actions:</strong> 
+                        1. Advance toward "Immersion Cooling," preemptively deploying for next-gen >100kW cooling demands.
+                        2. Deepen the China+1 strategy by dispersing liquid cooling capacity to Vietnam to lower geopolitical risk.
+                        3. Expand the customer share of self-developed chips (ASICs) from major cloud providers to reduce reliance on a single GPU giant.
+                        4. Raise funds (issue ECB or cash capital increase) during the current high P/E ratio period, concentrating resources on high-margin AI liquid cooling modules.
+                    </p>
+                </div>
+ 
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 mb-10">
+                    <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mt-0 mb-4 flex items-center">
+                        <i class="fas fa-chart-bar text-avcblue dark:text-blue-400 mr-3"></i>
+                        <span class="lang-zh block">集團財務績效檢驗</span>
+                        <span class="lang-en hidden">Group Financial Performance</span>
+                    </h3>
+                    <p class="lang-zh block text-base text-gray-700 dark:text-gray-300">
+                        奇鋐近期財務績效呈現驚人爆發：
+                        113年度(2024) 淨利 81.7億元，EPS 21.21元。
+                        114年度(2025) 淨利倍增至 191.8億元，<strong>EPS 高達 49.17元</strong>。
+                        115年度(2026) Q1 營收衝上 490.3億元，單季淨利 86.7億，<strong>單季 EPS 高達 20.17元</strong>（較去年倍數跳增）。<br>
+                        子公司方面，越南廠 (AVC TECH. VIETNAM) 115年 Q1 貢獻約 6.29億元投資收益，富世達貢獻 1.54億元。受惠獲利爆發，股價躍升至 2,400–2,800 元區間（外資上看3,333元）。
+                    </p>
+                    <p class="lang-en hidden text-base text-gray-700 dark:text-gray-300">
+                        AVC's recent financial performance has shown an explosive breakout: 
+                        In 2024, net profit was NT$8.17 billion, EPS NT$21.21. 
+                        In 2025, net profit doubled to NT$19.18 billion, with <strong>EPS reaching a massive NT$49.17</strong>. 
+                        In 2026 Q1, revenue surged to NT$49.03 billion, with a single-quarter net profit of NT$8.67 billion and a <strong>single-quarter EPS hitting NT$20.17</strong> (a multiple jump from last year).<br>
+                        For subsidiaries, the Vietnam plant (AVC TECH. VIETNAM) contributed ~NT$629 million in investment income in 2026 Q1, and Fositek contributed NT$154 million. Benefiting from this profit explosion, the stock price jumped to the NT$2,400–2,800 range (foreign capital targets NT$3,333).
+                    </p>
+                    
+                    <!-- 建議未來調整作法 -->
+                    <div class="mt-6 border-t border-gray-200 dark:border-gray-700 pt-5">
+                        <h4 class="text-xl font-bold text-avcblue dark:text-blue-400 mb-3 flex items-center">
+                            <i class="fas fa-lightbulb mr-2"></i>
+                            <span class="lang-zh block">建議未來調整作法</span>
+                            <span class="lang-en hidden">Suggested Future Actions</span>
+                        </h4>
+                        <ul class="list-disc pl-5 space-y-3 text-base text-gray-700 dark:text-gray-300">
+                            <li class="lang-zh block">
+                                <strong>趁勢籌資：</strong>應利用目前極佳的股價評價（高本益比），透過發行 ECB（海外可轉換公司債）或現金增資來籌措 2026-2027 年龐大的資本支出，降低資金成本與負債比。
+                            </li>
+                            <li class="lang-zh block">
+                                <strong>持續深化「China+1」策略：</strong>擴大對越南廠的資本支出以應對地緣政治風險；並將集團資源高度集中於毛利率極佳的 AI 伺服器水冷散熱模組，並逐步汰弱留強低毛利的傳統 PC 散熱產線。
+                            </li>
+                            <li class="lang-en hidden">
+                                <strong>Capitalize on valuation to raise funds:</strong> Utilize the current excellent stock valuation (high P/E ratio) to raise funds for the massive 2026-2027 capital expenditures by issuing ECB (Overseas Convertible Corporate Bonds) or through cash capital increase, lowering the cost of capital and debt ratio.
+                            </li>
+                            <li class="lang-en hidden">
+                                <strong>Deepen the "China+1" strategy:</strong> Expand capital expenditures for the Vietnam plant to counter geopolitical risks; concentrate group resources highly on AI server liquid cooling modules with excellent gross margins, and gradually phase out low-margin traditional PC cooling production lines.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+ 
+                <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-6 flex items-center">
+                    <i class="fas fa-leaf text-green-500 mr-3"></i>
+                    <span class="lang-zh block">利害關係人利益兼顧 (ESG 融入營運)</span>
+                    <span class="lang-en hidden">ESG & Stakeholder Interests</span>
+                </h3>
+ 
+                <!-- 3 Columns for E, S, G Details -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <!-- Environment -->
+                    <div class="bg-gradient-to-b from-green-50 to-white dark:from-green-900/30 dark:to-gray-800 p-6 rounded-xl shadow-sm border border-green-100 dark:border-green-800">
+                        <div class="text-green-600 dark:text-green-400 text-3xl mb-3"><i class="fas fa-tree"></i></div>
+                        <h4 class="text-xl font-bold mb-3 text-green-800 dark:text-green-300">
+                            <span class="lang-zh block">環境保護 (E)</span>
+                            <span class="lang-en hidden">Environmental (E)</span>
+                        </h4>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 lang-zh block">
+                            承諾導入 <strong>SBTi 1.5°C 路徑</strong>，全面推行 ISO 14064 溫室氣體盤查與 ISO 50001 能源管理。積極發展低碳產品，目標 <strong>2050年達成淨零碳排</strong>。外部客戶利益：落實供應鏈碳盤查(Scope 3)，配合歐美CSP淨零承諾 (對應SDG 9, 13)。
+                        </p>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 lang-en hidden">
+                            Committed to the <strong>SBTi 1.5°C pathway</strong>, fully implementing ISO 14064 greenhouse gas inventory and ISO 50001 energy management. Actively developing low-carbon products, aiming to <strong>achieve net-zero carbon emissions by 2050</strong>. External client interests: Implementing supply chain carbon footprinting (Scope 3) to comply with the net-zero commitments of European and American CSPs (corresponding to SDGs 9, 13).
+                        </p>
+                    </div>
+ 
+                    <!-- Social -->
+                    <div class="bg-gradient-to-b from-blue-50 to-white dark:from-blue-900/30 dark:to-gray-800 p-6 rounded-xl shadow-sm border border-blue-100 dark:border-blue-800">
+                        <div class="text-blue-600 dark:text-blue-400 text-3xl mb-3"><i class="fas fa-users"></i></div>
+                        <h4 class="text-xl font-bold mb-3 text-blue-800 dark:text-blue-300">
+                            <span class="lang-zh block">社會責任 (S)</span>
+                            <span class="lang-en hidden">Social (S)</span>
+                        </h4>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 lang-zh block">
+                            遵循 <strong>RBA 與 ILO 準則</strong>，推行多元共融(DEI)。113年度總受訓達632,128小時。導入 ISO 45001 (2024舉辦964場/6.7萬人次環安衛訓練)。海外設習俗活動室消弭摩擦，基金會投入偏鄉教育(115年Q1捐贈9,593萬)。保障內部員工分紅(對應SDG 8)。
+                        </p>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 lang-en hidden">
+                            Follows <strong>RBA and ILO guidelines</strong>, promoting Diversity, Equity, and Inclusion (DEI). Total training hours reached 632,128 in 2024. Introduced ISO 45001 (held 964 sessions/67,000 attendees for EHS training in 2024). Set up custom activity rooms overseas to eliminate friction. The foundation invested in rural education (donated NT$95.93 million in 2026 Q1). Secures internal employee bonuses (corresponding to SDG 8).
+                        </p>
+                    </div>
+ 
+                    <!-- Governance -->
+                    <div class="bg-gradient-to-b from-purple-50 to-white dark:from-purple-900/30 dark:to-gray-800 p-6 rounded-xl shadow-sm border border-purple-100 dark:border-purple-800">
+                        <div class="text-purple-600 dark:text-purple-400 text-3xl mb-3"><i class="fas fa-balance-scale"></i></div>
+                        <h4 class="text-xl font-bold mb-3 text-purple-800 dark:text-purple-300">
+                            <span class="lang-zh block">公司治理 (G)</span>
+                            <span class="lang-en hidden">Governance (G)</span>
+                        </h4>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 lang-zh block">
+                            高階主管薪酬與 <strong>永續發展績效掛鉤</strong> (10% 依 ESG KPI 達成率，50% 連結 MSCI ESG 評級)。外部投資人利益：穩定發放股利、強化資訊透明度與 TCFD 氣候風險揭露。
+                        </p>
+                        <p class="text-sm text-gray-700 dark:text-gray-300 lang-en hidden">
+                            Executive compensation is <strong>linked to sustainability performance</strong> (10% based on ESG KPI achievement rate, 50% linked to MSCI ESG rating). External investor interests: Stably distributing dividends, strengthening information transparency, and making TCFD climate risk disclosures.
+                        </p>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mt-10 mb-6 border-l-4 border-avcblue pl-3">
+                    <span class="lang-zh block">三類關鍵利害關係人回應矩陣</span>
+                    <span class="lang-en hidden">Three Key Stakeholders Response Matrix</span>
+                </h3>
+                
+                <div class="overflow-x-auto mb-10 shadow-lg rounded-xl border border-gray-200 dark:border-gray-700">
+                    <table class="min-w-full bg-white dark:bg-gray-800 text-left border-collapse">
+                        <thead class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200">
+                            <tr>
+                                <th class="py-4 px-6 font-bold border-b dark:border-gray-600 w-1/4">
+                                    <span class="lang-zh block">利害關係人 (Stakeholders)</span>
+                                    <span class="lang-en hidden">Stakeholders</span>
+                                </th>
+                                <th class="py-4 px-6 font-bold border-b dark:border-gray-600 w-1/3">
+                                    <span class="lang-zh block">財務利益</span>
+                                    <span class="lang-en hidden">Financial Interests</span>
+                                </th>
+                                <th class="py-4 px-6 font-bold border-b dark:border-gray-600">
+                                    <span class="lang-zh block">非財務利益 (ESG 與永續)</span>
+                                    <span class="lang-en hidden">Non-Financial Interests (ESG & Sustainability)</span>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-gray-700 dark:text-gray-300">
+                            <!-- 1. 外部 (客戶/供應商) -->
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors border-b dark:border-gray-700">
+                                <td class="py-4 px-6 align-top">
+                                    <div class="flex items-center text-blue-600 dark:text-blue-400 font-bold mb-1">
+                                        <i class="fas fa-server mr-2 text-lg w-5"></i>
+                                        <span class="lang-zh block">1. 外部 (客戶/供應商)</span>
+                                        <span class="lang-en hidden">1. External (Clients/Suppliers)</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-6 align-top text-sm">
+                                    <span class="lang-zh block">確保準時交貨與供應鏈穩定結款。</span>
+                                    <span class="lang-en hidden">Ensure on-time delivery and stable supply chain settlements.</span>
+                                </td>
+                                <td class="py-4 px-6 align-top">
+                                    <ul class="list-disc pl-5 space-y-1 text-sm">
+                                        <li class="lang-zh block"><strong>SDG 9 (創新) & 13 (氣候行動)：</strong>奇鋐的核心產品本身就是在協助全球資料中心節能減碳。</li>
+                                        <li class="lang-zh block">應進一步落實供應鏈碳盤查（Scope 3），配合歐美 CSP 客戶的淨零碳排承諾。</li>
+                                        <li class="lang-en hidden"><strong>SDG 9 (Innovation) & 13 (Climate Action):</strong> AVC's core products assist global data centers in saving energy and reducing carbon.</li>
+                                        <li class="lang-en hidden">Further implement supply chain carbon footprinting (Scope 3) to comply with European and American CSP clients' net-zero commitments.</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <!-- 2. 外部 (股東/投資人) -->
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors border-b dark:border-gray-700">
+                                <td class="py-4 px-6 align-top">
+                                    <div class="flex items-center text-purple-600 dark:text-purple-400 font-bold mb-1">
+                                        <i class="fas fa-chart-line mr-2 text-lg w-5"></i>
+                                        <span class="lang-zh block">2. 外部 (股東/投資人)</span>
+                                        <span class="lang-en hidden">2. External (Shareholders/Investors)</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-6 align-top text-sm">
+                                    <span class="lang-zh block">維持高成長、穩定發放現金股利。</span>
+                                    <span class="lang-en hidden">Maintain high growth and stably distribute cash dividends.</span>
+                                </td>
+                                <td class="py-4 px-6 align-top">
+                                    <ul class="list-disc pl-5 space-y-1 text-sm">
+                                        <li class="lang-zh block">提升資訊透明度。</li>
+                                        <li class="lang-zh block">完善《永續報告書》的第三方確信。</li>
+                                        <li class="lang-zh block">強化氣候風險財務揭露（TCFD）。</li>
+                                        <li class="lang-en hidden">Enhance information transparency.</li>
+                                        <li class="lang-en hidden">Perfect third-party assurance of the "Sustainability Report".</li>
+                                        <li class="lang-en hidden">Strengthen TCFD climate risk disclosures.</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                            <!-- 3. 內部 (員工/管理層) -->
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                                <td class="py-4 px-6 align-top">
+                                    <div class="flex items-center text-green-600 dark:text-green-400 font-bold mb-1">
+                                        <i class="fas fa-users mr-2 text-lg w-5"></i>
+                                        <span class="lang-zh block">3. 內部 (員工/管理層)</span>
+                                        <span class="lang-en hidden">3. Internal (Employees/Management)</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-6 align-top text-sm">
+                                    <span class="lang-zh block">員工分紅配股，共享 AI 時代紅利。</span>
+                                    <span class="lang-en hidden">Employee bonus stock options, sharing the dividends of the AI era.</span>
+                                </td>
+                                <td class="py-4 px-6 align-top">
+                                    <ul class="list-disc pl-5 space-y-1 text-sm">
+                                        <li class="lang-zh block">擴產期面臨高工時與跨國管理壓力，需重視勞工權益與職場安全。</li>
+                                        <li class="lang-zh block">對應 <strong>SDG 8 (體面工作與經濟成長)</strong>，建立跨國人才梯隊。</li>
+                                        <li class="lang-en hidden">Facing high working hours and cross-border management pressure during expansion, emphasis must be placed on labor rights and workplace safety.</li>
+                                        <li class="lang-en hidden">Corresponding to <strong>SDG 8 (Decent Work and Economic Growth)</strong>, building a cross-border talent pipeline.</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="bg-gray-100 dark:bg-gray-800 p-6 rounded-lg border-l-4 border-gray-400 dark:border-gray-500">
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mt-0 mb-3 lang-zh block">代理人問題與組織慣性</h3>
+                    <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mt-0 mb-3 lang-en hidden">Agency Problem & Organizational Inertia</h3>
+                    <p class="text-base mb-3 lang-zh block text-gray-700 dark:text-gray-300">
+                        <strong>代理人問題 (Agency Problem)：</strong> 奇鋐屬創辦人主導，總經理兼任董事長，管理層與股東利益一致性高，傳統代理人問題較低。但存在權力過度集中與缺乏接班梯隊的<strong>關鍵人物風險（Key Man Risk）</strong>，需持續觀察獨董功能與少數股東保護。
+                    </p>
+                    <p class="text-base lang-zh block text-gray-700 dark:text-gray-300">
+                        <strong>組織慣性 (Organizational Inertia)：</strong> 過去奇鋐組織慣性較低，展現高度動態能力，能在液冷初期便打破氣冷成功經驗，大幅轉型投入3D VC。但未來從彈性接單轉為大型系統模組廠，跨國多廠區、高良率標準化生產體系下，內部管理與供應鏈制度若未同步升級，可能形成新的營運慣性瓶頸。
+                    </p>
+                    
+                    <p class="text-base mb-3 lang-en hidden text-gray-700 dark:text-gray-300">
+                        <strong>Agency Problem:</strong> AVC is founder-led, with the General Manager also serving as Chairman. The high alignment of interests between management and shareholders keeps traditional agency problems low. However, there is a <strong>Key Man Risk</strong> from power over-concentration and a lack of a succession team, requiring continuous monitoring of independent director functions and minority shareholder protection.
+                    </p>
+                    <p class="text-base lang-en hidden text-gray-700 dark:text-gray-300">
+                       <strong>Organizational Inertia:</strong> Historically, AVC's organizational inertia was low, showing high dynamic capabilities by breaking its successful air cooling habits to pivot rapidly to 3D VC during the early liquid cooling phase. However, transitioning from flexible order-taking to a mega-system integrator with cross-border, high-yield standardized production requires upgrading internal management and supply chain systems synchronously to prevent new operational inertia bottlenecks.
+                    </p>
+                </div>
+ 
+           </div>
+        </section>
+ 
+        <!-- Chapter 6: Reference -->
+        <section id="chapter-6" class="chapter-content hidden">
+            <h2 class="text-3xl font-extrabold mb-8 text-avcblue dark:text-blue-400 border-b-2 border-gray-200 dark:border-darkborder pb-3">
+                <span class="lang-zh block">6. 參考資料</span>
+                <span class="lang-en hidden">6. Reference</span>
+            </h2>
+            <div class="readable-content bg-gray-100 dark:bg-gray-800 p-8 rounded-xl shadow-inner border border-gray-200 dark:border-darkborder">
+                <ul class="list-disc pl-6 space-y-4 text-base sm:text-lg text-gray-700 dark:text-gray-300 font-medium">
+                    <!-- Default (Non-link) Resources -->
+                    <li class="lang-zh block transition-colors">奇鋐科技股份有限公司官方網站、公開說明書、財報數據。</li>
+                    <li class="lang-zh block transition-colors">各組員自我介紹 YouTube 影片連結。</li>
+                    <li class="lang-en hidden transition-colors">AVC Official Website, Prospectus, Financial Reports.</li>
+                    <li class="lang-en hidden transition-colors">Team member YouTube introduction videos.</li>
+ 
+                    <!-- External Links (Chinese) -->
+                    <li class="lang-zh block transition-colors">
+                        財報狗 - 奇鋐(3017) 財報分析 (2022-2025年報、2025 Q4和2026 Q1財報)：<br>
+                        <a href="https://statementdog.com/analysis/3017/e-report" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://statementdog.com/analysis/3017/e-report</a>
+                    </li>
+                    <li class="lang-zh block transition-colors">
+                        方格子 vocus - 奇鋐分析：<br>
+                        <a href="https://vocus.cc/article/amp/692a845bfd89780001efefac" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://vocus.cc/article/amp/692a845bfd89780001efefac</a>
+                    </li>
+                    <li class="lang-zh block transition-colors">
+                        奇鋐相關資料 3：<br>
+                        <a href="https://reurl.cc/YDbp00" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://reurl.cc/YDbp00</a>
+                    </li>
+                    <li class="lang-zh block transition-colors">
+                        奇鋐相關資料 4：<br>
+                        <a href="https://reurl.cc/aXgAL9" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://reurl.cc/aXgAL9</a>
+                    </li>
+                    <li class="lang-zh block transition-colors">
+                        口袋證券 - 奇鋐研究報告：<br>
+                        <a href="https://www.pocket.tw/school/report/SCHOOL/6427/" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://www.pocket.tw/school/report/SCHOOL/6427/</a>
+                    </li>
+                    <li class="lang-zh block transition-colors">
+                        CMoney - 奇鋐相關文章：<br>
+                        <a href="https://readmo.cmoney.tw/article/7edbcded-0be6-491e-aa36-078a8c7bd164?utm_source=perplexity" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://readmo.cmoney.tw/article/7edbcded-0be6-491e-aa36-078a8c7bd164?utm_source=perplexity</a>
+                    </li>
+                    <li class="lang-zh block transition-colors">
+                        IEK 產業情報網 - 散熱產業報告：<br>
+                        <a href="https://ieknet.iek.org.tw/iekrpt/rpt_more.aspx?actiontype=rpt&indu_idno=12&domain=40&rpt_idno=542457494&utm_source=perplexity" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://ieknet.iek.org.tw/iekrpt/rpt_more.aspx?actiontype=rpt&indu_idno=12&domain=40&rpt_idno=542457494&utm_source=perplexity</a>
+                    </li>
+                    <li class="lang-zh block transition-colors">
+                        鉅亨網 - 奇鋐相關新聞：<br>
+                        <a href="https://news.cnyes.com/news/id/6378832?utm_source=perplexity" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://news.cnyes.com/news/id/6378832?utm_source=perplexity</a>
+                    </li>
+                    <li class="lang-zh block transition-colors">
+                        經濟日報 - 奇鋐報導：<br>
+                        <a href="https://money.udn.com/money/story/5612/8789122" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://money.udn.com/money/story/5612/8789122</a>
+                    </li>
+                    <li class="lang-zh block transition-colors">
+                        南區企業網 - 奇鋐：<br>
+                        <a href="https://www.southbiz.com.tw/TWtrader/more?id=cbd136d7c701453081561e1383cb047b" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://www.southbiz.com.tw/TWtrader/more?id=cbd136d7c701453081561e1383cb047b</a>
+                    </li>
+                    <li class="lang-zh block transition-colors">
+                        台視財經 - 奇鋐影音新聞：<br>
+                        <a href="https://www.ttv.com.tw/finance/view/?i=0420262116054A0EA62751014A5D9BC0A84AA9980A223860&from=587" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://www.ttv.com.tw/finance/view/?i=0420262116054A0EA62751014A5D9BC0A84AA9980A223860&from=587</a>
+                    </li>
+                    <li class="lang-zh block transition-colors">
+                        工商時報 - 奇鋐報導：<br>
+                        <a href="https://readers.ctee.com.tw/cm/20250723/a27ab3/1356067/share" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://readers.ctee.com.tw/cm/20250723/a27ab3/1356067/share</a>
+                    </li>
+ 
+                    <!-- External Links (English) -->
+                    <li class="lang-en hidden transition-colors">
+                        StatementDog - AVC (3017) Financial Analysis (2022-2025, 2025 Q4, 2026 Q1):<br>
+                        <a href="https://statementdog.com/analysis/3017/e-report" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://statementdog.com/analysis/3017/e-report</a>
+                    </li>
+                    <li class="lang-en hidden transition-colors">
+                        Vocus Article - AVC Analysis:<br>
+                        <a href="https://vocus.cc/article/amp/692a845bfd89780001efefac" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://vocus.cc/article/amp/692a845bfd89780001efefac</a>
+                    </li>
+                    <li class="lang-en hidden transition-colors">
+                        AVC Reference Link 3:<br>
+                        <a href="https://reurl.cc/YDbp00" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://reurl.cc/YDbp00</a>
+                    </li>
+                    <li class="lang-en hidden transition-colors">
+                        AVC Reference Link 4:<br>
+                        <a href="https://reurl.cc/aXgAL9" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://reurl.cc/aXgAL9</a>
+                    </li>
+                    <li class="lang-en hidden transition-colors">
+                        Pocket Securities - AVC Research Report:<br>
+                        <a href="https://www.pocket.tw/school/report/SCHOOL/6427/" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://www.pocket.tw/school/report/SCHOOL/6427/</a>
+                    </li>
+                    <li class="lang-en hidden transition-colors">
+                        CMoney - AVC Article:<br>
+                        <a href="https://readmo.cmoney.tw/article/7edbcded-0be6-491e-aa36-078a8c7bd164?utm_source=perplexity" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://readmo.cmoney.tw/article/7edbcded-0be6-491e-aa36-078a8c7bd164?utm_source=perplexity</a>
+                    </li>
+                    <li class="lang-en hidden transition-colors">
+                        IEKnet - Thermal Industry Report:<br>
+                        <a href="https://ieknet.iek.org.tw/iekrpt/rpt_more.aspx?actiontype=rpt&indu_idno=12&domain=40&rpt_idno=542457494&utm_source=perplexity" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://ieknet.iek.org.tw/iekrpt/rpt_more.aspx?actiontype=rpt&indu_idno=12&domain=40&rpt_idno=542457494&utm_source=perplexity</a>
+                    </li>
+                    <li class="lang-en hidden transition-colors">
+                        Anue - AVC News:<br>
+                        <a href="https://news.cnyes.com/news/id/6378832?utm_source=perplexity" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://news.cnyes.com/news/id/6378832?utm_source=perplexity</a>
+                    </li>
+                    <li class="lang-en hidden transition-colors">
+                        Economic Daily News - AVC Coverage:<br>
+                        <a href="https://money.udn.com/money/story/5612/8789122" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://money.udn.com/money/story/5612/8789122</a>
+                    </li>
+                    <li class="lang-en hidden transition-colors">
+                        SouthBiz - AVC Info:<br>
+                        <a href="https://www.southbiz.com.tw/TWtrader/more?id=cbd136d7c701453081561e1383cb047b" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://www.southbiz.com.tw/TWtrader/more?id=cbd136d7c701453081561e1383cb047b</a>
+                    </li>
+                    <li class="lang-en hidden transition-colors">
+                        TTV Finance - AVC Video News:<br>
+                        <a href="https://www.ttv.com.tw/finance/view/?i=0420262116054A0EA62751014A5D9BC0A84AA9980A223860&from=587" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://www.ttv.com.tw/finance/view/?i=0420262116054A0EA62751014A5D9BC0A84AA9980A223860&from=587</a>
+                    </li>
+                    <li class="lang-en hidden transition-colors">
+                        CTEE - AVC Report:<br>
+                        <a href="https://readers.ctee.com.tw/cm/20250723/a27ab3/1356067/share" target="_blank" class="text-blue-600 dark:text-blue-400 hover:underline break-all">https://readers.ctee.com.tw/cm/20250723/a27ab3/1356067/share</a>
+                    </li>
+                </ul>
+           </div>
+        </section>
+ 
+    </main>
+ 
+    <!-- Bottom Navigation -->
+    <div class="fixed bottom-0 w-full bg-white dark:bg-gray-900 shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.1)] z-30 transition-colors duration-300 border-t border-gray-200 dark:border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <button id="prev-btn" onclick="prevChapter()" class="flex items-center px-4 sm:px-6 py-2.5 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg font-bold hover:bg-gray-300 dark:hover:bg-gray-600 transition shadow-sm disabled:opacity-30 disabled:cursor-not-allowed">
+                <i class="fas fa-chevron-left mr-2"></i> 
+                <span class="lang-zh">上一章</span>
+                <span class="lang-en hidden">Prev</span>
+            </button>
+            <span class="text-gray-600 dark:text-gray-400 font-bold text-lg tracking-wide" id="chapter-indicator">1 / 6</span>
+            <button id="next-btn" onclick="nextChapter()" class="flex items-center px-4 sm:px-6 py-2.5 bg-avcblue dark:bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-800 dark:hover:bg-blue-500 transition shadow-md disabled:opacity-30 disabled:cursor-not-allowed">
+                <span class="lang-zh">下一章</span>
+                <span class="lang-en hidden">Next</span>
+                <i class="fas fa-chevron-right ml-2"></i>
+            </button>
+        </div>
+    </div>
+ 
+    <!-- Logic Script -->
+    <script>
+        // Use try-catch to prevent strictly sandboxed iframes from crashing the whole script
+        let synth = null;
+        try { synth = window.speechSynthesis; } catch (e) { console.warn("Speech Synthesis blocked."); }
+ 
+        window.currentChapter = 1;
+        window.totalChapters = 6;
+        window.currentLang = 'zh';
+ 
+        const chaptersMenu = [
+            { id: 1, zh: '1. 團隊介紹', en: '1. Team introduction' },
+            { id: 2, zh: '2. 垂直整合', en: '2. Vertical Integration' },
+            { id: 3, zh: '3. 產品多角化', en: '3. Product Diversification' },
+            { id: 4, zh: '4. 地理區域擴張', en: '4. Geographical Expansion' },
+            { id: 5, zh: '5. 未來成長與建議', en: '5. Future Challenges and Growth' },
+            { id: 6, zh: '6. 參考資料', en: '6. Reference' }
+        ];
+ 
+        // Safe team data injection logic (no document.write)
+        const team = [
+            { nameZh: '康庭維 (Allen)', nameEn: 'Ting-Wei Kang (Allen)', id: '114212519', dept: 'IBS m1', yt: 'I_f9Ab_mby4' },
+            { nameZh: '劉姸希 (Jessica)', nameEn: 'Yan-Xi Liu (Jessica)', id: '114212516', dept: 'IBS m1', yt: 'BbT33WaQy9k' },
+            { nameZh: '鐘宥靜 (Tiffany)', nameEn: 'You-Jing Zhong (Tiffany)', id: '111251037', dept: 'IPCM 4', yt: 'gp0QA7gdqe4' },
+            { nameZh: '林映學 (Elaine)', nameEn: 'Ying-Xue Lin (Elaine)', id: '111212009', dept: 'IBS 4', yt: '9dP5SkGaUCU' },
+            { nameZh: '曾仁璋 (Ryan)', nameEn: 'Ren-Zhang Zeng (Ryan)', id: '111212079', dept: 'IBS 4', yt: '2y5YO1BS95Y' },
+            { nameZh: '盧穎萱 (Sharon)', nameEn: 'Ying-Xuan Lu (Sharon)', id: '112212019', dept: 'IBS 3', yt: 'W7nFi1TOQNQ' }
+        ];
+ 
+        document.addEventListener('DOMContentLoaded', () => {
+            const teamContainer = document.getElementById('team-grid');
+            if (teamContainer) {
+                teamContainer.innerHTML = team.map(m => `
+                    <div class="bg-white dark:bg-darkcard rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 border border-gray-100 dark:border-darkborder">
+                        <a href="https://youtu.be/${m.yt}" target="_blank" class="block relative group cursor-pointer">
+                            <img src="https://img.youtube.com/vi/${m.yt}/hqdefault.jpg" alt="Video cover" class="w-full h-52 object-cover">
+                            <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 backdrop-blur-sm">
+                                <i class="fab fa-youtube text-red-500 text-6xl drop-shadow-lg"></i>
+                            </div>
+                        </a>
+                        <div class="p-6 text-center">
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 lang-zh block">${m.nameZh}</h3>
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 lang-en hidden">${m.nameEn}</h3>
+                            <p class="text-avcblue dark:text-blue-400 font-semibold mt-2">${m.dept} | ${m.id}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+ 
+            renderSidebar();
+            updateChapterView();
+            
+            // Safe theme initialization
+            try {
+                if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    toggleTheme(true);
+                } else {
+                    toggleTheme(false);
+                }
+            } catch (e) {
+                toggleTheme(false);
+            }
+        });
+ 
+        window.renderSidebar = function() {
+            const menuHtml = chaptersMenu.map(ch => `
+                <button onclick="goToChapter(${ch.id}); toggleSidebar();" 
+                    class="w-full text-left px-4 py-3.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition font-bold text-lg shadow-sm border ${currentChapter === ch.id ? 'bg-blue-50 border-blue-200 text-avcblue dark:bg-gray-800 dark:border-blue-500/30 dark:text-blue-400' : 'border-transparent text-gray-700 dark:text-gray-300'}">
+                    <span class="lang-zh block">${ch.zh}</span>
+                    <span class="lang-en hidden">${ch.en}</span>
+                </button>
+            `).join('');
+            document.getElementById('sidebar-menu').innerHTML = menuHtml;
+            applyLanguageVisibility();
+        }
+ 
+        window.toggleSidebar = function() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+ 
+        window.goToChapter = function(id) {
+            currentChapter = id;
+            updateChapterView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (synth) synth.cancel(); 
+        }
+ 
+        window.nextChapter = function() {
+            if (currentChapter < totalChapters) {
+                 goToChapter(currentChapter + 1);
+            }
+        }
+ 
+        window.prevChapter = function() {
+            if (currentChapter > 1) {
+                 goToChapter(currentChapter - 1);
+            }
+        }
+ 
+        window.updateChapterView = function() {
+            document.querySelectorAll('.chapter-content').forEach((el, index) => {
+                if (index + 1 === currentChapter) {
+                  el.classList.remove('hidden');
+                    el.animate([
+                        { opacity: 0, transform: 'translateY(15px)' }, 
+                        { opacity: 1, transform: 'translateY(0)' }
+                    ], { duration: 500, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' });
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+ 
+            document.getElementById('prev-btn').disabled = currentChapter === 1;
+            document.getElementById('next-btn').disabled = currentChapter === totalChapters;
+            document.getElementById('chapter-indicator').innerText = `${currentChapter} / ${totalChapters}`;
+ 
+            renderSidebar(); 
+        }
+ 
+        window.toggleLanguage = function() {
+            currentLang = currentLang === 'zh' ? 'en' : 'zh';
+            document.getElementById('lang-text').innerText = currentLang === 'zh' ? 'EN' : '中';
+            applyLanguageVisibility();
+            
+            const officialLink = document.getElementById('avc-link');
+            officialLink.href = currentLang === 'zh' ? 'https://www.avc.co/zh-tw/' : 'https://www.avc.co/en-us/';
+            
+            if (synth) synth.cancel(); 
+        }
+ 
+        window.applyLanguageVisibility = function() {
+            document.querySelectorAll('.lang-zh').forEach(el => {
+                if(currentLang === 'zh') { el.classList.remove('hidden'); el.classList.add(el.tagName === 'SPAN' ? 'inline' : 'block'); }
+                else { el.classList.add('hidden'); el.classList.remove('block', 'inline'); }
+            });
+            document.querySelectorAll('.lang-en').forEach(el => {
+                if(currentLang === 'en') { el.classList.remove('hidden'); el.classList.add(el.tagName === 'SPAN' ? 'inline' : 'block'); }
+                else { el.classList.add('hidden'); el.classList.remove('block', 'inline'); }
+            });
+        }
+ 
+        window.toggleTheme = function(forceDark = null) {
+            const htmlClass = document.documentElement.classList;
+            const icon = document.getElementById('theme-icon');
+            
+            let applyDark = forceDark;
+            if (applyDark === null) {
+                 applyDark = !htmlClass.contains('dark');
+            }
+            
+            if (applyDark) {
+                 htmlClass.add('dark');
+                icon.classList.remove('fa-moon');
+                 icon.classList.add('fa-sun');
+                 try { localStorage.setItem('theme', 'dark'); } catch(e){}
+            } else {
+                 htmlClass.remove('dark');
+                icon.classList.remove('fa-sun');
+                 icon.classList.add('fa-moon');
+                 try { localStorage.setItem('theme', 'light'); } catch(e){}
+            }
+        }
+ 
+        // Updated TTS engine with Play, Pause, Resume, and Stop controls
+        let ttsQueue = [];
+        let currentUtteranceIndex = 0;
+
+        window.resetTTSUI = function() {
+            const playIcon = document.getElementById('tts-play-icon');
+            if (playIcon) {
+                playIcon.className = 'fas fa-volume-up text-xl w-6 text-center';
+            }
+            ttsQueue = [];
+            currentUtteranceIndex = 0;
+        }
+
+        window.stopTTS = function() {
+            if (synth) {
+                synth.cancel();
+                resetTTSUI();
+            }
+        }
+
+        window.toggleTTS = function() {
+            if (!synth) return;
+            
+            const playIcon = document.getElementById('tts-play-icon');
+            
+            // State 1: Synthesizer is active (playing or paused)
+            if (synth.speaking || synth.pending) {
+                 if (synth.paused) {
+                     // Resume playing
+                     synth.resume();
+                     playIcon.className = 'fas fa-pause-circle text-green-500 text-xl w-6 text-center';
+                 } else {
+                     // Pause playing
+                     synth.pause();
+                     playIcon.className = 'fas fa-play-circle text-yellow-500 text-xl w-6 text-center';
+                 }
+                 return;
+            }
+ 
+            // State 2: Nothing is playing, start fresh compilation
+            resetTTSUI();
+            let textArray = [];
+            let chapterTitle = chaptersMenu[currentChapter - 1][currentLang];
+            textArray.push(chapterTitle);
+            
+            if (currentChapter === 1) {
+                 let teamContent = currentLang === 'zh' ? 
+                     "團隊成員：康庭維、劉姸希、鐘宥靜、林映學、曾仁璋、盧穎萱。" : 
+                     "Team Members: Ting-Wei Kang, Yan-Xi Liu, You-Jing Zhong, Ying-Xue Lin, Ren-Zhang Zeng, Ying-Xuan Lu.";
+                 textArray.push(teamContent);
+            } else {
+                 const chapterEl = document.getElementById(`chapter-${currentChapter}`);
+                 const readableEl = chapterEl.querySelector('.readable-content');
+                 if (readableEl) {
+                     // Extract all visible lines
+                     const visibleTexts = Array.from(readableEl.querySelectorAll(`.lang-${currentLang}:not(.hidden)`))
+                         .map(el => el.innerText.trim().replace(/\n+/g, ' '))
+                         .filter(txt => txt.length > 0 && !txt.includes('點擊翻轉查看說明') && !txt.includes('Click to flip'));
+                     
+                     // Deep text chunking: Browser Speech API usually crashes when a single utterance exceeds ~250 characters
+                     visibleTexts.forEach(txt => {
+                         if (txt.length > 200) {
+                             // Split into smaller sentences by punctuation markers
+                             const chunks = txt.match(/[^。！？.!?]+[。！？.!?]+/g);
+                             if (chunks) {
+                                 textArray = textArray.concat(chunks.map(c => c.trim()));
+                             } else {
+                                 // Fallback for very long continuous strings
+                                textArray.push(txt.substring(0, 200));
+                                textArray.push(txt.substring(200));
+                             }
+                         } else {
+                            textArray.push(txt);
+                         }
+                     });
+                 }
+            }
+ 
+            if (textArray.length === 0) return;
+ 
+            // Set initial playing state UI
+            playIcon.className = 'fas fa-pause-circle text-green-500 text-xl w-6 text-center';
+ 
+            // Queue up multiple utterances to seamlessly bypass character limits
+            textArray.forEach((text, index) => {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = currentLang === 'zh' ? 'zh-TW' : 'en-US';
+                utterance.rate = 1.0;
+                
+                // Track progress and reset UI when finished
+                utterance.onend = () => {
+                    currentUtteranceIndex++;
+                    if (currentUtteranceIndex >= textArray.length) {
+                        resetTTSUI();
+                    }
+                };
+                
+                // Error boundary
+                utterance.onerror = (e) => {
+                    console.warn("TTS engine error on chunk: ", e);
+                    // Only reset if it wasn't a deliberate cancellation
+                    if (e.error !== 'canceled') {
+                        resetTTSUI();
+                    }
+                };
+ 
+                ttsQueue.push(utterance);
+                synth.speak(utterance);
+            });
+        }
+        
+        // Ensure TTS stops completely when leaving or navigating
+        window.addEventListener('beforeunload', stopTTS);
+    </script>
+</body>
+</html>

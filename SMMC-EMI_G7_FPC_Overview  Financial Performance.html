@@ -1,0 +1,4339 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark" data-lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formosa Plastics | Company Overview & Financial Performance</title>
+  <link rel="icon" href="data:," />
+  <meta
+    name="description"
+    content="A high-interaction single page application exploring Formosa Plastics through news, history, management, product portfolios, and financial performance from 2021 to 2025."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" />
+  <style>
+    :root {
+      --bg: #060816;
+      --bg-elevated: rgba(12, 18, 42, 0.72);
+      --bg-soft: rgba(18, 25, 58, 0.52);
+      --text: #f5f7ff;
+      --muted: #aab3df;
+      --line: rgba(165, 180, 255, 0.18);
+      --glow-cyan: #62e7ff;
+      --glow-lime: #84ffbf;
+      --glow-amber: #ffc86b;
+      --glow-rose: #ff7fb2;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
+      --radius-xl: 32px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --content-width: min(1200px, calc(100vw - 40px));
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(80, 200, 255, 0.12), transparent 28%),
+        radial-gradient(circle at 85% 15%, rgba(255, 122, 191, 0.10), transparent 30%),
+        radial-gradient(circle at 50% 90%, rgba(78, 255, 177, 0.12), transparent 25%),
+        linear-gradient(160deg, #050714 0%, #090d20 35%, #060816 100%);
+      color: var(--text);
+      font-family: 'Space Grotesk', 'Trebuchet MS', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      inset: auto;
+      width: 42vw;
+      height: 42vw;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: -2;
+      animation: drift 16s ease-in-out infinite alternate;
+      will-change: transform;
+      contain: strict;
+    }
+
+    body::before {
+      top: -10vw;
+      left: -8vw;
+      background: linear-gradient(135deg, var(--glow-cyan), transparent 60%);
+    }
+
+    body::after {
+      right: -10vw;
+      bottom: -8vw;
+      background: linear-gradient(135deg, var(--glow-rose), transparent 65%);
+      animation-duration: 22s;
+    }
+
+    #plasma-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 130px 130px;
+      mask-image: radial-gradient(circle at center, black 50%, transparent 100%);
+      opacity: 0.25;
+    }
+
+    .top-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      z-index: 200;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .top-progress__bar {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--glow-cyan), var(--glow-lime), var(--glow-amber));
+      box-shadow: 0 0 26px rgba(98, 231, 255, 0.66);
+      transition: width 0.2s linear;
+    }
+
+    .shell {
+      width: var(--content-width);
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cursor-glow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      background: radial-gradient(circle, rgba(98, 231, 255, 0.16) 0%, rgba(98, 231, 255, 0.04) 32%, rgba(98, 231, 255, 0) 70%);
+      mix-blend-mode: screen;
+      filter: blur(10px);
+      will-change: transform, opacity;
+      transition: opacity 0.35s ease;
+    }
+
+    .cursor-glow.is-active {
+      opacity: 1;
+    }
+
+    .nav {
+      position: sticky;
+      top: 18px;
+      z-index: 180;
+      display: flex;
+      justify-content: center;
+      padding: 18px 0 0;
+    }
+
+    .nav__inner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(8, 13, 30, 0.68);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .nav__brand {
+      padding: 0 12px 0 6px;
+      border-right: 1px solid var(--line);
+      white-space: nowrap;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .nav__link {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.25s ease;
+      white-space: nowrap;
+      font: inherit;
+    }
+
+    .nav__link:hover,
+    .nav__link.is-active {
+      color: var(--text);
+      background: linear-gradient(135deg, rgba(98, 231, 255, 0.20), rgba(255, 127, 178, 0.16));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 25px rgba(98, 231, 255, 0.12);
+    }
+
+    main {
+      padding-bottom: 120px;
+    }
+
+    .section {
+      position: relative;
+      padding: 92px 0;
+      --orb-shift: 0px;
+      --orb-shift-alt: 0px;
+      isolation: isolate;
+      contain: layout style;
+    }
+
+    .section::before,
+    .section::after {
+      content: '';
+      position: absolute;
+      pointer-events: none;
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .section::before {
+      top: 10%;
+      right: -10%;
+      width: 32vw;
+      height: 32vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(98, 231, 255, 0.10), transparent 68%);
+      transform: translate3d(0, var(--orb-shift), 0);
+      filter: blur(6px);
+    }
+
+    .section::after {
+      left: -6%;
+      bottom: 6%;
+      width: 22vw;
+      height: 22vw;
+      background: radial-gradient(circle, rgba(255, 127, 178, 0.08), transparent 70%);
+      transform: translate3d(0, var(--orb-shift-alt), 0);
+      border-radius: 50%;
+    }
+
+    .section.is-visible::before,
+    .section.is-visible::after {
+      opacity: 1;
+    }
+
+    .hero {
+      min-height: calc(100vh - 24px);
+      display: grid;
+      align-items: center;
+      padding-top: 42px;
+    }
+
+    .hero__grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+      font-size: 12px;
+    }
+
+    .eyebrow::before {
+      content: '';
+      width: 42px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--glow-cyan));
+    }
+
+    .hero__title {
+      margin: 20px 0 18px;
+      font-family: 'Cormorant Garamond', 'Palatino Linotype', serif;
+      font-size: clamp(58px, 10vw, 132px);
+      line-height: 0.86;
+      letter-spacing: -0.04em;
+    }
+
+    .hero__title .accent {
+      display: block;
+      color: var(--glow-cyan);
+      text-shadow: 0 0 42px rgba(98, 231, 255, 0.24);
+      animation: accentPulse 4.2s ease-in-out infinite;
+    }
+
+    .hero__copy {
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.8;
+    }
+
+    .hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 30px;
+    }
+
+    .scroll-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 28px;
+      color: rgba(245, 247, 255, 0.68);
+      letter-spacing: 0.18em;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .scroll-cue::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--glow-cyan);
+      box-shadow: 0 0 18px rgba(98, 231, 255, 0.6);
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 14px 20px;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font: inherit;
+      cursor: pointer;
+      color: var(--text);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn--primary {
+      background: linear-gradient(135deg, rgba(98, 231, 255, 0.22), rgba(132, 255, 191, 0.18));
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.32), inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+    }
+
+    .btn--ghost {
+      background: rgba(255, 255, 255, 0.02);
+      border-color: var(--line);
+    }
+
+    .btn:focus-visible,
+    .nav__link:focus-visible,
+    .toggle-btn:focus-visible,
+    .hamburger:focus-visible,
+    .news-controls button:focus-visible,
+    .mode-switch button:focus-visible,
+    .tab-list button:focus-visible,
+    .phase-switch button:focus-visible,
+    .timeline-item:focus-visible,
+    .management-card:focus-visible,
+    .source-link:focus-visible {
+      outline: 2px solid var(--glow-cyan);
+      outline-offset: 3px;
+      box-shadow: 0 0 0 4px rgba(98, 231, 255, 0.14);
+    }
+
+    .panel {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      background: linear-gradient(180deg, rgba(13, 20, 47, 0.76), rgba(8, 12, 28, 0.76));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(255,255,255,0.10), transparent 28%, transparent 72%, rgba(98,231,255,0.06));
+      pointer-events: none;
+    }
+
+    .panel::after {
+      content: '';
+      position: absolute;
+      inset: -30%;
+      background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.07) 50%, transparent 60%);
+      transform: translateX(-55%) rotate(12deg);
+      pointer-events: none;
+      animation: sheen 9s linear infinite;
+      opacity: 0.45;
+    }
+
+    .section:not(.is-visible) .panel::after {
+      animation-play-state: paused;
+    }
+
+    .hero-card {
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100%;
+      animation: floatCard 8s ease-in-out infinite alternate;
+    }
+
+    .hero-card__label {
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .hero-card__score {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .score {
+      border-radius: 22px;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .score__value {
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .score__caption {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hero-card__footer {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 28px;
+    }
+
+    .section-head h2 {
+      margin: 8px 0 0;
+      font-family: 'Cormorant Garamond', 'Palatino Linotype', serif;
+      font-size: clamp(38px, 6vw, 66px);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+    }
+
+    .section-head p {
+      max-width: 520px;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .news-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 22px;
+    }
+
+    .news-stage,
+    .news-side {
+      padding: 26px;
+    }
+
+    .news-card {
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      overflow: hidden;
+    }
+
+    .content-swap {
+      animation: fadeRise 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+    }
+
+    .news-card__meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .news-card__title {
+      font-size: clamp(28px, 3.8vw, 48px);
+      line-height: 1.04;
+      margin: 0;
+    }
+
+    .news-card__lead {
+      color: var(--muted);
+      line-height: 1.85;
+      font-size: 16px;
+    }
+
+    .bullet-list {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .bullet-list li {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .news-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .news-controls button,
+    .mode-switch button,
+    .tab-list button,
+    .phase-switch button {
+      appearance: none;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: rgba(255,255,255,0.02);
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font: inherit;
+      transition: 0.25s ease;
+    }
+
+    .news-controls button:hover,
+    .news-controls button.is-active,
+    .mode-switch button:hover,
+    .mode-switch button.is-active,
+    .tab-list button:hover,
+    .tab-list button.is-active,
+    .phase-switch button:hover,
+    .phase-switch button.is-active {
+      color: var(--text);
+      background: rgba(98, 231, 255, 0.10);
+      border-color: rgba(98, 231, 255, 0.40);
+      box-shadow: 0 0 26px rgba(98, 231, 255, 0.10);
+    }
+
+    .news-gauge {
+      display: grid;
+      gap: 18px;
+      margin-top: 14px;
+    }
+
+    .gauge {
+      display: grid;
+      gap: 10px;
+    }
+
+    .gauge__row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .gauge__bar {
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .gauge__fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--glow-cyan), var(--glow-amber));
+      transform-origin: left;
+      animation: grow 1s ease both;
+    }
+
+    .timeline-layout {
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 22px;
+    }
+
+    .timeline-nav,
+    .timeline-stage,
+    .vmv-layout,
+    .org-layout,
+    .management-layout,
+    .products-layout,
+    .finance-layout,
+    .sources-layout {
+      min-width: 0;
+    }
+
+    .timeline-nav {
+      padding: 26px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .timeline-item {
+      width: 100%;
+      text-align: left;
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 1px solid transparent;
+      background: rgba(255,255,255,0.03);
+      cursor: pointer;
+      color: var(--text);
+      transition: 0.25s ease;
+      font: inherit;
+    }
+
+    .timeline-item small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 11px;
+    }
+
+    .timeline-item:hover,
+    .timeline-item.is-active {
+      transform: translateX(8px);
+      border-color: rgba(132, 255, 191, 0.32);
+      background: linear-gradient(135deg, rgba(132,255,191,0.10), rgba(98,231,255,0.08));
+      box-shadow: 0 0 34px rgba(132, 255, 191, 0.10);
+    }
+
+    .timeline-stage {
+      padding: 32px;
+      display: grid;
+      gap: 22px;
+      min-height: 520px;
+      align-content: start;
+    }
+
+    .timeline-stage__year {
+      font-size: 82px;
+      line-height: 0.88;
+      color: rgba(255,255,255,0.08);
+      font-weight: 700;
+      letter-spacing: -0.06em;
+    }
+
+    .timeline-stage__title {
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1.04;
+      margin: 0;
+    }
+
+    .timeline-stage__copy,
+    .timeline-stage__impact {
+      color: var(--muted);
+      line-height: 1.9;
+    }
+
+    .timeline-stage__impact {
+      padding: 20px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .timeline-stage__content,
+    .management-detail__content,
+    .phase-detail__content {
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .vmv-layout {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .flip-card {
+      min-height: 420px;
+      height: 100%;
+      perspective: 1200px;
+    }
+
+    .flip-card__inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: inherit;
+      transform-style: preserve-3d;
+      transition: transform 0.8s ease;
+    }
+
+    .flip-card.is-flipped .flip-card__inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card__face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+
+    .flip-card__face--front,
+    .flip-card__face--back {
+      padding: 28px;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 20px;
+      align-content: start;
+      background: linear-gradient(180deg, rgba(13, 20, 47, 0.78), rgba(8, 12, 28, 0.78));
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .flip-card__face--back {
+      transform: rotateY(180deg);
+      background: linear-gradient(180deg, rgba(14, 26, 54, 0.86), rgba(11, 15, 34, 0.92));
+    }
+
+    .flip-card h3,
+    .stack-card h3,
+    .product-card h3,
+    .source-card h3 {
+      margin: 0 0 12px;
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .flip-card p,
+    .stack-card p,
+    .product-card p,
+    .source-card p,
+    .org-panel p,
+    .management-detail p {
+      color: var(--muted);
+      line-height: 1.8;
+      margin: 0;
+    }
+
+    .flip-card__hint {
+      color: var(--glow-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 12px;
+    }
+
+    .flip-card__body {
+      display: grid;
+      align-content: start;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .flip-card__actions {
+      display: flex;
+      align-items: stretch;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .flip-card__actions .btn {
+      width: 100%;
+    }
+
+    .tilt-card {
+      transform: perspective(1600px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translate3d(0, 0, 0);
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      will-change: transform;
+    }
+
+    .org-layout {
+      display: grid;
+      gap: 20px;
+    }
+
+    .stack-card {
+      padding: 24px;
+    }
+
+    .tab-list,
+    .mode-switch,
+    .phase-switch {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .org-panel {
+      margin-top: 18px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .org-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .org-node,
+    .chip-grid span,
+    .product-chip,
+    .finance-note,
+    .insight-card {
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .org-node strong,
+    .insight-card strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    .org-node span,
+    .insight-card span {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .chip-grid span {
+      color: var(--muted);
+      padding: 10px 14px;
+    }
+
+    .management-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric-pill {
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .metric-pill b {
+      display: block;
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .metric-pill span {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .management-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .management-card {
+      padding: 18px;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.04);
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: 0.25s ease;
+      font: inherit;
+      overflow: hidden;
+    }
+
+    .management-card:hover,
+    .management-card.is-active {
+      transform: translateY(-4px);
+      border-color: rgba(98, 231, 255, 0.32);
+      box-shadow: 0 0 30px rgba(98, 231, 255, 0.10);
+    }
+
+    .management-card small {
+      display: block;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 10px;
+    }
+
+    .management-card strong {
+      display: block;
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .management-card span {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .management-detail {
+      padding: 28px;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .management-detail__role {
+      color: var(--glow-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-size: 12px;
+    }
+
+    .management-detail__name {
+      margin: 0;
+      font-size: clamp(36px, 5vw, 58px);
+      line-height: 0.95;
+    }
+
+    .management-detail__tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .management-detail__tags span {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .products-layout {
+      display: grid;
+      gap: 20px;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .product-card {
+      padding: 20px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      min-height: 260px;
+      transition: 0.25s ease;
+      overflow: hidden;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 0 34px rgba(132, 255, 191, 0.08);
+    }
+
+    .product-chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .product-chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .phase-board {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 18px;
+    }
+
+    .phase-card,
+    .phase-detail,
+    .finance-chart,
+    .finance-panel,
+    .source-card,
+    .disclosure-card {
+      padding: 26px;
+    }
+
+    .phase-track {
+      display: grid;
+      gap: 16px;
+    }
+
+    .phase-item {
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: 0.25s ease;
+    }
+
+    .phase-item.is-active {
+      border-color: rgba(255, 200, 107, 0.38);
+      box-shadow: 0 0 30px rgba(255, 200, 107, 0.10);
+      transform: translateX(8px);
+    }
+
+    .phase-item small {
+      display: block;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.14em;
+      margin-bottom: 6px;
+    }
+
+    .phase-item strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .phase-item span {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .phase-detail {
+      min-height: 360px;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .phase-bar {
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+
+    .phase-bar__fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--glow-lime), var(--glow-cyan));
+      transition: width 0.8s ease;
+    }
+
+    .finance-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+    }
+
+    .finance-chart {
+      display: grid;
+      gap: 18px;
+    }
+
+    .chart-wrap {
+      border-radius: 24px;
+      padding: 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .chart-grid-line {
+      opacity: 0;
+      animation: chartFade 0.65s ease forwards;
+    }
+
+    .chart-label,
+    .chart-year-label {
+      opacity: 0;
+      animation: chartFade 0.7s ease forwards;
+    }
+
+    .chart-area {
+      opacity: 0;
+      transform-origin: bottom;
+      animation: chartFade 0.9s ease forwards;
+      animation-delay: 0.14s;
+    }
+
+    .chart-line {
+      stroke-dasharray: var(--line-length, 1600);
+      stroke-dashoffset: var(--line-length, 1600);
+      animation: drawLine 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: 0.1s;
+    }
+
+    .chart-point {
+      opacity: 0;
+      transform-origin: center;
+      animation: pointPop 0.5s ease forwards;
+    }
+
+    #financial-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .chart-tooltip {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .chart-tooltip strong {
+      color: var(--text);
+      font-size: 18px;
+    }
+
+    .finance-summary {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .finance-kpi {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      animation: fadeRise 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .finance-kpi b {
+      display: block;
+      font-size: 26px;
+      margin-bottom: 6px;
+    }
+
+    .finance-kpi span {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .finance-panel {
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .finance-notes {
+      display: grid;
+      gap: 12px;
+    }
+
+    .finance-note strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    .finance-note span {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .finance-year-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .finance-year {
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      text-align: center;
+    }
+
+    .finance-year b {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .finance-year span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .sources-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .source-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .source-link {
+      display: block;
+      padding: 14px 16px;
+      color: var(--text);
+      text-decoration: none;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: 0.25s ease;
+    }
+
+    .source-link:hover {
+      transform: translateX(6px);
+      border-color: rgba(98, 231, 255, 0.34);
+      box-shadow: 0 0 26px rgba(98, 231, 255, 0.10);
+    }
+
+    .source-link small {
+      display: block;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .footer-note {
+      padding: 18px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .org-layout.reveal-up,
+    .products-layout.reveal-up,
+    .finance-layout.reveal-up,
+    .sources-layout.reveal-up {
+      opacity: 1;
+      transform: none;
+    }
+
+    .reveal-up.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes sheen {
+      0% {
+        transform: translateX(-55%) rotate(12deg);
+      }
+      100% {
+        transform: translateX(55%) rotate(12deg);
+      }
+    }
+
+    @keyframes accentPulse {
+      0%,
+      100% {
+        text-shadow: 0 0 30px rgba(98, 231, 255, 0.18);
+        transform: translateY(0);
+      }
+      50% {
+        text-shadow: 0 0 54px rgba(98, 231, 255, 0.34);
+        transform: translateY(-2px);
+      }
+    }
+
+    @keyframes pulseDot {
+      0%,
+      100% {
+        transform: scale(0.8);
+        opacity: 0.5;
+      }
+      50% {
+        transform: scale(1.2);
+        opacity: 1;
+      }
+    }
+
+    @keyframes floatCard {
+      from {
+        transform: translateY(0px);
+      }
+      to {
+        transform: translateY(-10px);
+      }
+    }
+
+    @keyframes fadeRise {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 24px, 0) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes drawLine {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    @keyframes pointPop {
+      from {
+        opacity: 0;
+        transform: scale(0.2);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes chartFade {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes drift {
+      from {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      to {
+        transform: translate3d(4vw, 3vw, 0) scale(1.08);
+      }
+    }
+
+    @keyframes grow {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .hero__grid,
+      .news-layout,
+      .timeline-layout,
+      .management-layout,
+      .phase-board,
+      .finance-layout,
+      .sources-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .vmv-layout,
+      .finance-summary,
+      .finance-year-grid,
+      .metrics-strip,
+      .management-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .product-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav__inner {
+        justify-content: flex-start;
+      }
+
+      .source-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .nav {
+        top: 12px;
+        padding-top: 12px;
+      }
+
+      .nav__inner {
+        justify-content: flex-start;
+        gap: 8px;
+        padding: 10px 12px;
+      }
+
+      .nav__brand {
+        padding-right: 10px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        width: min(calc(100vw - 40px), 1200px);
+      }
+
+      .hero {
+        min-height: auto;
+        padding-top: 28px;
+      }
+
+      .section {
+        padding: 72px 0;
+      }
+
+      .panel,
+      .flip-card__face--front,
+      .flip-card__face--back {
+        border-radius: 24px;
+      }
+
+      .hero-card,
+      .news-stage,
+      .news-side,
+      .timeline-nav,
+      .timeline-stage,
+      .stack-card,
+      .management-detail,
+      .phase-card,
+      .phase-detail,
+      .finance-chart,
+      .finance-panel,
+      .source-card,
+      .disclosure-card {
+        padding: 18px;
+      }
+
+      .flip-card__face--front,
+      .flip-card__face--back {
+        padding: 18px;
+      }
+
+      .flip-card {
+        min-height: 360px;
+      }
+
+      .flip-card__face--front,
+      .flip-card__face--back {
+        gap: 16px;
+      }
+
+      .flip-card__body {
+        gap: 12px;
+      }
+
+      .hero__title {
+        font-size: clamp(40px, 12vw, 72px);
+      }
+
+      .section-head h2 {
+        font-size: clamp(28px, 7vw, 48px);
+      }
+
+      .section-head {
+        align-items: start;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .timeline-item:hover,
+      .timeline-item.is-active,
+      .phase-item.is-active,
+      .source-link:hover {
+        transform: none;
+      }
+
+      .cursor-glow {
+        display: none;
+      }
+
+      .source-list {
+        grid-template-columns: 1fr;
+      }
+
+      .nav__inner {
+        padding: 10px 12px;
+      }
+
+      .nav__brand {
+        font-size: 11px;
+        letter-spacing: 0.14em;
+      }
+
+      .toggle-btn,
+      .hamburger {
+        min-width: 40px;
+        min-height: 40px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero-card,
+      .news-stage,
+      .news-side,
+      .timeline-nav,
+      .timeline-stage,
+      .stack-card,
+      .management-detail,
+      .phase-card,
+      .phase-detail,
+      .finance-chart,
+      .finance-panel,
+      .source-card,
+      .disclosure-card,
+      .flip-card__face--front,
+      .flip-card__face--back {
+        padding: 14px;
+      }
+
+      .flip-card {
+        min-height: 400px;
+      }
+
+      .flip-card__face--front,
+      .flip-card__face--back {
+        gap: 14px;
+      }
+
+      .flip-card__actions {
+        padding-top: 2px;
+      }
+
+      .score {
+        padding: 12px;
+      }
+
+      .score__value {
+        font-size: 26px;
+      }
+
+      .score__caption {
+        font-size: 12px;
+      }
+
+      .management-detail__name {
+        font-size: clamp(26px, 6vw, 40px);
+      }
+
+      .bullet-list li,
+      .source-link {
+        padding: 10px 12px;
+        font-size: 14px;
+      }
+
+      .chart-wrap {
+        padding: 10px;
+        border-radius: 16px;
+      }
+
+      .metric-pill {
+        padding: 12px;
+      }
+
+      .metric-pill b {
+        font-size: 22px;
+      }
+
+      .finance-kpi b {
+        font-size: 22px;
+      }
+
+      .finance-year-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .product-chip,
+      .management-detail__tags span {
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+
+      .news-controls button,
+      .mode-switch button,
+      .tab-list button,
+      .phase-switch button,
+      .btn,
+      .toggle-btn,
+      .hamburger {
+        min-height: 44px;
+        padding: 12px 16px;
+      }
+
+      .toggle-btn,
+      .hamburger {
+        min-width: 44px;
+        padding-inline: 12px;
+      }
+
+      .hero__copy {
+        font-size: 16px;
+        line-height: 1.65;
+      }
+
+      .flip-card h3,
+      .stack-card h3,
+      .product-card h3,
+      .source-card h3 {
+        font-size: 24px;
+      }
+
+      .news-card__title {
+        font-size: clamp(22px, 5vw, 36px);
+      }
+
+      .timeline-stage__title {
+        font-size: clamp(22px, 5vw, 36px);
+      }
+
+      .timeline-stage__year {
+        font-size: 56px;
+      }
+
+      .hero-card__score {
+        gap: 10px;
+      }
+
+      .section {
+        padding: 56px 0;
+      }
+
+      .nav {
+        top: 8px;
+        padding-top: 8px;
+      }
+
+      .nav__inner {
+        padding: 10px;
+        gap: 6px;
+      }
+
+      .nav__brand {
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        padding-right: 8px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ====== Light Theme ====== */
+    [data-theme="light"] {
+      --bg: #f0f2ff;
+      --bg-elevated: rgba(255,255,255,0.82);
+      --bg-soft: rgba(230,235,255,0.62);
+      --text: #0c1030;
+      --muted: #505880;
+      --line: rgba(20,30,80,0.12);
+      --glow-cyan: #0098b8;
+      --glow-lime: #00a86b;
+      --glow-amber: #c88600;
+      --glow-rose: #c8406a;
+      --shadow: 0 24px 80px rgba(0,0,0,0.06);
+    }
+
+    [data-theme="light"] body {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(0,152,184,0.06), transparent 28%),
+        radial-gradient(circle at 85% 15%, rgba(200,64,106,0.05), transparent 30%),
+        radial-gradient(circle at 50% 90%, rgba(0,168,107,0.06), transparent 25%),
+        linear-gradient(160deg, #e8ecff 0%, #f0f2ff 35%, #eef0ff 100%);
+      color: var(--text);
+    }
+
+    [data-theme="light"] body::before {
+      background: linear-gradient(135deg, rgba(0,152,184,0.06), transparent 60%);
+    }
+
+    [data-theme="light"] body::after {
+      background: linear-gradient(135deg, rgba(200,64,106,0.05), transparent 65%);
+    }
+
+    [data-theme="light"] #plasma-canvas { opacity: 0.15; }
+    [data-theme="light"] .noise { opacity: 0.06; }
+
+    [data-theme="light"] .nav__inner {
+      background: rgba(255,255,255,0.82);
+      border-color: rgba(20,30,80,0.10);
+    }
+
+    [data-theme="light"] .panel,
+    [data-theme="light"] .flip-card__face--front,
+    [data-theme="light"] .flip-card__face--back {
+      background: linear-gradient(180deg, rgba(255,255,255,0.90), rgba(248,250,255,0.90));
+      border-color: var(--line);
+    }
+
+    [data-theme="light"] .flip-card__face--back {
+      background: linear-gradient(180deg, rgba(242,245,255,0.95), rgba(238,240,252,0.95));
+    }
+
+    [data-theme="light"] .score,
+    [data-theme="light"] .org-node,
+    [data-theme="light"] .chip-grid span,
+    [data-theme="light"] .product-chip,
+    [data-theme="light"] .finance-note,
+    [data-theme="light"] .metric-pill,
+    [data-theme="light"] .timeline-item,
+    [data-theme="light"] .management-card,
+    [data-theme="light"] .phase-item,
+    [data-theme="light"] .finance-kpi,
+    [data-theme="light"] .finance-year,
+    [data-theme="light"] .source-link,
+    [data-theme="light"] .bullet-list li,
+    [data-theme="light"] .management-detail__tags span,
+    [data-theme="light"] .product-card,
+    [data-theme="light"] .chart-wrap,
+    [data-theme="light"] .timeline-stage__impact {
+      background: rgba(0,0,0,0.025);
+      border-color: rgba(0,0,0,0.07);
+    }
+
+    [data-theme="light"] .nav__link:hover,
+    [data-theme="light"] .nav__link.is-active {
+      background: linear-gradient(135deg, rgba(0,152,184,0.12), rgba(200,64,106,0.08));
+    }
+
+    [data-theme="light"] .btn--primary {
+      background: linear-gradient(135deg, rgba(0,152,184,0.14), rgba(0,168,107,0.10));
+      box-shadow: 0 20px 60px rgba(0,0,0,0.08), inset 0 0 0 1px rgba(0,0,0,0.06);
+    }
+
+    [data-theme="light"] .btn--ghost {
+      background: rgba(0,0,0,0.02);
+      border-color: var(--line);
+    }
+
+    [data-theme="light"] .news-controls button,
+    [data-theme="light"] .mode-switch button,
+    [data-theme="light"] .tab-list button,
+    [data-theme="light"] .phase-switch button {
+      background: rgba(0,0,0,0.025);
+      border-color: var(--line);
+    }
+
+    [data-theme="light"] .news-controls button:hover,
+    [data-theme="light"] .news-controls button.is-active,
+    [data-theme="light"] .mode-switch button:hover,
+    [data-theme="light"] .mode-switch button.is-active,
+    [data-theme="light"] .tab-list button:hover,
+    [data-theme="light"] .tab-list button.is-active,
+    [data-theme="light"] .phase-switch button:hover,
+    [data-theme="light"] .phase-switch button.is-active {
+      color: var(--text);
+      background: rgba(0,152,184,0.08);
+      border-color: rgba(0,152,184,0.30);
+    }
+
+    [data-theme="light"] .timeline-stage__year { color: rgba(0,0,0,0.05); }
+
+    [data-theme="light"] .hero__title .accent {
+      color: var(--glow-cyan);
+      text-shadow: 0 0 42px rgba(0,152,184,0.14);
+    }
+
+    [data-theme="light"] .top-progress__bar {
+      box-shadow: 0 0 26px rgba(0,152,184,0.40);
+    }
+
+    [data-theme="light"] .cursor-glow {
+      background: radial-gradient(circle, rgba(0,152,184,0.08) 0%, rgba(0,152,184,0.02) 32%, transparent 70%);
+    }
+
+    [data-theme="light"] .panel::before {
+      background: linear-gradient(120deg, rgba(0,0,0,0.03), transparent 28%, transparent 72%, rgba(0,152,184,0.03));
+    }
+
+    [data-theme="light"] .panel::after {
+      background: linear-gradient(115deg, transparent 40%, rgba(0,0,0,0.03) 50%, transparent 60%);
+    }
+
+    /* ====== Nav Toggles ====== */
+    .nav-toggles {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .toggle-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      padding: 8px 12px;
+      min-height: 42px;
+      min-width: 42px;
+      border-radius: 999px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      transition: 0.25s ease;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .toggle-btn:hover {
+      color: var(--text);
+      background: rgba(98,231,255,0.10);
+      border-color: rgba(98,231,255,0.30);
+    }
+
+    [data-theme="light"] .toggle-btn {
+      background: rgba(0,0,0,0.03);
+    }
+
+    [data-theme="light"] .toggle-btn:hover {
+      background: rgba(0,152,184,0.08);
+      border-color: rgba(0,152,184,0.30);
+    }
+
+    /* ====== Hamburger ====== */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      min-width: 42px;
+      min-height: 42px;
+      padding: 8px 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .hamburger.is-open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.is-open span:nth-child(2) { opacity: 0; }
+    .hamburger.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .nav__links {
+      display: contents;
+    }
+
+    @media (max-width: 900px) {
+      .hamburger { display: flex; }
+
+      .nav__inner {
+        flex-wrap: wrap;
+        border-radius: var(--radius-lg);
+      }
+
+      .nav__links {
+        display: none;
+        width: 100%;
+        order: 10;
+        padding-top: 10px;
+        border-top: 1px solid var(--line);
+        margin-top: 10px;
+      }
+
+      .nav__links.menu-open {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .nav__links.menu-open .nav__link {
+        width: 100%;
+        text-align: center;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="plasma-canvas"></canvas>
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+  <div class="noise"></div>
+  <div class="top-progress" aria-hidden="true">
+    <div class="top-progress__bar" id="top-progress-bar"></div>
+  </div>
+
+  <div class="shell">
+    <nav class="nav" aria-label="Section navigation">
+      <div class="nav__inner">
+        <div class="nav__brand">SMMC-EMI / TP0</div>
+        <div class="nav__links" id="nav-links">
+          <button type="button" class="nav__link is-active" data-target="hero" aria-current="location">Intro</button>
+          <button type="button" class="nav__link" data-target="news">News</button>
+          <button type="button" class="nav__link" data-target="history">History</button>
+          <button type="button" class="nav__link" data-target="vision">Vision</button>
+          <button type="button" class="nav__link" data-target="management">Team</button>
+          <button type="button" class="nav__link" data-target="products">Products</button>
+          <button type="button" class="nav__link" data-target="finance">Finance</button>
+          <button type="button" class="nav__link" data-target="sources">Sources</button>
+        </div>
+        <div class="nav-toggles">
+          <button type="button" class="toggle-btn" id="lang-toggle" title="Switch Language / 切換語言" aria-label="Switch Language">EN</button>
+          <button type="button" class="toggle-btn" id="theme-toggle" title="Toggle Theme / 切換主題" aria-label="Toggle Theme" aria-pressed="false">☀️</button>
+          <button type="button" class="hamburger" id="hamburger" aria-label="Toggle Menu" aria-controls="nav-links" aria-expanded="false"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <section class="section hero is-visible" id="hero">
+        <div class="hero__grid">
+          <div class="reveal-up is-visible">
+            <span class="eyebrow">公司概覽與財務表現</span>
+            <h1 class="hero__title">
+              FORMOSA
+              <span class="accent">公司概覽</span>
+            </h1>
+            <p class="hero__copy">
+              本頁整理台塑公司概況與 2021 至 2025 年財務表現，內容涵蓋公司歷史、
+              組織治理、產品布局、近期新聞與主要財務指標，供展示與報告使用。
+            </p>
+            <div class="hero__actions">
+              <button class="btn btn--primary" data-jump="news" title="查看近期新聞重點">查看新聞重點</button>
+              <button class="btn btn--ghost" data-jump="finance" title="查看財務分析">查看財務分析</button>
+            </div>
+            <div class="scroll-cue">向下瀏覽各段內容</div>
+          </div>
+
+          <div class="panel hero-card reveal-up is-visible">
+            <div>
+              <div class="hero-card__label">2021 → 2025 / 五年財務摘要</div>
+              <div class="hero-card__score">
+                <div class="score">
+                  <div class="score__value" data-counter="2735.98" data-decimals="2">0</div>
+                  <div class="score__caption">2021 合併營收高峰（億元）</div>
+                </div>
+                <div class="score">
+                  <div class="score__value" data-counter="-102.15" data-decimals="2">0</div>
+                  <div class="score__caption">2025 稅前損益（億元）</div>
+                </div>
+                <div class="score">
+                  <div class="score__value" data-counter="11.21" data-decimals="2">0</div>
+                  <div class="score__caption">2021 EPS（元/股）</div>
+                </div>
+                <div class="score">
+                  <div class="score__value" data-counter="-1.58" data-decimals="2">0</div>
+                  <div class="score__caption">2025 EPS（元/股）</div>
+                </div>
+              </div>
+            </div>
+            <div class="hero-card__footer">
+              2021 年為近五年高點，2022 至 2023 年營收與獲利下滑，2024 年營收大致持平但已轉虧，2025 年虧損進一步擴大。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="news">
+        <div class="section-head reveal-up">
+          <div>
+            <span class="eyebrow">近期新聞</span>
+            <h2>近期新聞重點</h2>
+          </div>
+          <p>
+            本節整理兩則近期新聞，分別說明台塑在美國廠的原料成本優勢，以及台灣市場的供應緊張與價格爭議，作為觀察其營運環境的近期案例。
+          </p>
+        </div>
+
+        <div class="news-layout">
+          <div class="panel news-stage reveal-up">
+            <div class="news-card" id="news-card"></div>
+          </div>
+          <div class="panel news-side reveal-up">
+            <div class="news-card__meta">
+              <span>Interactive Compare</span>
+              <div class="news-controls" id="news-controls"></div>
+            </div>
+            <div class="news-gauge" id="news-gauges"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="history">
+        <div class="section-head reveal-up">
+          <div>
+            <span class="eyebrow">公司歷史</span>
+            <h2>公司發展歷程</h2>
+          </div>
+          <p>
+            本節整理台塑自創立以來的重要發展階段，說明其在原料整合、產業擴張、海外布局與轉型方向上的主要變化。
+          </p>
+        </div>
+
+        <div class="timeline-layout">
+          <div class="panel timeline-nav reveal-up" id="timeline-nav"></div>
+          <div class="panel timeline-stage reveal-up" id="timeline-stage"></div>
+        </div>
+      </section>
+
+      <section class="section" id="vision">
+        <div class="section-head reveal-up">
+          <div>
+            <span class="eyebrow">願景、使命與核心價值</span>
+            <h2>願景、使命與核心價值</h2>
+          </div>
+          <p>
+            本節說明台塑的核心價值、願景與使命，並整理其在永續經營、產業轉型、能源轉型與高值化發展上的主要方向。
+          </p>
+        </div>
+
+        <div class="vmv-layout" id="vmv-layout"></div>
+      </section>
+
+      <section class="section" id="management">
+        <div class="section-head reveal-up">
+          <div>
+            <span class="eyebrow">組織與公司治理</span>
+            <h2>組織架構與公司治理</h2>
+          </div>
+          <p>
+            本節整理台塑的事業架構、功能分工、區域布局與主要管理團隊，說明董事會治理安排及各管理部門的職責配置。
+          </p>
+        </div>
+
+        <div class="org-layout reveal-up">
+          <div class="panel stack-card">
+            <div class="tab-list" id="org-tabs"></div>
+            <div class="org-panel" id="org-panel"></div>
+          </div>
+
+          <div class="management-layout">
+            <div class="panel stack-card">
+              <div class="metrics-strip">
+                <div class="metric-pill">
+                  <b>12</b>
+                  <span>董事會席次</span>
+                </div>
+                <div class="metric-pill">
+                  <b>4</b>
+                  <span>獨立董事席次</span>
+                </div>
+                <div class="metric-pill">
+                  <b>95.56%</b>
+                  <span>2024 董事會出席率</span>
+                </div>
+              </div>
+              <div class="management-grid" id="management-grid"></div>
+            </div>
+
+            <div class="panel management-detail" id="management-detail"></div>
+          </div>
+
+          <div class="panel stack-card" id="governance-panel"></div>
+        </div>
+      </section>
+
+      <section class="section" id="products">
+        <div class="section-head reveal-up">
+          <div>
+            <span class="eyebrow">產品布局</span>
+            <h2>產品布局與轉型方向</h2>
+          </div>
+          <p>
+            本節整理台塑目前的主要產品領域，並說明高值化、綠能與循環經濟等中長期轉型方向。
+          </p>
+        </div>
+
+        <div class="products-layout reveal-up">
+          <div class="product-grid" id="product-grid"></div>
+
+          <div class="phase-board">
+            <div class="panel phase-card">
+              <div class="phase-switch" id="phase-switch"></div>
+              <div class="phase-track" id="phase-track"></div>
+            </div>
+            <div class="panel phase-detail" id="phase-detail"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="finance">
+        <div class="section-head reveal-up">
+          <div>
+            <span class="eyebrow">財務表現</span>
+            <h2>財務表現分析</h2>
+          </div>
+          <p>
+            本節整理 2021 至 2025 年的合併營收、稅前利益、EPS 與 ROE 變化，以說明台塑近年的營運趨勢與獲利表現。
+          </p>
+        </div>
+
+        <div class="finance-layout reveal-up">
+          <div class="panel finance-chart tilt-card" data-tilt>
+            <div class="mode-switch" id="finance-mode"></div>
+            <div class="finance-summary" id="finance-summary"></div>
+            <div class="chart-wrap">
+              <svg id="financial-svg" viewBox="0 0 860 360" role="img" aria-label="Financial trend chart"></svg>
+            </div>
+            <div class="chart-tooltip" id="chart-tooltip" role="status" aria-live="polite"></div>
+          </div>
+
+          <div class="panel finance-panel tilt-card" data-tilt>
+            <div class="finance-year-grid" id="finance-year-grid"></div>
+            <div class="finance-notes" id="finance-notes"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sources">
+        <div class="section-head reveal-up">
+          <div>
+            <span class="eyebrow">資料來源</span>
+            <h2>資料來源與補充說明</h2>
+          </div>
+          <p>
+            本節列出本報告使用的主要資料來源，並說明查核方式與 AI 使用情形，以維持內容可追溯性。
+          </p>
+        </div>
+
+        <div class="sources-layout reveal-up">
+          <div class="panel source-card tilt-card" data-tilt>
+            <h3>重要資料來源</h3>
+            <p>所有管理、財務與策略資訊，皆優先對照官網、永續報告、財務報告與法人說明會資料。</p>
+            <div class="mode-switch" id="source-filter"></div>
+            <div class="source-list" id="source-list"></div>
+          </div>
+
+          <div class="panel disclosure-card tilt-card" data-tilt>
+            <h3>AI 使用聲明</h3>
+            <p>
+              1. AI 僅用於語言整理與表達協助。<br />
+              2. 本報告引用之公司事實、管理資訊與財務數據均已對照官方來源。<br />
+              3. 本 SPA 使用 AI 進行 Vibe Coding，頁面程式碼由 AI 生成後整合為單檔互動頁面。
+            </p>
+            <div class="chip-grid">
+              <span>Single File HTML</span>
+              <span>Offline Ready</span>
+              <span>Interactive SVG Charts</span>
+              <span>Fluid Motion Design</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-note reveal-up">
+          本頁為 SMMC-EMI_G7_TP「公司概覽與財務表現」單檔 SPA。<br />
+          內容依配套報告整理並改寫為互動展示頁面。
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const appData = {
+      news: [
+        {
+          id: 'us-advantage',
+          label: { zh: '近期新聞 01', en: 'Recent News 01' },
+          source: 'UDN / 2026',
+          title: { zh: '台塑美國廠乙烷裂解成本具相對優勢。', en: 'Formosa\u2019s US ethane cracking operations show a relative cost advantage.' },
+          lead: { zh: '在亞洲輕油裂解成本受油價影響上升時，台塑美國廠仍可維持較低的乙烯生產成本，顯示其原料來源與製程條件具備成本優勢。', en: 'As Asian naphtha cracking costs rose with oil prices, Formosa\u2019s US plants maintained lower ethylene production costs, indicating an advantage in feedstock sourcing and process conditions.' },
+          bullets: { zh: ['亞洲乙烯價格接近每噸 1,000 美元；美國乙烷裂解成本約為 520 至 530 美元。','美國廠改善有助於支撐整體獲利表現。','管理層預估 2026 年石化景氣可能優於 2025 年，但仍須觀察關稅、地緣政治與海運費變化。'], en: ['Asian ethylene prices approached $1,000 per ton, while US ethane cracking costs remained around $520 to $530 per ton.','Improvements at the US plants may help support overall profitability.','Management expects petrochemical conditions in 2026 to improve from 2025, but tariffs, geopolitics, and shipping costs remain variables.'] },
+          metrics: { zh: [{ label: '亞洲乙烯價格', value: 1000, max: 1000, suffix: 'USD/t' },{ label: '美國乙烯成本', value: 525, max: 1000, suffix: 'USD/t' }], en: [{ label: 'Asia Ethylene Price', value: 1000, max: 1000, suffix: 'USD/t' },{ label: 'US Ethylene Cost', value: 525, max: 1000, suffix: 'USD/t' }] },
+          url: 'https://udn.com/news/story/7241/9386427'
+        },
+        {
+          id: 'plastic-shortage',
+          label: { zh: '近期新聞 02', en: 'Recent News 02' },
+          source: 'PTS / 2026',
+          title: { zh: '台灣塑膠粒供應緊張引發價格爭議。', en: 'Tight plastic pellet supply in Taiwan triggered price disputes.' },
+          lead: { zh: '台灣市場因乙烯供應短缺、減供與市場預期升溫，出現塑膠粒搶購與價格波動，也引發對供應安排與市場秩序的討論。', en: 'In Taiwan, ethylene shortages, reduced supply, and rising market expectations led to plastic pellet hoarding and price fluctuations, prompting discussion about supply arrangements and market order.' },
+          bullets: { zh: ['塑膠粒價格一度上升至原先的 3 倍以上。','立委質疑減供是否涉及價格操縱，經濟部則表示主因為上游乙烯短缺。','中油啟動四輕裂解廠，預期次月可增加約 3 萬噸乙烯供應。'], en: ['Plastic pellet prices temporarily rose to more than three times their original level.','Legislators questioned whether supply cuts involved price manipulation, while the MOEA said the main cause was upstream ethylene shortages.','CPC restarted its No. 4 naphtha cracker and expected to add about 30,000 tons of ethylene supply in the following month.'] },
+          metrics: { zh: [{ label: '價格波動', value: 300, max: 300, suffix: '% of base' },{ label: '次月增產乙烯', value: 30000, max: 30000, suffix: 'tons' }], en: [{ label: 'Price Surge', value: 300, max: 300, suffix: '% of base' },{ label: 'Next Month Ethylene Boost', value: 30000, max: 30000, suffix: 'tons' }] },
+          url: 'https://news.pts.org.tw/article/801635'
+        }
+      ],
+      timeline: [
+        {
+          year: '1954',
+          tag: 'Origin',
+          title: '福懋塑膠成立，日後更名為台灣塑膠公司。',
+          copy:
+            '台塑由王永慶與王永在兄弟創立，在美援與台灣民營化政策背景下開始起步。初期以聚氯乙烯相關業務切入，規模雖小，但已逐步建立成本控制與產業整合方向。',
+          impact:
+            '顯示公司早期已以擴產與產業整合作為主要發展方向。'
+        },
+        {
+          year: '1957-1958',
+          tag: 'Reverse Integration',
+          title: '以逆向整合化解 PVC 滯銷危機。',
+          copy:
+            '面對產量少、成本高與下游客戶不足，台塑選擇擴增 PVC 產能，同時成立南亞塑膠與其他加工公司，擴大下游加工需求。',
+          impact:
+            '此舉擴大了下游加工需求，並強化公司在塑膠加工產業鏈中的位置。'
+        },
+        {
+          year: '1965-1984',
+          tag: 'Diversification',
+          title: '從塑膠跨入紡織與電子材料。',
+          copy:
+            '台化成立後切入化纖與紡織，南亞則進入印刷電路板與銅箔基板，集團版圖開始從傳統塑膠延伸到高技術材料。',
+          impact:
+            '公司產品範圍由塑膠延伸至紡織與電子材料，產業布局趨於多元。'
+        },
+        {
+          year: '1970s-1986',
+          tag: 'Petrochemical Power',
+          title: '爭取輕油裂解廠，六輕計畫成形。',
+          copy:
+            '面對上游原料仰賴進口的結構性問題，台塑向政府爭取興建輕油裂解廠，最終獲准推動六輕計畫，打造完整的一貫化生產體系。',
+          impact:
+            '六輕計畫提升了上游原料掌握度，並強化公司一貫化生產能力。'
+        },
+        {
+          year: '1990s',
+          tag: 'Global Buildout',
+          title: '美國與中國布局，形成資源與市場雙軸。',
+          copy:
+            '台塑在美國德州發展烯烴裂解與石化工廠，掌握低價頁岩氣優勢；同時進入中國大陸，建立寧波等原料與加工基地。',
+          impact:
+            '此階段顯示公司同時布局低成本原料與海外市場，以擴大國際營運基礎。'
+        },
+        {
+          year: '2001+',
+          tag: 'Southeast Asia',
+          title: '越南布局與重工業延伸。',
+          copy:
+            '面對紡纖成本壓力與東協市場機會，台塑進入越南，並與中鋼、日本 JFE 合資發展河靜鋼鐵與深水港。',
+          impact:
+            '公司業務由石化與材料進一步延伸至鋼鐵與重工相關投資。'
+        },
+        {
+          year: '2024-2025',
+          tag: 'Transformation',
+          title: '轉型開發專案組成立，AI、能源與高值化成為新主軸。',
+          copy:
+            '在石化景氣疲弱與獲利壓力下，台塑成立轉型開發專案組，推動新產品、新事業、數位化與能源轉型等工作。',
+          impact:
+            '顯示公司近年將轉型工作納入管理重點，並強調高值化、能源與數位發展。'
+        }
+      ],
+      vmv: [
+        {
+          title: 'Value',
+          front:
+            '勤勞樸實、止於至善、永續經營、奉獻社會，為台塑長期經營管理的核心價值。',
+          back:
+            '這些價值可反映出台塑重視成本管理、流程紀律與長期經營，但在外部環境快速變動下，也需要兼顧創新與調整能力。'
+        },
+        {
+          title: 'Vision',
+          front:
+            '成為永續經營的領航者，透過產業轉型與綠色創新，朝向 2050 碳中和，並持續創造幸福與經濟價值。',
+          back:
+            '這項願景顯示台塑希望在既有塑化基礎上，進一步發展綠色創新、高值材料與永續經營能力。'
+        },
+        {
+          title: 'Mission',
+          front:
+            '使命重點包括推動高值化與差異化、深化 AI 與數位轉型，並落實能源轉型與減碳工作。',
+          back:
+            '使命的落實重點在於產品組合升級、營運效率改善，以及減碳投資能否轉化為長期競爭力。'
+        }
+      ],
+      org: {
+        business: {
+          intro:
+            '台塑企業採多事業群架構，台灣塑膠公司主要聚焦塑膠原料、碳纖維與化工產品，各事業公司依其產品與市場分工運作。',
+          items: [
+            { title: '台塑企業 / 塑膠', description: '台灣塑膠、南亞塑膠等，以樹脂、建材與加工製品為主。'},
+            { title: '台塑企業 / 石化', description: '台塑石化、台化，掌握煉油、輕油裂解與石化中游。'},
+            { title: '台塑企業 / 電子', description: '南亞科技、南亞電路板等，向高技術材料與半導體延伸。'},
+            { title: '台塑企業 / 醫療', description: '台塑生醫與長庚醫療體系，涵蓋生技、醫療與保健服務。'},
+            { title: '台塑企業 / 教育', description: '長庚大學、長庚科技大學、明志科技大學等教育機構。'},
+            { title: '台塑企業 / 鋼鐵', description: '台塑河靜鋼鐵與相關重工布局，延伸至鋼鐵產業鏈。'},
+            { title: '台塑企業 / 運輸', description: '台塑海運、台塑汽車貨運等單位支撐物流與供應鏈效率。'},
+            { title: '台灣塑膠公司 / 塑膠原料', description: 'PVC、HDPE、LLDPE、EVA、液鹼、鹽酸與塑膠改質劑。'},
+            { title: '台灣塑膠公司 / 纖維', description: '碳纖維作為高值化材料核心。'},
+            { title: '台灣塑膠公司 / 化學工業', description: '丙烯酸及酯類、AN、MMA、MTBE、正丁醇等。'}
+          ]
+        },
+        functional: {
+          intro:
+            '本區說明公司內部主要功能單位與事業群分工，包括總經理室、轉型開發專案組、塑膠事業群、化工事業群與直屬部門。',
+          items: [
+            { title: '總經理室', description: '管理組、營業管理組、經營分析組、人事組、工程管理組。'},
+            { title: '轉型開發專案組', description: '研究開發、能源轉型、數位轉型，直接對接新事業與 AI 化。'},
+            { title: '塑膠事業群', description: '塑膠、聚烯、聚丙烯與電石等事業部。'},
+            { title: '化工事業群', description: '化學品、台麗朗、工務、電子材料與保養中心。'},
+            { title: '直屬部門', description: '檢驗中心、安全衛生、會計、儲運、高雄管理、成品處與麥寮管理部。'}
+          ]
+        },
+        regional: {
+          intro:
+            '本區整理台塑在台灣、中國、美國與越南等地的主要布局，以說明其製造、加工、市場與原料配置。',
+          items: [
+            { title: '台灣', description: '台北、林口、工三、華亞、錦興、樹林、宜蘭、龍德、彰化、嘉義、新港、麥寮、仁武與林園構成主要布局。'},
+            { title: '中國', description: '河南、安徽、廣東、福建、江蘇、浙江、山東與寧波等據點承接加工、市場與原料任務。'},
+            { title: '美國', description: '德州、路易斯安那、德拉瓦、紐澤西與南卡羅來納州支撐資源與成本優勢。'},
+            { title: '越南', description: '河靜省與同奈省布局對應鋼鐵、製造與東協市場。'},
+            { title: '菲律賓', description: '馬巴拉卡特廠區反映集團東南亞區域延伸。'},
+            { title: '印尼', description: '三寶壟市等布局顯示其區域化生產與市場接近策略。'}
+          ]
+        }
+      },
+      management: [
+        {
+          role: 'Chairman',
+          name: '郭文筆',
+          team: 'Corporate Leadership',
+          education: '清華大學工業化學系',
+          focus: '綜理所有經營管理業務，兼任台塑勝高董事長。',
+          insight: '董事長負責整體經營方向與治理統籌，對集團資源配置與重大決策具有重要影響。',
+          tags: ['Strategy', 'Transformation', 'Board Leadership']
+        },
+        {
+          role: 'President',
+          name: '林勝冠',
+          team: 'Corporate Leadership',
+          education: '政治大學企管系',
+          focus: '綜理所有經營管理業務。',
+          insight: '總經理負責整體營運管理，重點在於將公司策略落實到日常經營。',
+          tags: ['Execution', 'Operations', 'Management']
+        },
+        {
+          role: 'Executive VP',
+          name: '梁世昌',
+          team: 'Chemical Operations',
+          education: '交通大學機械系',
+          focus: '協助綜理所有經營管理業務，兼管化工事業群。',
+          insight: '化工事業群營運表現與產品利差變化，對公司整體獲利具有重要影響。',
+          tags: ['Chemical Group', 'Engineering', 'Profitability']
+        },
+        {
+          role: 'Senior VP',
+          name: '歐雲清',
+          team: 'Plastics Group',
+          education: '匹茲堡大學化工所',
+          focus: '綜理塑膠事業群並兼管塑膠事業部。',
+          insight: '塑膠事業群為公司主要產品部門之一，負責核心塑膠產品的營運管理。',
+          tags: ['PVC', 'PE', 'Core Products']
+        },
+        {
+          role: 'VP',
+          name: '吳政龍',
+          team: 'Polyolefin',
+          education: '中央大學化工系',
+          focus: '綜理聚烯事業部所有經營管理業務。',
+          insight: '聚烯事業部負責主要塑膠產品線之一，其營運表現影響出貨與售價管理。',
+          tags: ['Polyolefin', 'Volume', 'Pricing']
+        },
+        {
+          role: 'VP',
+          name: '高榮鴻',
+          team: 'Polypropylene',
+          education: '清華大學化工系',
+          focus: '綜理聚丙烯事業部所有經營管理業務。',
+          insight: '聚丙烯事業部為主要產品線之一，與營收及獲利表現密切相關。',
+          tags: ['PP', 'Margin', 'Core Line']
+        },
+        {
+          role: 'VP',
+          name: '連國慶',
+          team: 'Formolene / Specialty',
+          education: '台灣科技大學化工系',
+          focus: '綜理台麗朗事業部所有經營管理業務。',
+          insight: '台麗朗與特用化學品業務反映公司在高值化產品上的布局。',
+          tags: ['Specialty', 'Upgrade', 'Differentiation']
+        },
+        {
+          role: 'VP',
+          name: '葉一志',
+          team: 'Chemicals',
+          education: '中央大學化工系',
+          focus: '綜理化學品事業部所有經營管理業務。',
+          insight: '化學品事業部產品價差變化，會直接影響化工事業群績效。',
+          tags: ['Chemical Products', 'AN', 'MMA']
+        },
+        {
+          role: 'VP',
+          name: '陳朝榮',
+          team: 'Engineering',
+          education: '台北工專機械系',
+          focus: '綜理工務部所有經營管理業務。',
+          insight: '工務部負責設備、產能與工程管理，對擴產與效率改善具有支援作用。',
+          tags: ['Engineering', 'Debottlenecking', 'Capex']
+        },
+        {
+          role: 'VP',
+          name: '李應源',
+          team: 'Electronic Materials',
+          education: '明志工專電工系',
+          focus: '綜理電子材料部所有經營管理業務。',
+          insight: '電子材料部代表公司在高值化與半導體相關材料上的發展方向。',
+          tags: ['Electronic Materials', 'High Value', 'Transition']
+        },
+        {
+          role: 'Senior VP',
+          name: '雷震霄',
+          team: 'Finance',
+          education: '台灣大學商學所碩士',
+          focus: '綜理財務部所有業務。',
+          insight: '財務部負責資金調度、資本支出與風險管理，對營運穩定性具有重要作用。',
+          tags: ['Finance', 'Capital Allocation', 'Risk Control']
+        }
+      ],
+      governance: [
+        {
+          title: { zh: '集團層級管理核心', en: 'Group-Level Management Core' },
+          text: {
+            zh: '台塑企業屬集團式治理架構，由核心領導層統籌資本配置、轉型方向與跨事業協調，再由各主要子公司董事會與經理部門落地執行。',
+            en: 'Formosa Plastics Group operates as a group governance structure in which core leadership coordinates capital allocation, transformation direction, and cross-business coordination before execution by each major subsidiary board and management team.'
+          }
+        },
+        {
+          title: { zh: '董事會治理快照', en: 'Board Governance Snapshot' },
+          text: {
+            zh: '2024 年 6 月 20 日完成董事改選，任期至 2027 年 6 月 19 日。董事會共 12 席，其中獨立董事 4 席、女性董事 2 席，獨立董事比率提升至 33.3%，2024 年共開會 7 次，出席率 95.56%，董事持股質押比率 0%。',
+            en: 'The board was re-elected on June 20, 2024 for a term lasting through June 19, 2027. It has 12 seats, including 4 independent directors and 2 female directors. Independent director representation rose to 33.3%, the board met 7 times in 2024, attendance was 95.56%, and directors’ pledged-share ratio was 0%.'
+          }
+        },
+        {
+          title: { zh: '功能性委員會', en: 'Board Committees' },
+          text: {
+            zh: '公司已設置審計委員會、薪資報酬委員會與永續發展委員會。審計委員會監督財報與風險控管；薪酬委員會審議董事及經理人薪酬制度；永續委員會審議永續策略、ESG 進度與揭露內容。',
+            en: 'The company has established an Audit Committee, a Compensation Committee, and a Sustainability Committee. The Audit Committee oversees financial statements and risk control; the Compensation Committee reviews director and executive pay systems; and the Sustainability Committee reviews sustainability strategy, ESG progress, and disclosure content.'
+          }
+        },
+        {
+          title: { zh: '經理人績效考核', en: 'Executive Performance Metrics' },
+          text: {
+            zh: '經理人績效除 EBITDA、營運成長率與利潤貢獻度外，也納入 AI 推動案件、節水節能、減碳目標、工安事件與公司治理等非財務指標。',
+            en: 'Executive evaluation includes not only EBITDA, operating growth, and profit contribution, but also non-financial indicators such as AI projects, water and energy savings, decarbonization goals, safety incidents, and corporate governance.'
+          }
+        },
+        {
+          title: { zh: '管理分析重點', en: 'Management Analysis' },
+          text: {
+            zh: '台塑管理機制具有三個特徵：一是管理架構與產品事業群高度對應；二是董事會與委員會制度逐步制度化；三是績效指標已結合 AI、減碳與工安等轉型面向。',
+            en: 'Formosa’s management system has three notable traits: strong alignment between structure and product business groups, increasingly institutionalized board and committee mechanisms, and performance metrics that now incorporate AI, decarbonization, and industrial safety transformation themes.'
+          }
+        }
+      ],
+      products: {
+        lines: [
+          {
+            title: '石化與塑膠本業',
+            text: '本業涵蓋煉油、輕油裂解、PVC、PE、PP 與下游加工，是集團營收與現金流的重要基礎。',
+            chips: ['PVC', 'PE', 'PP', 'ABS', 'PS']
+          },
+          {
+            title: '電子材料與半導體',
+            text: '產品由 CCL、PCB、環氧樹脂延伸至 DRAM 與矽晶圓，反映公司在電子材料領域的布局。',
+            chips: ['CCL', 'PCB', 'DRAM', 'Silicon Wafers']
+          },
+          {
+            title: '化纖與紡織',
+            text: '聚酯纖維、尼龍與回收紗線兼具傳統產量基礎與機能性材料應用。',
+            chips: ['Polyester', 'Nylon', 'Recycled Yarn']
+          },
+          {
+            title: '生技、醫療與生活用品',
+            text: '台塑生醫與長庚醫療體系使集團同時布局品牌、醫療與生活消費相關市場。',
+            chips: ['Dr’s Formula', 'FORTE', 'Medical Support']
+          },
+          {
+            title: '新能源與重工業',
+            text: '台塑新智能、儲能、電池回收與河靜鋼鐵，顯示公司在新能源與重工領域的投資方向。',
+            chips: ['LFP Cells', 'Energy Storage', 'Steel']
+          }
+        ],
+        phases: [
+          {
+            key: 'phase1',
+            label: 'Phase 1',
+            title: '高值化與 AI 智能化',
+            progress: 78,
+            text:
+              '轉型方向包括降低泛用型塑膠比重，增加醫療級塑膠、半導體級化學品與碳纖維等高附加價值產品，並導入 AI 強化製程、工安與能耗管理。',
+            bullets: [
+              '提高高附加價值產品比重。',
+              '將數位工具導入研發與營運管理。',
+              '強化製程控制、工安預測與能源效率。'
+            ]
+          },
+          {
+            key: 'phase2',
+            label: 'Phase 2',
+            title: '綠能與新能源產業鏈',
+            progress: 56,
+            text:
+              '彰濱磷酸鋰鐵電芯、儲能系統與電池回收為未來三到五年的重點布局，反映公司在新能源產業鏈的發展方向。',
+            bullets: [
+              '儲能與電池業務為中期發展重點。',
+              '太陽能、風電與微電網為能源布局相關領域。',
+              '公司角色由石化原料供應延伸至能源應用領域。'
+            ]
+          },
+          {
+            key: 'phase3',
+            label: 'Phase 3',
+            title: '淨零碳排與循環經濟',
+            progress: 34,
+            text:
+              '最長期的目標是 2050 碳中和，包括廢塑料回收再生、化學回收、生物可分解塑膠、氫能與碳捕捉技術等。',
+            bullets: [
+              '回收再利用與循環材料為重要發展項目。',
+              '低碳材料與減碳技術為長期投資方向。',
+              '後續重點在於評估投資成果對獲利與產品組合的影響。'
+            ]
+          }
+        ]
+      },
+      financial: {
+        years: ['2021', '2022', '2023', '2024', '2025'],
+        metrics: {
+          revenue: {
+            label: '合併營收',
+            unit: '億元',
+            values: [2735.98, 2516.47, 1991.38, 2000.40, 1754.11],
+            summary: '2021 年營收達近五年高點，2023 年明顯下滑，2024 年大致持平，2025 年再度下降。',
+            color: '#62e7ff'
+          },
+          growth: {
+            label: '年增率',
+            unit: '%',
+            values: [0, -8.02, -20.87, 0.45, -12.31],
+            summary: '2021 年為基期，之後營收年增率在 2022 與 2023 年明顯轉弱，2024 年短暫回穩，2025 年再次下滑。',
+            color: '#7ea8ff'
+          },
+          pretax: {
+            label: '稅前利益',
+            unit: '億元',
+            values: [859.57, 437.94, 69.97, -24.14, -102.15],
+            summary: '稅前利益降幅大於營收，2024 與 2025 年已轉為虧損。',
+            color: '#ff7fb2'
+          },
+          eps: {
+            label: '每股盈餘 EPS',
+            unit: '元/股',
+            values: [11.21, 5.68, 1.15, -0.19, -1.58],
+            summary: 'EPS 由 2021 年高點一路下滑，反映獲利能力明顯轉弱。',
+            color: '#ffc86b'
+          },
+          roe: {
+            label: '股東權益報酬率 ROE',
+            unit: '%',
+            values: [19.4, 9.5, 2.08, -0.39, -3.08],
+            summary: 'ROE 由雙位數下降至負值，顯示資本報酬表現持續惡化。',
+            color: '#84ffbf'
+          },
+          netMargin: {
+            label: '純益率',
+            unit: '%',
+            values: [26.08, 14.36, 3.68, -0.62, -5.73],
+            summary: '純益率由高獲利水準快速收縮，2024 與 2025 年已轉為負值。',
+            color: '#f8b86a'
+          },
+          receivablesTurnover: {
+            label: '應收款項週轉率',
+            unit: '次',
+            values: [13.16, 12.14, 13.23, 13.95, 13.26],
+            summary: '應收款項週轉率整體維持在 12 至 14 次，顯示收款效率未出現劇烈惡化。',
+            color: '#7cf0d7'
+          },
+          inventoryTurnover: {
+            label: '存貨週轉率',
+            unit: '次',
+            values: [9.58, 8.91, 8.63, 8.32, 8.18],
+            summary: '存貨週轉率小幅下降，反映營運效率略為轉弱但未出現崩跌。',
+            color: '#c6ff8a'
+          },
+          assetTurnover: {
+            label: '總資產週轉率',
+            unit: '次',
+            values: [0.53, 0.48, 0.38, 0.39, 0.33],
+            summary: '總資產週轉率逐年下降，顯示資產使用效率隨景氣轉弱而下滑。',
+            color: '#9dd6ff'
+          },
+          debtRatio: {
+            label: '負債占資產比率',
+            unit: '%',
+            values: [25.84, 30.04, 34.55, 41.84, 34.85],
+            summary: '負債比在 2024 年升高後於 2025 年回落，但仍高於 2021 年水準。',
+            color: '#ff9d9d'
+          },
+          longTermCapitalPPE: {
+            label: '長期資金占不動產、廠房及設備比率',
+            unit: '%',
+            values: [481.94, 387.07, 380.28, 313.12, 389.35],
+            summary: '長期資金對固定資產覆蓋程度維持高水位，但 2024 年顯著下滑，2025 年回升。',
+            color: '#e7a4ff'
+          },
+          currentRatio: {
+            label: '流動比率',
+            unit: '%',
+            values: [253.9, 167.76, 154.84, 90.77, 204.97],
+            summary: '流動比率在 2024 年跌破 100%，2025 年回升至 200% 以上。',
+            color: '#8ef3ff'
+          },
+          interestCoverage: {
+            label: '利息保障倍數',
+            unit: '倍',
+            values: [92.03, 32.26, 3.67, -0.14, -2.2],
+            summary: '利息保障倍數在 2024 年轉負，2025 年進一步惡化，顯示本業獲利已難支應財務成本。',
+            color: '#ff8fc4'
+          },
+          stockPrice: {
+            label: '年底收盤價',
+            unit: '元/股',
+            values: [104, 86.8, 79.2, 35.5, 39],
+            summary: '年底收盤價自 2021 年高點回落，2025 年雖反彈但仍遠低於 2021 年。',
+            color: '#ffd36b'
+          }
+        },
+        notes: [
+          { title: '2021 / Peak', text: '疫情後需求回升與產品售價上升，使營收與獲利同步增加。' },
+          { title: '2022-2023 / Correction', text: '亞洲石化供給過剩、中國房市疲弱與通膨壓力，使需求與獲利明顯下滑。' },
+          { title: '2024 / Stabilized Revenue, Weakened Margin', text: '營收大致持平，但產品利差與本業獲利仍未明顯改善，流動比率降至 90.77%，利息保障倍數轉為 -0.14 倍。' },
+          { title: '2025 / Structural Pressure', text: '全年營收、稅前損益與 EPS 持續走弱，流動比率雖回升至 204.97%，但利息保障倍數進一步降至 -2.20 倍。' },
+          { title: 'Stock Price / Market Signal', text: '年底收盤價由 2021 年 104 元滑落至 2024 年 35.5 元，2025 年回升至 39 元，反映市場對獲利與轉型成效仍偏保守。' }
+        ],
+        yearlyCards: [
+          { year: '2021', text: '營收、稅前利益與 EPS 同步達到近五年高點。' },
+          { year: '2022', text: '營收與獲利同步回落，但仍維持正向獲利。' },
+          { year: '2023', text: '獲利明顯縮減，ROE 與純益率降至低水位。' },
+          { year: '2024', text: '營收止跌但已轉虧，短期償債壓力明顯升高。' },
+          { year: '2025', text: '虧損擴大，本業獲利與財務成本承受力持續惡化。' }
+        ]
+      },
+      sources: [
+        {
+          title: '聯合新聞網：台塑美國廠競爭優勢',
+          url: 'https://udn.com/news/story/7241/9386427',
+          note: '第 1 節近期新聞之一，說明乙烷裂解成本優勢與景氣展望'
+        },
+        {
+          title: '公視新聞：台灣塑膠粒缺貨與價格爭議',
+          url: 'https://news.pts.org.tw/article/801635',
+          note: '第 1 節近期新聞之二，說明供應緊張、價格波動與政府回應'
+        },
+        {
+          title: 'The News Lens：台塑集團歷史背景',
+          url: 'https://www.thenewslens.com/article/101291',
+          note: '第 2 節公司歷史的外部整理來源'
+        },
+        {
+          title: '台塑企業簡介與沿革',
+          url: 'https://www.fpg.com.tw/tw/about/info',
+          note: '第 2 節公司歷史與集團介紹官方來源'
+        },
+        {
+          title: '台塑企業 2020 企業簡介',
+          url: 'https://www.fpg.com.tw/uploads/images/media-center/ebook-top/2020%E4%BC%81%E6%A5%AD%E7%B0%A1%E4%BB%8B(%E7%B9%81%E9%AB%94%E7%89%88).pdf',
+          note: '第 2 節歷史與集團發展背景補充資料'
+        },
+        {
+          title: '台塑企業全球資訊網',
+          url: 'https://www.fpg.com.tw/tw',
+          note: '第 3 節與第 5 節之集團介紹、策略與事業布局官方來源'
+        },
+        {
+          title: '台塑公司官網首頁',
+          url: 'https://www.fpc.com.tw/fpcw/index.php',
+          note: '第 3 節願景、使命與價值的官方入口'
+        },
+        {
+          title: '台塑企業永續發展專區',
+          url: 'https://csr.fpc.com.tw/FPC_CSR/home.aspx',
+          note: '第 3 節永續與治理方向官方來源'
+        },
+        {
+          title: 'Eric CPA Notes：使命、願景、價值觀',
+          url: 'https://ericcpa.co/%e4%bd%bf%e5%91%bd%e3%80%81%e9%a1%98%e6%99%af%e3%80%81%e5%83%b9%e5%80%bc%e8%a7%80/',
+          note: '第 3 節觀念整理的輔助來源'
+        },
+        {
+          title: 'FPG Introduction 2018',
+          url: 'http://www.fpg.com.tw/uploads/images/media-center/ebook-top/FPG%20Introduction2018_zh-tw.pdf',
+          note: '第 4.1 節組織架構與區域布局補充資料'
+        },
+        {
+          title: 'FPG Plant Distribution',
+          url: 'https://www.fpg.taipei/uploads/images/about/download/FPG_Plant(0108).pdf',
+          note: '第 4.1 節區域據點資料'
+        },
+        {
+          title: '台塑主要經理人',
+          url: 'https://www.fpc.com.tw/fpcw/index.php?op=res&id=3',
+          note: '管理團隊名單與職務分工'
+        },
+        {
+          title: '台塑公司治理原則',
+          url: 'https://www.fpc.com.tw/fpcw/index.php?op=res&id=11',
+          note: '董事會、審計委員會、薪酬與永續委員會資料'
+        },
+        {
+          title: '董事會資訊',
+          url: 'https://www.fpc.com.tw/fpcw/index.php?op=res&id=13&c=54',
+          note: '董事會議事錄及治理資訊'
+        },
+        {
+          title: '2024 永續報告書',
+          url: 'https://csr.fpc.com.tw/FPC_CSR/download/csr_report/FPC_2024_ESG_TW.pdf',
+          note: '公司治理、董事會、委員會與財務摘要'
+        },
+        {
+          title: '2022 永續報告書',
+          url: 'https://csr.fpc.com.tw/FPC_CSR/download/csr_report/FPC_2022_ESG-CH.pdf',
+          note: '2021-2022 財務績效摘要'
+        },
+        {
+          title: '台塑投資人關係／年報頁面',
+          url: 'https://www.fpg.com.tw/tw/about/ir/report',
+          note: '第 4.2 節治理資訊與年報入口'
+        },
+        {
+          title: '台塑新智能科技',
+          url: 'https://www.fpg.com.tw/tw/about/business/new-smart-energy',
+          note: '第 5 節新能源事業與電池布局來源'
+        },
+        {
+          title: '公開資訊觀測站',
+          url: 'https://mops.twse.com.tw/mops/web/index',
+          note: '第 5 節政府與交易所公開資料庫入口'
+        },
+        {
+          title: '台塑 2023 年年報',
+          url: 'https://www.fpc.com.tw/fpcwuploads/files/2023_annual%20report%282%29.pdf',
+          note: '第 6 節 2021-2023 財務比率與五年財務分析原始來源'
+        },
+        {
+          title: '台塑 2024 年年報',
+          url: 'https://www.fpc.com.tw/fpcwuploads/files/2024_annual%20report.pdf',
+          note: '第 6 節年報與治理背景補充資料'
+        },
+        {
+          title: '台塑 2024 年合併財務報告',
+          url: 'https://www.fpc.com.tw/fpcwuploads/files/2024%20Q4%20FS-CH.pdf',
+          note: '第 6 節 2024 年營收、稅前利益、EPS 與財務結構來源'
+        },
+        {
+          title: '財務資訊頁面',
+          url: 'https://www.fpc.com.tw/fpcw/index.php?op=res&id=13&c=22',
+          note: '財務報告與法人說明會入口'
+        },
+        {
+          title: '2025 合併財務報告',
+          url: 'https://www.fpc.com.tw/fpcwuploads/files/2025%20Q4%20FS-CH(4).pdf',
+          note: '2025 全年營收、稅前淨損與 EPS 資料'
+        },
+        {
+          title: '2025 第四季法人說明會',
+          url: 'https://www.fpc.com.tw/fpcwuploads/files/2025Q4M.pdf',
+          note: '季營收與市場說明資料'
+        },
+        {
+          title: '台塑股利分配／每股市價頁面',
+          url: 'https://www.fpc.com.tw/fpcw/index.php?op=res&id=13&c=20',
+          note: '第 6 節年底股價與市場資訊來源'
+        },
+        {
+          title: 'TWSE 2021 年底收盤價',
+          url: 'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20211230&type=ALLBUT0999&response=json',
+          note: '1301 台塑 2021 年最後交易日收盤價'
+        },
+        {
+          title: 'TWSE 2022 年底收盤價',
+          url: 'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20221230&type=ALLBUT0999&response=json',
+          note: '1301 台塑 2022 年最後交易日收盤價'
+        },
+        {
+          title: 'TWSE 2023 年底收盤價',
+          url: 'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20231229&type=ALLBUT0999&response=json',
+          note: '1301 台塑 2023 年最後交易日收盤價'
+        },
+        {
+          title: 'TWSE 2024 年底收盤價',
+          url: 'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20241231&type=ALLBUT0999&response=json',
+          note: '1301 台塑 2024 年最後交易日收盤價'
+        },
+        {
+          title: 'TWSE 2025 年底收盤價',
+          url: 'https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20251231&type=ALLBUT0999&response=json',
+          note: '1301 台塑 2025 年最後交易日收盤價'
+        }
+      ]
+    };
+
+    const sourceCategoryMap = {
+      '聯合新聞網：台塑美國廠競爭優勢': ['news'],
+      '公視新聞：台灣塑膠粒缺貨與價格爭議': ['news'],
+      'The News Lens：台塑集團歷史背景': ['history'],
+      '台塑企業簡介與沿革': ['history'],
+      '台塑企業 2020 企業簡介': ['history'],
+      '台塑企業全球資訊網': ['vision', 'products'],
+      '台塑公司官網首頁': ['vision'],
+      '台塑企業永續發展專區': ['vision'],
+      'Eric CPA Notes：使命、願景、價值觀': ['vision'],
+      'FPG Introduction 2018': ['governance'],
+      'FPG Plant Distribution': ['governance'],
+      '台塑主要經理人': ['governance'],
+      '台塑公司治理原則': ['governance'],
+      '董事會資訊': ['governance'],
+      '2024 永續報告書': ['governance', 'finance'],
+      '2022 永續報告書': ['finance'],
+      '台塑投資人關係／年報頁面': ['governance', 'finance'],
+      '台塑新智能科技': ['products'],
+      '公開資訊觀測站': ['products', 'finance'],
+      '台塑 2023 年年報': ['finance'],
+      '台塑 2024 年年報': ['finance'],
+      '台塑 2024 年合併財務報告': ['finance'],
+      '財務資訊頁面': ['finance'],
+      '2025 合併財務報告': ['finance'],
+      '2025 第四季法人說明會': ['finance'],
+      '台塑股利分配／每股市價頁面': ['finance'],
+      'TWSE 2021 年底收盤價': ['finance'],
+      'TWSE 2022 年底收盤價': ['finance'],
+      'TWSE 2023 年底收盤價': ['finance'],
+      'TWSE 2024 年底收盤價': ['finance'],
+      'TWSE 2025 年底收盤價': ['finance']
+    };
+
+    appData.sources.forEach(function(item) {
+      item.categories = sourceCategoryMap[item.title] || ['finance'];
+    });
+
+    /* ── English translation augmentation ── */
+    (function augmentBilingual() {
+      const enTimeline = [
+        { tag: 'Origin', title: 'Formosa Plastics was founded and later renamed Taiwan Plastics Corporation.', copy: 'Founded by Y.C. Wang and Y.T. Wang under US aid and Taiwan\u2019s privatization policies, the company began with PVC-related business. Although small in scale, it gradually established a direction centered on cost control and industrial integration.', impact: 'This stage shows that expansion and industrial integration were part of the company\u2019s early development approach.' },
+        { tag: 'Reverse Integration', title: 'Reverse integration was used to address the PVC oversupply problem.', copy: 'Facing low output, high cost, and insufficient downstream customers, Formosa expanded PVC capacity while establishing Nan Ya Plastics and other processors to increase downstream demand.', impact: 'This move expanded downstream processing demand and strengthened the company\u2019s position in the plastics value chain.' },
+        { tag: 'Diversification', title: 'The business expanded from plastics into textiles and electronic materials.', copy: 'Formosa Chemicals entered synthetic fibers and textiles, while Nan Ya moved into printed circuit boards and copper-clad laminates. The group\u2019s portfolio extended from traditional plastics into higher-technology materials.', impact: 'The company\u2019s product range broadened from plastics into textiles and electronic materials, making its industrial layout more diversified.' },
+        { tag: 'Petrochemical Power', title: 'The Sixth Naphtha Cracker project took shape after securing a cracker license.', copy: 'Facing structural dependence on imported feedstock, Formosa sought government approval to build a naphtha cracker and ultimately advanced the Sixth Naphtha Cracker project as an integrated production system.', impact: 'The project improved control over upstream feedstock and strengthened the company\u2019s integrated production capability.' },
+        { tag: 'Global Buildout', title: 'US and China deployment expanded both feedstock and market access.', copy: 'Formosa developed olefin crackers and petrochemical plants in Texas to benefit from lower-cost shale gas while also establishing feedstock and processing bases in mainland China, including Ningbo.', impact: 'This stage shows that the company was deploying both low-cost feedstock resources and overseas markets to expand its international operating base.' },
+        { tag: 'Southeast Asia', title: 'Operations in Vietnam extended the group into heavy industry.', copy: 'In response to textile cost pressure and ASEAN market opportunities, Formosa entered Vietnam and co-developed Ha Tinh Steel and a deep-water port with CSC and JFE.', impact: 'The company\u2019s business extended from petrochemicals and materials into steel and other heavy-industry investments.' },
+        { tag: 'Transformation', title: 'A transformation task force was formed to focus on AI, energy, and high-value products.', copy: 'Under weak petrochemical conditions and profitability pressure, Formosa established a transformation task force to promote new products, new businesses, digitalization, and energy transition initiatives.', impact: 'This indicates that the company has recently made transformation a management priority, with an emphasis on high-value products, energy, and digital development.' }
+      ];
+      appData.timeline.forEach(function(item, i) {
+        item.tag = { zh: ['起點', '逆向整合', '多角化', '石化擴張', '全球布局', '東南亞', '轉型'][i], en: enTimeline[i].tag };
+        item.title = { zh: item.title, en: enTimeline[i].title };
+        item.copy = { zh: item.copy, en: enTimeline[i].copy };
+        item.impact = { zh: item.impact, en: enTimeline[i].impact };
+      });
+
+      const enVMV = [
+        { title: 'Value', front: 'Diligence, frugality, striving for perfection, sustainable management, and service to society are the core values that guide Formosa Plastics\u2019 long-term management.', back: 'These values reflect the company\u2019s emphasis on cost management, process discipline, and long-term operation, but they also require a balance between stability, innovation, and adjustment when the external environment changes rapidly.' },
+        { title: 'Vision', front: 'Become a leader in sustainable management through industrial transformation and green innovation toward 2050 carbon neutrality, while continuously creating well-being and economic value.', back: 'This vision shows that Formosa Plastics aims to build on its petrochemical base while further developing green innovation, high-value materials, and sustainable management capabilities.' },
+        { title: 'Mission', front: 'Key mission priorities include promoting high-value and differentiated products, deepening AI and digital transformation, and implementing energy transition and decarbonization work.', back: 'Execution of the mission depends on whether the product mix can be upgraded, operational efficiency can improve, and decarbonization investment can be converted into long-term competitiveness.' }
+      ];
+      appData.vmv.forEach(function(item, i) {
+        item.title = { zh: ['價值', '願景', '使命'][i], en: enVMV[i].title };
+        item.front = { zh: item.front, en: enVMV[i].front };
+        item.back = { zh: item.back, en: enVMV[i].back };
+      });
+
+      const enOrg = {
+        business: {
+          intro: 'Formosa Enterprises uses a multi-business-group structure. Taiwan Plastics Corp. mainly focuses on plastic raw materials, carbon fiber, and chemical products, while each subsidiary operates according to its product and market responsibilities.',
+          items: [
+            { title: 'FPG / Plastics', description: 'Formosa Plastics, Nan Ya Plastics, etc.—resins, building materials, and processed products.' },
+            { title: 'FPG / Petrochemicals', description: 'Formosa Petrochemical, Formosa Chemicals—refining, naphtha cracking, and midstream petrochemicals.' },
+            { title: 'FPG / Electronics', description: 'Nanya Technology, Nanya PCB, etc.—extending into high-tech materials and semiconductors.' },
+            { title: 'FPG / Healthcare', description: 'Formosa Biomedical and the Chang Gung medical system—biotech, healthcare, and wellness services.' },
+            { title: 'FPG / Education', description: 'Chang Gung University, Chang Gung University of Science and Technology, and Ming Chi University of Technology.' },
+            { title: 'FPG / Steel', description: 'Formosa Ha Tinh Steel and related heavy-industry deployment extending into the steel value chain.' },
+            { title: 'FPG / Transportation', description: 'Formosa Marine and Formosa Highway Logistics units supporting logistics and supply-chain efficiency.' },
+            { title: 'FPC / Plastic Raw Materials', description: 'PVC, HDPE, LLDPE, EVA, caustic soda, hydrochloric acid, and plastic modifiers.' },
+            { title: 'FPC / Fiber', description: 'Carbon fiber as a core high-value material.' },
+            { title: 'FPC / Chemical Industry', description: 'Acrylic acid & esters, AN, MMA, MTBE, n-butanol, etc.' }
+          ]
+        },
+        functional: {
+          intro: 'This section outlines the company\u2019s main functional units and business-group responsibilities, including the President\u2019s Office, Transformation Task Force, Plastics BG, Chemical BG, and direct departments.',
+          items: [
+            { title: 'President\u2019s Office', description: 'Management, sales management, business analysis, HR, and engineering management divisions.' },
+            { title: 'Transformation Task Force', description: 'R&D, energy transition, digital transformation—directly interfacing with new businesses and AI.' },
+            { title: 'Plastics Business Group', description: 'Plastics, polyolefin, polypropylene, and calcium carbide divisions.' },
+            { title: 'Chemical Business Group', description: 'Chemicals, Formolene, engineering, electronic materials, and maintenance center.' },
+            { title: 'Direct Departments', description: 'QC center, safety & health, accounting, logistics, Kaohsiung management, finished-goods, and Mailiao management.' }
+          ]
+        },
+        regional: {
+          intro: 'This section summarizes Formosa Plastics\u2019 main deployment in Taiwan, China, the United States, and Vietnam to explain its manufacturing, processing, market, and feedstock allocation.',
+          items: [
+            { title: 'Taiwan', description: 'Taipei, Linkou, Gong-3, Huaya, Jinxing, Shulin, Yilan, Longde, Changhua, Chiayi, Xingang, Mailiao, Renwu, and Linyuan form the main domestic footprint.' },
+            { title: 'China', description: 'Henan, Anhui, Guangdong, Fujian, Jiangsu, Zhejiang, Shandong, Ningbo, and other sites handle processing, markets, and feedstock tasks.' },
+            { title: 'USA', description: 'Texas, Louisiana, Delaware, New Jersey, and South Carolina support resource access and cost advantages.' },
+            { title: 'Vietnam', description: 'Ha Tinh and Dong Nai correspond to steel, manufacturing, and ASEAN market deployment.' },
+            { title: 'Philippines', description: 'The Mabalacat site reflects further regional expansion in Southeast Asia.' },
+            { title: 'Indonesia', description: 'Semarang and related deployment show the company’s localized production and market-access strategy.' }
+          ]
+        }
+      };
+      for (var orgKey in enOrg) {
+        appData.org[orgKey].intro = { zh: appData.org[orgKey].intro, en: enOrg[orgKey].intro };
+        appData.org[orgKey].items.forEach(function(item, i) {
+          if (enOrg[orgKey].items[i]) {
+            item.title = { zh: item.title, en: enOrg[orgKey].items[i].title };
+            item.description = { zh: item.description, en: enOrg[orgKey].items[i].description };
+          }
+        });
+      }
+
+      var enMgmt = [
+        { role: 'Chairman', team: 'Corporate Leadership', name: 'Wen-Pi Kuo', education: 'NTHU Industrial Chemistry', focus: 'Oversees all business management; also chairs Formosa Sumco.', insight: 'The Chairman is responsible for overall business direction and governance coordination, and plays an important role in resource allocation and major decisions.', tags: ['Strategy', 'Transformation', 'Board Leadership'] },
+        { role: 'President', team: 'Corporate Leadership', name: 'Sheng-Kuan Lin', education: 'NCCU Business Administration', focus: 'Oversees all business management operations.', insight: 'The President is responsible for overall operational management, with an emphasis on translating company strategy into daily execution.', tags: ['Execution', 'Operations', 'Management'] },
+        { role: 'Executive VP', team: 'Chemical Operations', name: 'Shih-Chang Liang', education: 'NCTU Mechanical Engineering', focus: 'Assists in overall management; also oversees the Chemical BG.', insight: 'The operating performance of the Chemical BG and changes in product spreads have an important effect on overall profitability.', tags: ['Chemical Group', 'Engineering', 'Profitability'] },
+        { role: 'Senior VP', team: 'Plastics Group', name: 'Yun-Ching Ou', education: 'U. of Pittsburgh, Chemical Eng.', focus: 'Oversees the Plastics BG and Plastics Division.', insight: 'The Plastics BG is one of the company\u2019s main product units and is responsible for managing core plastics operations.', tags: ['PVC', 'PE', 'Core Products'] },
+        { role: 'VP', team: 'Polyolefin', name: 'Cheng-Lung Wu', education: 'NCU Chemical Engineering', focus: 'Oversees all operations of the Polyolefin Division.', insight: 'The Polyolefin Division manages one of the company\u2019s major plastics product lines and affects shipment and pricing management.', tags: ['Polyolefin', 'Volume', 'Pricing'] },
+        { role: 'VP', team: 'Polypropylene', name: 'Jung-Hung Kao', education: 'NTHU Chemical Engineering', focus: 'Oversees all operations of the Polypropylene Division.', insight: 'The Polypropylene Division is one of the major product lines and is closely related to revenue and profitability performance.', tags: ['PP', 'Margin', 'Core Line'] },
+        { role: 'VP', team: 'Formolene / Specialty', name: 'Kuo-Ching Lien', education: 'NTUST Chemical Engineering', focus: 'Oversees all operations of the Formolene Division.', insight: 'Formolene and specialty chemicals reflect the company\u2019s development in high-value products.', tags: ['Specialty', 'Upgrade', 'Differentiation'] },
+        { role: 'VP', team: 'Chemicals', name: 'Yi-Chih Yeh', education: 'NCU Chemical Engineering', focus: 'Oversees all operations of the Chemicals Division.', insight: 'Changes in product spreads in the Chemicals Division directly affect the performance of the Chemical BG.', tags: ['Chemical Products', 'AN', 'MMA'] },
+        { role: 'VP', team: 'Engineering', name: 'Chao-Jung Chen', education: 'Taipei Tech, Mechanical Eng.', focus: 'Oversees all operations of the Engineering Department.', insight: 'The Engineering Department supports equipment, capacity, and project management, and plays a key role in expansion and efficiency improvement.', tags: ['Engineering', 'Debottlenecking', 'Capex'] },
+        { role: 'VP', team: 'Electronic Materials', name: 'Ying-Yuan Li', education: 'Ming Chi Tech, Electrical Eng.', focus: 'Oversees all operations of the Electronic Materials Dept.', insight: 'The Electronic Materials Department represents the company\u2019s development direction in high-value and semiconductor-related materials.', tags: ['Electronic Materials', 'High Value', 'Transition'] },
+        { role: 'Senior VP', team: 'Finance', name: 'Chen-Hsiao Lei', education: 'NTU Business School (MA)', focus: 'Oversees all finance department operations.', insight: 'The Finance Department is responsible for fund management, capital expenditure, and risk control, and is important to operating stability.', tags: ['Finance', 'Capital Allocation', 'Risk Control'] }
+      ];
+      appData.management.forEach(function(item, i) {
+        item.role = { zh: ['董事長', '總經理', '執行副總', '資深副總', '副總', '副總', '副總', '副總', '副總', '副總', '資深副總'][i], en: enMgmt[i].role };
+        item.name = { zh: item.name, en: enMgmt[i].name };
+        item.team = { zh: ['經營核心', '經營核心', '化工營運', '塑膠事業群', '聚烯事業部', '聚丙烯事業部', '台麗朗／特化', '化學品事業部', '工務部', '電子材料部', '財務部'][i], en: enMgmt[i].team };
+        item.education = { zh: item.education, en: enMgmt[i].education };
+        item.focus = { zh: item.focus, en: enMgmt[i].focus };
+        item.insight = { zh: item.insight, en: enMgmt[i].insight };
+        item.tags = {
+          zh: [
+            ['策略', '轉型', '董事會領導'],
+            ['執行', '營運', '管理'],
+            ['化工事業群', '工程', '獲利'],
+            ['PVC', 'PE', '核心產品'],
+            ['聚烯', '出貨量', '價格'],
+            ['PP', '利差', '核心產品線'],
+            ['特化', '升級', '差異化'],
+            ['化學品', 'AN', 'MMA'],
+            ['工程', '去瓶頸', '資本支出'],
+            ['電子材料', '高值化', '轉型'],
+            ['財務', '資本配置', '風險控管']
+          ][i],
+          en: enMgmt[i].tags
+        };
+      });
+
+      var enLines = [
+        { title: 'Petrochemical & Plastics Core', text: 'The core business covers refining, naphtha cracking, PVC, PE, PP, and downstream processing, and remains an important foundation of group revenue and cash flow.' },
+        { title: 'Electronic Materials & Semiconductors', text: 'The product range extends from CCL, PCB, and epoxy resins to DRAM and silicon wafers, reflecting the company\u2019s deployment in electronic materials.' },
+        { title: 'Synthetic Fibers & Textiles', text: 'Polyester, nylon, and recycled yarn support both traditional volume demand and applications in functional materials.' },
+        { title: 'Biotech, Healthcare & Consumer', text: 'Formosa Biomedical and the Chang Gung medical system allow the group to participate in brand, healthcare, and consumer-related markets.' },
+        { title: 'New Energy & Heavy Industry', text: 'Formosa Advanced Technologies, energy storage, battery recycling, and Ha Tinh Steel reflect the company\u2019s investment direction in new energy and heavy industry.' }
+      ];
+      appData.products.lines.forEach(function(item, i) {
+        item.title = { zh: item.title, en: enLines[i].title };
+        item.text = { zh: item.text, en: enLines[i].text };
+      });
+
+      var enPhases = [
+        { label: 'Phase 1', title: 'High-Value Products & AI Intelligence', text: 'This transition direction includes reducing the share of commodity plastics, increasing medical-grade plastics, semiconductor-grade chemicals, and carbon fiber, and applying AI to process control, industrial safety, and energy management.', bullets: ['Increase the share of high-value products.', 'Introduce digital tools into R&D and operations management.', 'Strengthen process control, safety forecasting, and energy efficiency.'] },
+        { label: 'Phase 2', title: 'Green Energy & New Energy Chain', text: 'Changbin LFP cells, energy-storage systems, and battery recycling are key priorities for the next three to five years and reflect the company\u2019s development direction in the new energy supply chain.', bullets: ['Energy storage and battery businesses are medium-term priorities.', 'Solar power, wind power, and microgrids are related energy deployment areas.', 'The company is extending from petrochemical feedstock supply into energy applications.'] },
+        { label: 'Phase 3', title: 'Net-Zero & Circular Economy', text: 'The long-term goal is carbon neutrality by 2050, including waste-plastic recycling, chemical recycling, biodegradable plastics, hydrogen, and carbon capture technologies.', bullets: ['Recycling and circular materials are important development items.', 'Low-carbon materials and decarbonization technologies are long-term investment directions.', 'A later focus will be to evaluate how these investments affect profitability and product mix.'] }
+      ];
+      appData.products.phases.forEach(function(item, i) {
+        item.label = { zh: ['第一階段', '第二階段', '第三階段'][i], en: enPhases[i].label };
+        item.title = { zh: item.title, en: enPhases[i].title };
+        item.text = { zh: item.text, en: enPhases[i].text };
+        item.bullets = { zh: item.bullets, en: enPhases[i].bullets };
+      });
+
+      var enMetrics = {
+        revenue: { label: 'Consolidated Revenue', unit: '100M NTD', summary: 'Revenue reached a five-year high in 2021, fell clearly in 2023, remained broadly flat in 2024, and declined again in 2025.' },
+        growth: { label: 'YoY Growth', unit: '%', summary: '2021 serves as the base year. Growth weakened sharply in 2022 and 2023, stabilized briefly in 2024, and declined again in 2025.' },
+        pretax: { label: 'Pretax Income', unit: '100M NTD', summary: 'Pretax income fell more sharply than revenue and turned into losses in 2024 and 2025.' },
+        eps: { label: 'Earnings Per Share', unit: 'NTD/share', summary: 'EPS declined from its 2021 high point, indicating a clear weakening in profitability.' },
+        roe: { label: 'Return on Equity', unit: '%', summary: 'ROE fell from double-digit levels to negative territory, showing continued deterioration in capital returns.' },
+        netMargin: { label: 'Net Margin', unit: '%', summary: 'Net margin contracted rapidly and turned negative in 2024 and 2025.' },
+        receivablesTurnover: { label: 'Receivables Turnover', unit: 'times', summary: 'Receivables turnover stayed in the 12x to 14x range, indicating no severe deterioration in collection efficiency.' },
+        inventoryTurnover: { label: 'Inventory Turnover', unit: 'times', summary: 'Inventory turnover edged down, reflecting slightly weaker operating efficiency without collapse.' },
+        assetTurnover: { label: 'Total Asset Turnover', unit: 'times', summary: 'Total asset turnover declined over time as the business cycle weakened.' },
+        debtRatio: { label: 'Debt-to-Asset Ratio', unit: '%', summary: 'The debt ratio rose into 2024 before easing in 2025, but remained above the 2021 level.' },
+        longTermCapitalPPE: { label: 'Long-Term Capital to PPE Ratio', unit: '%', summary: 'Long-term capital coverage of fixed assets stayed high, fell noticeably in 2024, and recovered in 2025.' },
+        currentRatio: { label: 'Current Ratio', unit: '%', summary: 'The current ratio dropped below 100% in 2024 before rebounding above 200% in 2025.' },
+        interestCoverage: { label: 'Interest Coverage', unit: 'times', summary: 'Interest coverage turned negative in 2024 and deteriorated further in 2025, showing profit could no longer support finance costs.' },
+        stockPrice: { label: 'Year-End Closing Price', unit: 'NTD/share', summary: 'The year-end closing price fell sharply from the 2021 peak; 2025 rebounded slightly but stayed far below 2021.' }
+      };
+      for (var mKey in enMetrics) {
+        var m = appData.financial.metrics[mKey];
+        m.label = { zh: m.label, en: enMetrics[mKey].label };
+        m.unit = { zh: m.unit, en: enMetrics[mKey].unit };
+        m.summary = { zh: m.summary, en: enMetrics[mKey].summary };
+      }
+
+      var enNotes = [
+        { title: '2021 / Peak', text: 'A rebound in post-pandemic demand and higher product prices increased both revenue and profit.' },
+        { title: '2022\u20132023 / Correction', text: 'Asian petrochemical oversupply, weakness in China\u2019s property market, and inflation pressure led to clear declines in demand and profitability.' },
+        { title: '2024 / Stabilized Revenue, Weakened Margin', text: 'Revenue was broadly stable, but product spreads and operating profit had not improved significantly, while the current ratio fell to 90.77% and interest coverage turned to -0.14x.' },
+        { title: '2025 / Structural Pressure', text: 'Full-year revenue, pretax income, and EPS continued to weaken. Although the current ratio rebounded to 204.97%, interest coverage deteriorated further to -2.20x.' },
+        { title: 'Stock Price / Market Signal', text: 'The year-end closing price fell from NTD 104 in 2021 to NTD 35.5 in 2024, then recovered slightly to NTD 39 in 2025, showing the market remained cautious about profitability and transformation.' }
+      ];
+      appData.financial.notes.forEach(function(item, i) {
+        if (enNotes[i]) {
+          item.title = { zh: ['2021 / 高峰', '2022-2023 / 修正期', '2024 / 營收持平但利差偏弱', '2025 / 結構性壓力', '股價 / 市場訊號'][i], en: enNotes[i].title };
+          item.text = { zh: item.text, en: enNotes[i].text };
+        }
+      });
+
+      var enYearlyCards = [
+        { text: 'Revenue, pretax income, and EPS all reached five-year highs.' },
+        { text: 'Revenue and profitability both retreated but remained positive.' },
+        { text: 'Profitability contracted sharply, with ROE and margin falling to low levels.' },
+        { text: 'Revenue stabilized, but the company turned loss-making and short-term solvency pressure rose.' },
+        { text: 'Losses widened and both operating profitability and finance-cost coverage worsened.' }
+      ];
+      appData.financial.yearlyCards.forEach(function(item, i) {
+        item.text = { zh: item.text, en: enYearlyCards[i].text };
+      });
+
+      var enSources = {
+        '聯合新聞網：台塑美國廠競爭優勢': { title: 'UDN: Formosa US Plant Competitive Edge', note: 'Recent news item 1 covering ethane cracking cost advantage and market outlook' },
+        '公視新聞：台灣塑膠粒缺貨與價格爭議': { title: 'PTS: Plastic Pellet Shortage and Price Dispute in Taiwan', note: 'Recent news item 2 covering tight supply, price volatility, and government response' },
+        'The News Lens：台塑集團歷史背景': { title: 'The News Lens: Historical Background of Formosa Plastics Group', note: 'External summary source for the company history section' },
+        '台塑企業簡介與沿革': { title: 'FPG Profile and History', note: 'Official source for company history and group introduction' },
+        '台塑企業 2020 企業簡介': { title: 'FPG 2020 Corporate Introduction', note: 'Supplementary material for history and group development background' },
+        '台塑企業全球資訊網': { title: 'Formosa Plastics Group Global Website', note: 'Official source for group introduction, strategy, and business portfolio' },
+        '台塑公司官網首頁': { title: 'Formosa Plastics Corporate Website', note: 'Official entry for vision, mission, and values' },
+        '台塑企業永續發展專區': { title: 'FPG Sustainability Portal', note: 'Official source for sustainability and governance direction' },
+        'Eric CPA Notes：使命、願景、價值觀': { title: 'Eric CPA Notes: Mission, Vision, and Values', note: 'Supporting reference for conceptual framing in the vision section' },
+        'FPG Introduction 2018': { title: 'FPG Introduction 2018', note: 'Supplementary material for organization structure and regional footprint' },
+        'FPG Plant Distribution': { title: 'FPG Plant Distribution', note: 'Regional site distribution reference' },
+        '台塑主要經理人': { title: 'FPC Key Executives', note: 'Management roster and division of duties' },
+        '台塑公司治理原則': { title: 'FPC Corporate Governance Principles', note: 'Board, audit committee, compensation, and sustainability committee materials' },
+        '董事會資訊': { title: 'Board Information', note: 'Board meeting records and governance information' },
+        '2024 永續報告書': { title: '2024 Sustainability Report', note: 'Corporate governance, board, committee, and financial summary' },
+        '2022 永續報告書': { title: '2022 Sustainability Report', note: '2021-2022 financial performance summary' },
+        '台塑投資人關係／年報頁面': { title: 'FPC Investor Relations / Annual Report Page', note: 'Entry point for governance information and annual reports' },
+        '台塑新智能科技': { title: 'Formosa Smart Energy Tech', note: 'Source for new energy business and battery deployment' },
+        '公開資訊觀測站': { title: 'MOPS Disclosure Platform', note: 'Public database entry for government and exchange disclosures' },
+        '台塑 2023 年年報': { title: 'Formosa Plastics 2023 Annual Report', note: 'Primary source for 2021-2023 ratios and five-year financial analysis' },
+        '台塑 2024 年年報': { title: 'Formosa Plastics 2024 Annual Report', note: 'Annual report and governance background supplement' },
+        '台塑 2024 年合併財務報告': { title: 'Formosa Plastics 2024 Consolidated Financial Report', note: 'Source for 2024 revenue, pretax income, EPS, and financial structure' },
+        '財務資訊頁面': { title: 'Financial Information Page', note: 'Portal for financial reports and investor conferences' },
+        '2025 合併財務報告': { title: '2025 Consolidated Financial Report', note: '2025 full-year revenue, pretax loss, and EPS data' },
+        '2025 第四季法人說明會': { title: '2025 Q4 Investor Conference', note: 'Quarterly revenue and market briefing materials' },
+        '台塑股利分配／每股市價頁面': { title: 'Dividend Distribution / Market Price Page', note: 'Source for year-end stock prices and market data' },
+        'TWSE 2021 年底收盤價': { title: 'TWSE 2021 Year-End Closing Price', note: '1301 Formosa Plastics closing price on the last trading day of 2021' },
+        'TWSE 2022 年底收盤價': { title: 'TWSE 2022 Year-End Closing Price', note: '1301 Formosa Plastics closing price on the last trading day of 2022' },
+        'TWSE 2023 年底收盤價': { title: 'TWSE 2023 Year-End Closing Price', note: '1301 Formosa Plastics closing price on the last trading day of 2023' },
+        'TWSE 2024 年底收盤價': { title: 'TWSE 2024 Year-End Closing Price', note: '1301 Formosa Plastics closing price on the last trading day of 2024' },
+        'TWSE 2025 年底收盤價': { title: 'TWSE 2025 Year-End Closing Price', note: '1301 Formosa Plastics closing price on the last trading day of 2025' }
+      };
+      appData.sources.forEach(function(item) {
+        var sourceKey = item.title;
+        if (enSources[sourceKey]) {
+          item.title = { zh: sourceKey, en: enSources[sourceKey].title };
+          item.note = { zh: item.note, en: enSources[sourceKey].note };
+        }
+      });
+    })();
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    function L(v) { return (v && typeof v === 'object' && !Array.isArray(v) && (v.zh !== undefined || v.en !== undefined)) ? (v[lang] ?? v.zh) : v; }
+
+    let currentNews = 0;
+    let currentTimeline = 0;
+    let currentOrg = 'business';
+    let currentManagement = 0;
+    let currentPhase = 'phase1';
+    let currentMetric = 'revenue';
+    let currentSourceFilter = 'all';
+    let lang = 'zh';
+    let theme = 'dark';
+
+    const SOURCE_FILTERS = [
+      { key: 'all', label: { zh: '全部', en: 'All' } },
+      { key: 'news', label: { zh: '新聞', en: 'News' } },
+      { key: 'history', label: { zh: '歷史', en: 'History' } },
+      { key: 'vision', label: { zh: '願景', en: 'Vision' } },
+      { key: 'governance', label: { zh: '治理', en: 'Governance' } },
+      { key: 'products', label: { zh: '產品', en: 'Products' } },
+      { key: 'finance', label: { zh: '財務', en: 'Finance' } }
+    ];
+
+    const UI_TEXT = {
+      navIntro: { zh: '首頁', en: 'Intro' },
+      navNews: { zh: '新聞', en: 'News' },
+      navHistory: { zh: '歷史', en: 'History' },
+      navVision: { zh: '願景', en: 'Vision' },
+      navTeam: { zh: '治理', en: 'Governance' },
+      navProducts: { zh: '產品', en: 'Products' },
+      navFinance: { zh: '財務', en: 'Finance' },
+      navSources: { zh: '來源', en: 'Sources' },
+      heroEyebrow: { zh: '公司概覽與財務表現', en: 'Company Overview & Financial Performance' },
+      heroTitle: { zh: 'FORMOSA <span class="accent">公司概覽</span>', en: 'FORMOSA <span class="accent">OVERVIEW</span>' },
+      heroCopy: {
+        zh: '本頁整理台塑公司概況與 2021 至 2025 年財務表現，內容涵蓋公司歷史、組織治理、產品布局、近期新聞與主要財務指標，供展示與報告使用。',
+        en: 'This page presents an overview of Formosa Plastics and its financial performance from 2021 to 2025. It covers company history, organization and governance, product portfolio, recent news, and key financial indicators for presentation and reporting purposes.'
+      },
+      btnStart: { zh: '查看新聞重點', en: 'View News Highlights' },
+      btnFinance: { zh: '查看財務分析', en: 'View Financial Analysis' },
+      scrollCue: { zh: '向下瀏覽各段內容', en: 'Scroll For More Sections' },
+      newsEyebrow: { zh: '近期新聞', en: 'Recent News' },
+      newsH2: { zh: '近期新聞重點', en: 'Recent News Highlights' },
+      newsDesc: {
+        zh: '本節整理兩則近期新聞，分別說明台塑在美國廠的原料成本優勢，以及台灣市場的供應緊張與價格爭議，作為觀察其營運環境的近期案例。',
+        en: 'This section summarizes two recent news items: one highlights Formosa\u2019s feedstock cost advantage at its US plants, while the other outlines supply tension and price disputes in Taiwan as recent operating cases.'
+      },
+      historyEyebrow: { zh: '公司歷史', en: 'Company History' },
+      historyH2: { zh: '公司發展歷程', en: 'Development Timeline' },
+      historyDesc: {
+        zh: '本節整理台塑自創立以來的重要發展階段，說明其在原料整合、產業擴張、海外布局與轉型方向上的主要變化。',
+        en: 'This section outlines Formosa Plastics\u2019 major development stages, including changes in feedstock integration, industrial expansion, overseas deployment, and transformation priorities.'
+      },
+      visionEyebrow: { zh: '願景、使命與核心價值', en: 'Vision, Mission, and Core Values' },
+      visionH2: { zh: '願景、使命與核心價值', en: 'Vision, Mission, and Core Values' },
+      visionDesc: {
+        zh: '本節說明台塑的核心價值、願景與使命，並整理其在永續經營、產業轉型、能源轉型與高值化發展上的主要方向。',
+        en: 'This section explains Formosa Plastics\u2019 core values, vision, and mission, and summarizes its main directions in sustainable management, industrial transformation, energy transition, and high-value development.'
+      },
+      mgmtEyebrow: { zh: '組織與公司治理', en: 'Organization & Governance' },
+      mgmtH2: { zh: '組織架構與公司治理', en: 'Organization and Governance' },
+      mgmtDesc: {
+        zh: '本節整理台塑的事業架構、功能分工、區域布局與主要管理團隊，說明董事會治理安排及各管理部門的職責配置。',
+        en: 'This section summarizes Formosa Plastics\u2019 business structure, functional divisions, regional deployment, and key management team, with a focus on board governance and departmental responsibilities.'
+      },
+      productsEyebrow: { zh: '產品布局', en: 'Product Portfolio' },
+      productsH2: { zh: '產品布局與轉型方向', en: 'Product Portfolio and Transformation' },
+      productsDesc: {
+        zh: '本節整理台塑目前的主要產品領域，並說明高值化、綠能與循環經濟等中長期轉型方向。',
+        en: 'This section outlines Formosa Plastics\u2019 current product portfolio and explains its medium- to long-term transformation directions in high-value products, green energy, and the circular economy.'
+      },
+      financeEyebrow: { zh: '財務表現', en: 'Financial Performance' },
+      financeH2: { zh: '財務表現分析', en: 'Financial Performance Analysis' },
+      financeDesc: {
+        zh: '本節整理 2021 至 2025 年的合併營收、年增率、獲利能力、經營能力、財務結構、償債能力與年底股價，以完整對照報告中的財務資料。',
+        en: 'This section reviews revenue, growth, profitability, operating efficiency, financial structure, solvency, and year-end stock prices from 2021 to 2025 so the SPA fully matches the report.'
+      },
+      sourcesEyebrow: { zh: '資料來源', en: 'Sources' },
+      sourcesH2: { zh: '資料來源與補充說明', en: 'Sources and Notes' },
+      sourcesDesc: {
+        zh: '本節列出本報告使用的主要資料來源，並說明查核方式與 AI 使用情形，以維持內容可追溯性。',
+        en: 'This section lists the main sources used in the report and explains the verification approach and AI usage disclosure to maintain traceability.'
+      },
+      heroCardLabel: { zh: '2021 → 2025 / 五年財務摘要', en: '2021 → 2025 / Five-Year Financial Summary' },
+      heroCardFooter: {
+        zh: '2021 年為近五年高點，2022 至 2023 年營收與獲利下滑，2024 年營收大致持平但已轉虧，2025 年虧損進一步擴大。',
+        en: '2021 was the high point of the five-year period. Revenue and profit declined in 2022 and 2023, revenue was broadly flat but loss-making in 2024, and losses widened further in 2025.'
+      },
+      scoreCaptions: [
+        { zh: '2021 合併營收高峰（億元）', en: '2021 Peak Revenue (100M NTD)' },
+        { zh: '2025 稅前損益（億元）', en: '2025 Pretax Income (100M NTD)' },
+        { zh: '2021 EPS（元/股）', en: '2021 EPS (NTD/share)' },
+        { zh: '2025 EPS（元/股）', en: '2025 EPS (NTD/share)' }
+      ],
+      boardSeats: { zh: '董事會席次', en: 'Board Seats' },
+      independentSeats: { zh: '獨立董事席次', en: 'Independent Directors' },
+      boardAttendance: { zh: '2024 董事會出席率', en: '2024 Board Attendance' },
+      primarySources: { zh: '重要資料來源', en: 'Primary Sources' },
+      primarySourcesDesc: { zh: '所有管理、財務與策略資訊，皆優先對照官網、永續報告、財務報告與法人說明會資料。', en: 'All management, financial, and strategic information was cross-referenced with official sources, sustainability reports, financial reports, and investor conference materials.' },
+      aiDisclosure: { zh: 'AI 使用聲明', en: 'AI Usage Disclosure' },
+      aiDisclosureText: {
+        zh: '1. AI 僅用於語言整理與表達協助。<br />2. 本報告引用之公司事實、管理資訊與財務數據均已對照官方來源。<br />3. 本 SPA 使用 AI 進行 Vibe Coding，頁面程式碼由 AI 生成後整合為單檔互動頁面。',
+        en: '1. AI was used only for language organization and wording support.<br />2. All company facts, management information, and financial figures cited in this report were checked against official sources.<br />3. This SPA used AI for vibe coding, and the page code was AI-generated and assembled into a single-file interactive experience.'
+      },
+      openSourceLink: { zh: '查看原始來源', en: 'Open Source' },
+      timelineImpact: { zh: '重點意義', en: 'Why It Matters' },
+      vmvFrontHint: { zh: '正面 / 定義', en: 'Front / Surface' },
+      vmvBackHint: { zh: '背面 / 解讀', en: 'Back / Pressure' },
+      vmvFlip: { zh: '翻面', en: 'Flip' },
+      vmvBack: { zh: '返回', en: 'Back' },
+      orgTabs: {
+        business: { zh: '事業布局', en: 'Business' },
+        functional: { zh: '功能分工', en: 'Functional' },
+        regional: { zh: '區域布局', en: 'Regional' }
+      },
+      managementDuty: { zh: '主要職責', en: 'Primary Duty' },
+      managementEducation: { zh: '學歷', en: 'Education' },
+      managementInterpretation: { zh: '解析', en: 'Interpretation' },
+      governancePanelTitle: { zh: '治理補充與分析', en: 'Governance Addendum & Analysis' },
+      governancePanelDesc: {
+        zh: '本區補充 README 中集團治理、董事會監督、委員會職責與績效考核設計等內容。',
+        en: 'This panel adds the governance, board oversight, committee duties, and performance-evaluation details that appear in the README.'
+      },
+      phaseRoute: { zh: '轉型路徑', en: 'Transformation Route' },
+      financePeak: { zh: '高點', en: 'Peak' },
+      financeLowest: { zh: '低點', en: 'Lowest' },
+      financeNetShift: { zh: '2021 → 2025 淨變動', en: '2021 → 2025 net shift' },
+      financeUnit: { zh: '單位', en: 'Unit' },
+      sourceFilterEmptyTitle: { zh: '目前沒有這個分類的來源', en: 'No sources in this category' },
+      sourceFilterEmptyDesc: { zh: '請切換其他篩選類型以查看對應資料來源。', en: 'Switch to another filter to view the corresponding references.' },
+      footerNote: {
+        zh: '本頁為 SMMC-EMI_G7_TP「公司概覽與財務表現」單檔 SPA。<br/>內容依配套報告整理並改寫為互動展示頁面。',
+        en: 'This one-file SPA was prepared for SMMC-EMI_G7_TP: Company Overview and Financial Performance.<br/>The content is organized from the companion report for interactive presentation use.'
+      }
+    };
+
+    function syncInteractiveStates() {
+      [
+        '#news-controls button',
+        '#timeline-nav .timeline-item',
+        '#org-tabs button',
+        '#management-grid .management-card',
+        '#phase-switch button',
+        '#finance-mode button',
+        '#source-filter button'
+      ].forEach((selector) => {
+        $$(selector).forEach((button) => {
+          button.setAttribute('aria-pressed', button.classList.contains('is-active') ? 'true' : 'false');
+        });
+      });
+
+      $$('.nav__link').forEach((link) => {
+        if (link.classList.contains('is-active')) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+
+      const themeBtn = $('#theme-toggle');
+      if (themeBtn) {
+        themeBtn.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+        themeBtn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+      }
+
+      const langBtn = $('#lang-toggle');
+      if (langBtn) {
+        langBtn.setAttribute('aria-label', lang === 'zh' ? 'Switch language to English' : '切換語言為中文');
+      }
+
+      const navLinks = $('#nav-links');
+      const hamburger = $('#hamburger');
+      if (navLinks && hamburger) {
+        hamburger.setAttribute('aria-controls', 'nav-links');
+        hamburger.setAttribute('aria-expanded', navLinks.classList.contains('menu-open') ? 'true' : 'false');
+      }
+
+      $$('.flip-card').forEach((card) => {
+        const flipped = card.classList.contains('is-flipped');
+        $$('[data-flip-trigger]', card).forEach((button) => {
+          button.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+        });
+      });
+    }
+
+    function applyLanguage() {
+      const root = document.documentElement;
+      root.setAttribute('data-lang', lang);
+      root.setAttribute('lang', lang === 'zh' ? 'zh-Hant' : 'en');
+
+      const navTargets = ['hero','news','history','vision','management','products','finance','sources'];
+      const navKeys = ['navIntro','navNews','navHistory','navVision','navTeam','navProducts','navFinance','navSources'];
+      navTargets.forEach((target, i) => {
+        const link = $(`.nav__link[data-target="${target}"]`);
+        if (link) link.textContent = UI_TEXT[navKeys[i]][lang];
+      });
+
+      const heroEyebrow = $('#hero .eyebrow');
+      if (heroEyebrow) heroEyebrow.textContent = UI_TEXT.heroEyebrow[lang];
+      const heroTitle = $('#hero .hero__title');
+      if (heroTitle) heroTitle.innerHTML = UI_TEXT.heroTitle[lang];
+      const heroCopy = $('#hero .hero__copy');
+      if (heroCopy) heroCopy.textContent = UI_TEXT.heroCopy[lang];
+      const btnStart = $('[data-jump="news"]');
+      if (btnStart) btnStart.textContent = UI_TEXT.btnStart[lang];
+      const btnFinanceEl = $('[data-jump="finance"]');
+      if (btnFinanceEl) btnFinanceEl.textContent = UI_TEXT.btnFinance[lang];
+      const scrollCue = $('#hero .scroll-cue');
+      if (scrollCue) scrollCue.textContent = UI_TEXT.scrollCue[lang];
+
+      const heroCardLabel = $('.hero-card__label');
+      if (heroCardLabel) heroCardLabel.textContent = UI_TEXT.heroCardLabel[lang];
+      const heroCardFooter = $('.hero-card__footer');
+      if (heroCardFooter) heroCardFooter.textContent = UI_TEXT.heroCardFooter[lang];
+
+      const scoreCaptions = $$('.score__caption');
+      scoreCaptions.forEach((el, i) => {
+        if (UI_TEXT.scoreCaptions[i]) el.textContent = UI_TEXT.scoreCaptions[i][lang];
+      });
+
+      const sectionMap = {
+        news: ['newsEyebrow','newsH2','newsDesc'],
+        history: ['historyEyebrow','historyH2','historyDesc'],
+        vision: ['visionEyebrow','visionH2','visionDesc'],
+        management: ['mgmtEyebrow','mgmtH2','mgmtDesc'],
+        products: ['productsEyebrow','productsH2','productsDesc'],
+        finance: ['financeEyebrow','financeH2','financeDesc'],
+        sources: ['sourcesEyebrow','sourcesH2','sourcesDesc']
+      };
+      for (const [sectionId, keys] of Object.entries(sectionMap)) {
+        const head = $(`#${sectionId} .section-head`);
+        if (!head) continue;
+        const eyebrow = $('.eyebrow', head);
+        const h2 = $('h2', head);
+        const p = $('p', head);
+        if (eyebrow) eyebrow.textContent = UI_TEXT[keys[0]][lang];
+        if (h2) h2.textContent = UI_TEXT[keys[1]][lang];
+        if (p) p.textContent = UI_TEXT[keys[2]][lang];
+      }
+
+      const metricSpans = $$('.metrics-strip .metric-pill span');
+      if (metricSpans.length >= 3) {
+        metricSpans[0].textContent = UI_TEXT.boardSeats[lang];
+        metricSpans[1].textContent = UI_TEXT.independentSeats[lang];
+        metricSpans[2].textContent = UI_TEXT.boardAttendance[lang];
+      }
+
+      const primaryH3El = $('#source-list');
+      if (primaryH3El) {
+        const srcCard = primaryH3El.closest('.source-card');
+        if (srcCard) {
+          const h3 = $('h3', srcCard);
+          const p = $('p', srcCard);
+          if (h3) h3.textContent = UI_TEXT.primarySources[lang];
+          if (p) p.textContent = UI_TEXT.primarySourcesDesc[lang];
+        }
+      }
+      const disclosureCard = $('.disclosure-card');
+      if (disclosureCard) {
+        const h3 = $('h3', disclosureCard);
+        const p = disclosureCard.querySelector(':scope > p');
+        if (h3) h3.textContent = UI_TEXT.aiDisclosure[lang];
+        if (p) p.innerHTML = UI_TEXT.aiDisclosureText[lang];
+      }
+
+      const footerNote = $('.footer-note');
+      if (footerNote) footerNote.innerHTML = UI_TEXT.footerNote[lang];
+
+      const langBtn = $('#lang-toggle');
+      if (langBtn) langBtn.textContent = lang === 'zh' ? 'EN' : '中';
+
+      syncInteractiveStates();
+    }
+
+    function toggleTheme() {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      try { localStorage.setItem('smmcemi-theme', theme); } catch(e) {}
+      const btn = $('#theme-toggle');
+      if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      syncInteractiveStates();
+    }
+
+    function toggleLang() {
+      lang = lang === 'zh' ? 'en' : 'zh';
+      try { localStorage.setItem('smmcemi-lang', lang); } catch(e) {}
+      applyLanguage();
+      renderNews();
+      renderTimeline();
+      renderVMV();
+      renderOrg();
+      renderManagement();
+      renderProducts();
+      renderFinance();
+      renderSources();
+      window.dispatchEvent(new Event('resize'));
+    }
+
+    function formatNumber(value, decimals = 0) {
+      return Number(value).toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function renderNews() {
+      const card = $('#news-card');
+      const controls = $('#news-controls');
+      const gauges = $('#news-gauges');
+      const item = appData.news[currentNews];
+
+      card.innerHTML = `
+        <div class="content-swap tilt-card" data-tilt>
+          <div class="news-card__meta">
+            <span>${L(item.label)}</span>
+            <span>${item.source}</span>
+          </div>
+          <h3 class="news-card__title">${L(item.title)}</h3>
+          <p class="news-card__lead">${L(item.lead)}</p>
+        </div>
+        <ul class="bullet-list">
+          ${L(item.bullets).map((bullet) => `<li>${bullet}</li>`).join('')}
+        </ul>
+        <a class="source-link" href="${item.url}" target="_blank" rel="noreferrer" title="${UI_TEXT.openSourceLink[lang]}">
+          ${UI_TEXT.openSourceLink[lang]}
+          <small>${item.url}</small>
+        </a>
+      `;
+      setupTilt(card);
+
+      controls.innerHTML = appData.news
+        .map(
+          (news, index) => `
+            <button
+              class="${index === currentNews ? 'is-active' : ''}"
+              data-news-index="${index}"
+              aria-label="${L(news.label)}"
+              title="${L(news.label)}"
+            >0${index + 1}</button>
+          `
+        )
+        .join('');
+
+      gauges.innerHTML = L(item.metrics)
+        .map((metric) => {
+          const width = Math.max(8, Math.min(100, (metric.value / metric.max) * 100));
+          return `
+            <div class="gauge">
+              <div class="gauge__row"><span>${metric.label}</span><strong>${formatNumber(metric.value)} ${metric.suffix}</strong></div>
+              <div class="gauge__bar"><div class="gauge__fill" style="width:${width}%"></div></div>
+            </div>
+          `;
+        })
+        .join('');
+
+      syncInteractiveStates();
+    }
+
+    function renderTimeline() {
+      const nav = $('#timeline-nav');
+      const stage = $('#timeline-stage');
+      const item = appData.timeline[currentTimeline];
+
+      nav.innerHTML = appData.timeline
+        .map(
+          (entry, index) => `
+            <button class="timeline-item ${index === currentTimeline ? 'is-active' : ''}" data-timeline-index="${index}">
+              <small>${L(entry.tag)}</small>
+              <strong>${entry.year}</strong>
+              <div>${L(entry.title)}</div>
+            </button>
+          `
+        )
+        .join('');
+
+      stage.innerHTML = `
+        <div class="timeline-stage__content content-swap tilt-card" data-tilt>
+          <div class="timeline-stage__year">${item.year}</div>
+          <h3 class="timeline-stage__title">${L(item.title)}</h3>
+          <p class="timeline-stage__copy">${L(item.copy)}</p>
+          <div class="timeline-stage__impact">
+            <strong>${UI_TEXT.timelineImpact[lang]}</strong><br />
+            ${L(item.impact)}
+          </div>
+        </div>
+      `;
+      setupTilt(stage);
+      syncInteractiveStates();
+    }
+
+    function renderVMV() {
+      const vmv = $('#vmv-layout');
+      vmv.innerHTML = appData.vmv
+        .map(
+          (item, index) => `
+            <div class="flip-card" data-flip-index="${index}" id="flip-card-${index}">
+              <div class="flip-card__inner">
+                <div class="flip-card__face flip-card__face--front">
+                  <div class="flip-card__body">
+                    <div class="flip-card__hint">${UI_TEXT.vmvFrontHint[lang]}</div>
+                    <h3>${L(item.title)}</h3>
+                    <p>${L(item.front)}</p>
+                  </div>
+                  <div class="flip-card__actions">
+                    <button type="button" class="btn btn--ghost" data-flip-trigger="${index}" aria-controls="flip-card-${index}" title="${UI_TEXT.vmvFlip[lang]}">${UI_TEXT.vmvFlip[lang]}</button>
+                  </div>
+                </div>
+                <div class="flip-card__face flip-card__face--back">
+                  <div class="flip-card__body">
+                    <div class="flip-card__hint">${UI_TEXT.vmvBackHint[lang]}</div>
+                    <h3>${L(item.title)}</h3>
+                    <p>${L(item.back)}</p>
+                  </div>
+                  <div class="flip-card__actions">
+                    <button type="button" class="btn btn--ghost" data-flip-trigger="${index}" aria-controls="flip-card-${index}" title="${UI_TEXT.vmvBack[lang]}">${UI_TEXT.vmvBack[lang]}</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `
+        )
+        .join('');
+
+      syncInteractiveStates();
+    }
+
+    function renderOrg() {
+      const tabs = $('#org-tabs');
+      const panel = $('#org-panel');
+      const current = appData.org[currentOrg];
+
+      tabs.innerHTML = Object.keys(appData.org)
+        .map(
+          (key) => `
+            <button class="${key === currentOrg ? 'is-active' : ''}" data-org-key="${key}" title="${UI_TEXT.orgTabs[key][lang]}">
+              ${UI_TEXT.orgTabs[key][lang]}
+            </button>
+          `
+        )
+        .join('');
+
+      panel.innerHTML = `
+        <p>${L(current.intro)}</p>
+        <div class="org-grid">
+          ${current.items
+            .map(
+              (item) => `
+                <div class="org-node">
+                  <strong>${L(item.title)}</strong>
+                  <span>${L(item.description)}</span>
+                </div>
+              `
+            )
+            .join('')}
+        </div>
+      `;
+
+      syncInteractiveStates();
+    }
+
+    function renderManagement() {
+      const grid = $('#management-grid');
+      const detail = $('#management-detail');
+      const governance = $('#governance-panel');
+      const item = appData.management[currentManagement];
+
+      grid.innerHTML = appData.management
+        .map(
+          (person, index) => `
+            <button class="management-card ${index === currentManagement ? 'is-active' : ''}" data-management-index="${index}" title="${L(person.name)}">
+              <small>${L(person.role)}</small>
+              <strong>${L(person.name)}</strong>
+              <span>${L(person.focus)}</span>
+            </button>
+          `
+        )
+        .join('');
+
+      detail.innerHTML = `
+        <div class="management-detail__content content-swap tilt-card" data-tilt>
+          <div class="management-detail__role">${L(item.role)} / ${L(item.team)}</div>
+          <h3 class="management-detail__name">${L(item.name)}</h3>
+          <div class="management-detail__tags">
+            ${L(item.tags).map((tag) => `<span>${tag}</span>`).join('')}
+          </div>
+          <p><strong>${UI_TEXT.managementDuty[lang]}</strong><br />${L(item.focus)}</p>
+          <p><strong>${UI_TEXT.managementEducation[lang]}</strong><br />${L(item.education)}</p>
+          <p><strong>${UI_TEXT.managementInterpretation[lang]}</strong><br />${L(item.insight)}</p>
+        </div>
+      `;
+
+      governance.innerHTML = `
+        <h3>${UI_TEXT.governancePanelTitle[lang]}</h3>
+        <p>${UI_TEXT.governancePanelDesc[lang]}</p>
+        <div class="org-grid">
+          ${appData.governance
+            .map(
+              (block) => `
+                <div class="insight-card">
+                  <strong>${L(block.title)}</strong>
+                  <span>${L(block.text)}</span>
+                </div>
+              `
+            )
+            .join('')}
+        </div>
+      `;
+
+      setupTilt(detail);
+      syncInteractiveStates();
+    }
+
+    function renderProducts() {
+      const grid = $('#product-grid');
+      grid.innerHTML = appData.products.lines
+        .map(
+          (item) => `
+            <article class="product-card">
+              <h3>${L(item.title)}</h3>
+              <p>${L(item.text)}</p>
+              <div class="product-chip-wrap">
+                ${item.chips.map((chip) => `<span class="product-chip">${chip}</span>`).join('')}
+              </div>
+            </article>
+          `
+        )
+        .join('');
+
+      renderPhases();
+    }
+
+    function renderPhases() {
+      const phaseSwitch = $('#phase-switch');
+      const phaseTrack = $('#phase-track');
+      const phaseDetail = $('#phase-detail');
+      const current = appData.products.phases.find((phase) => phase.key === currentPhase);
+
+      phaseSwitch.innerHTML = appData.products.phases
+        .map(
+          (phase) => `
+            <button class="${phase.key === currentPhase ? 'is-active' : ''}" data-phase-key="${phase.key}" title="${L(phase.label)}">
+              ${L(phase.label)}
+            </button>
+          `
+        )
+        .join('');
+
+      phaseTrack.innerHTML = appData.products.phases
+        .map(
+          (phase) => `
+            <div class="phase-item ${phase.key === currentPhase ? 'is-active' : ''}">
+              <small>${L(phase.label)}</small>
+              <strong>${L(phase.title)}</strong>
+              <span>${L(phase.text)}</span>
+            </div>
+          `
+        )
+        .join('');
+
+      phaseDetail.innerHTML = `
+        <div class="phase-detail__content content-swap tilt-card" data-tilt>
+          <div>
+            <div class="eyebrow" style="margin-bottom:14px;">${L(current.label)} / ${UI_TEXT.phaseRoute[lang]}</div>
+            <h3 style="margin:0 0 14px; font-size:44px; line-height:0.95;">${L(current.title)}</h3>
+            <p>${L(current.text)}</p>
+          </div>
+          <div>
+            <div class="phase-bar"><div class="phase-bar__fill" id="phase-fill"></div></div>
+          </div>
+          <ul class="bullet-list">
+            ${L(current.bullets).map((bullet) => `<li>${bullet}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+      setupTilt(phaseDetail);
+
+      requestAnimationFrame(() => {
+        const fill = $('#phase-fill');
+        if (fill) {
+          fill.style.width = `${current.progress}%`;
+        }
+      });
+
+      syncInteractiveStates();
+    }
+
+    function renderFinance() {
+      const mode = $('#finance-mode');
+      const summary = $('#finance-summary');
+      const metric = appData.financial.metrics[currentMetric];
+      const notes = $('#finance-notes');
+      const years = $('#finance-year-grid');
+      const tooltip = $('#chart-tooltip');
+
+      mode.innerHTML = Object.entries(appData.financial.metrics)
+        .map(
+          ([key, item]) => `
+            <button class="${key === currentMetric ? 'is-active' : ''}" data-metric-key="${key}" title="${L(item.label)}">
+              ${L(item.label)}
+            </button>
+          `
+        )
+        .join('');
+
+      const values = metric.values;
+      const first = values[0];
+      const last = values[values.length - 1];
+      const delta = last - first;
+      const deltaSign = delta > 0 ? '+' : '';
+
+      summary.innerHTML = `
+        <div class="finance-kpi">
+          <b>${formatNumber(Math.max(...values), currentMetric === 'roe' ? 2 : 2)}</b>
+          <span>${UI_TEXT.financePeak[lang]} ${L(metric.label)}</span>
+        </div>
+        <div class="finance-kpi">
+          <b>${formatNumber(Math.min(...values), currentMetric === 'roe' ? 2 : 2)}</b>
+          <span>${UI_TEXT.financeLowest[lang]} ${L(metric.label)}</span>
+        </div>
+        <div class="finance-kpi">
+          <b>${deltaSign}${formatNumber(delta, 2)}</b>
+          <span>${UI_TEXT.financeNetShift[lang]} (${L(metric.unit)})</span>
+        </div>
+        <div class="finance-kpi">
+          <b>${L(metric.unit)}</b>
+          <span>${L(metric.summary)}</span>
+        </div>
+      `;
+
+      years.innerHTML = appData.financial.yearlyCards
+        .map(
+          (item) => `
+            <div class="finance-year">
+              <b>${item.year}</b>
+              <span>${L(item.text)}</span>
+            </div>
+          `
+        )
+        .join('');
+
+      notes.innerHTML = appData.financial.notes
+        .map(
+          (note) => `
+            <div class="finance-note">
+              <strong>${L(note.title)}</strong>
+              <span>${L(note.text)}</span>
+            </div>
+          `
+        )
+        .join('');
+
+      tooltip.innerHTML = `
+        <div><strong>${L(metric.label)}</strong><br />${L(metric.summary)}</div>
+        <div><strong>${UI_TEXT.financeUnit[lang]}</strong><br />${L(metric.unit)}</div>
+      `;
+
+      drawFinancialChart(metric);
+      syncInteractiveStates();
+    }
+
+    function drawFinancialChart(metric) {
+      const svg = $('#financial-svg');
+      const values = metric.values;
+      const years = appData.financial.years;
+      const width = 860;
+      const height = 360;
+      const padding = { top: 24, right: 24, bottom: 48, left: 70 };
+      const innerWidth = width - padding.left - padding.right;
+      const innerHeight = height - padding.top - padding.bottom;
+      const minValue = Math.min(...values);
+      const maxValue = Math.max(...values);
+      const baselineMin = Math.min(minValue, 0);
+      const baselineMax = Math.max(maxValue, 0);
+      const range = baselineMax - baselineMin || 1;
+
+      const x = (index) => padding.left + (innerWidth / (values.length - 1)) * index;
+      const y = (value) => padding.top + innerHeight - ((value - baselineMin) / range) * innerHeight;
+      const zeroY = y(0);
+
+      const points = values.map((value, index) => `${x(index)},${y(value)}`).join(' ');
+      const areaPoints = `${padding.left},${zeroY} ${points} ${x(values.length - 1)},${zeroY}`;
+      const lineLength = values.reduce((total, value, index) => {
+        if (index === 0) return 0;
+        const prevX = x(index - 1);
+        const prevY = y(values[index - 1]);
+        const currentX = x(index);
+        const currentY = y(value);
+        return total + Math.hypot(currentX - prevX, currentY - prevY);
+      }, 0).toFixed(2);
+
+      const gridLines = 5;
+      const grid = Array.from({ length: gridLines + 1 }, (_, index) => {
+        const ratio = index / gridLines;
+        const currentValue = baselineMax - range * ratio;
+        const posY = padding.top + innerHeight * ratio;
+        return `
+          <line class="chart-grid-line" style="animation-delay:${index * 70}ms" x1="${padding.left}" y1="${posY}" x2="${width - padding.right}" y2="${posY}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="6 10" />
+          <text class="chart-label" style="animation-delay:${index * 70}ms" x="${padding.left - 12}" y="${posY + 4}" text-anchor="end" fill="rgba(170,179,223,0.9)" font-size="12">${formatNumber(currentValue, 1)}</text>
+        `;
+      }).join('');
+
+      const yearLabels = years
+        .map(
+          (year, index) => `
+            <text class="chart-year-label" style="animation-delay:${280 + index * 90}ms" x="${x(index)}" y="${height - 16}" text-anchor="middle" fill="rgba(170,179,223,0.9)" font-size="13">${year}</text>
+          `
+        )
+        .join('');
+
+      const circles = values
+        .map(
+          (value, index) => `
+            <circle class="chart-point" style="animation-delay:${320 + index * 110}ms" cx="${x(index)}" cy="${y(value)}" r="6" fill="${metric.color}" stroke="rgba(6,8,22,0.9)" stroke-width="3">
+              <title>${years[index]}: ${formatNumber(value, 2)} ${L(metric.unit)}</title>
+            </circle>
+          `
+        )
+        .join('');
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="area-gradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${metric.color}" stop-opacity="0.36"></stop>
+            <stop offset="100%" stop-color="${metric.color}" stop-opacity="0.02"></stop>
+          </linearGradient>
+          <filter id="glow-filter">
+            <feGaussianBlur stdDeviation="6" result="blur"></feGaussianBlur>
+            <feMerge>
+              <feMergeNode in="blur"></feMergeNode>
+              <feMergeNode in="SourceGraphic"></feMergeNode>
+            </feMerge>
+          </filter>
+        </defs>
+        ${grid}
+        <line class="chart-grid-line" style="animation-delay:120ms" x1="${padding.left}" y1="${zeroY}" x2="${width - padding.right}" y2="${zeroY}" stroke="rgba(255,255,255,0.18)" />
+        <polygon class="chart-area" points="${areaPoints}" fill="url(#area-gradient)"></polygon>
+        <polyline class="chart-line" style="--line-length:${lineLength}" points="${points}" fill="none" stroke="${metric.color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow-filter)"></polyline>
+        ${circles}
+        ${yearLabels}
+        <text class="chart-label" style="animation-delay:100ms" x="${padding.left}" y="18" fill="${metric.color}" font-size="14" letter-spacing="2">${L(metric.label)} / ${L(metric.unit)}</text>
+      `;
+    }
+
+    function setupTilt(root = document) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const cards = $$('[data-tilt]', root);
+      cards.forEach((card) => {
+        if (card.dataset.tiltBound === 'true') return;
+        card.dataset.tiltBound = 'true';
+
+        card.addEventListener('pointermove', (event) => {
+          if (window.matchMedia('(pointer: coarse)').matches) return;
+          const rect = card.getBoundingClientRect();
+          const offsetX = (event.clientX - rect.left) / rect.width;
+          const offsetY = (event.clientY - rect.top) / rect.height;
+          const rotateY = (offsetX - 0.5) * 10;
+          const rotateX = (0.5 - offsetY) * 10;
+          card.style.setProperty('--tilt-x', `${rotateX.toFixed(2)}deg`);
+          card.style.setProperty('--tilt-y', `${rotateY.toFixed(2)}deg`);
+        });
+
+        card.addEventListener('pointerleave', () => {
+          card.style.setProperty('--tilt-x', '0deg');
+          card.style.setProperty('--tilt-y', '0deg');
+        });
+      });
+    }
+
+    function renderSources() {
+      const filter = $('#source-filter');
+      const list = $('#source-list');
+      const filteredSources = appData.sources.filter((source) => currentSourceFilter === 'all' || (source.categories || []).includes(currentSourceFilter));
+
+      filter.innerHTML = SOURCE_FILTERS
+        .map(
+          (item) => `
+            <button class="${item.key === currentSourceFilter ? 'is-active' : ''}" data-source-filter="${item.key}" title="${L(item.label)}">
+              ${L(item.label)}
+            </button>
+          `
+        )
+        .join('');
+
+      list.innerHTML = filteredSources.length
+        ? filteredSources
+        .map(
+          (source) => `
+            <a class="source-link" href="${source.url}" target="_blank" rel="noreferrer">
+              ${L(source.title)}
+              <small>${L(source.note)}</small>
+            </a>
+          `
+        )
+        .join('')
+        : `
+          <div class="finance-note">
+            <strong>${UI_TEXT.sourceFilterEmptyTitle[lang]}</strong>
+            <span>${UI_TEXT.sourceFilterEmptyDesc[lang]}</span>
+          </div>
+        `;
+
+      syncInteractiveStates();
+    }
+
+    function setupEvents() {
+      document.addEventListener('click', (event) => {
+        const navLink = event.target.closest('[data-target]');
+        if (navLink) {
+          const target = navLink.getAttribute('data-target');
+          const section = document.getElementById(target);
+          if (section) {
+            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          const _hb = $('#hamburger');
+          const _nl = $('#nav-links');
+          if (_hb) _hb.classList.remove('is-open');
+          if (_nl) _nl.classList.remove('menu-open');
+          syncInteractiveStates();
+        }
+
+        const jump = event.target.closest('[data-jump]');
+        if (jump) {
+          const target = jump.getAttribute('data-jump');
+          const section = document.getElementById(target);
+          if (section) {
+            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          const _hb = $('#hamburger');
+          const _nl = $('#nav-links');
+          if (_hb) _hb.classList.remove('is-open');
+          if (_nl) _nl.classList.remove('menu-open');
+          syncInteractiveStates();
+        }
+
+        const newsButton = event.target.closest('[data-news-index]');
+        if (newsButton) {
+          currentNews = Number(newsButton.getAttribute('data-news-index'));
+          renderNews();
+        }
+
+        const timelineButton = event.target.closest('[data-timeline-index]');
+        if (timelineButton) {
+          currentTimeline = Number(timelineButton.getAttribute('data-timeline-index'));
+          renderTimeline();
+        }
+
+        const flipTrigger = event.target.closest('[data-flip-trigger]');
+        if (flipTrigger) {
+          const index = flipTrigger.getAttribute('data-flip-trigger');
+          const card = document.querySelector(`[data-flip-index="${index}"]`);
+          if (card) {
+            card.classList.toggle('is-flipped');
+            syncInteractiveStates();
+          }
+        }
+
+        const orgButton = event.target.closest('[data-org-key]');
+        if (orgButton) {
+          currentOrg = orgButton.getAttribute('data-org-key');
+          renderOrg();
+        }
+
+        const managementButton = event.target.closest('[data-management-index]');
+        if (managementButton) {
+          currentManagement = Number(managementButton.getAttribute('data-management-index'));
+          renderManagement();
+        }
+
+        const phaseButton = event.target.closest('[data-phase-key]');
+        if (phaseButton) {
+          currentPhase = phaseButton.getAttribute('data-phase-key');
+          renderPhases();
+        }
+
+        const sourceFilterButton = event.target.closest('[data-source-filter]');
+        if (sourceFilterButton) {
+          currentSourceFilter = sourceFilterButton.getAttribute('data-source-filter');
+          renderSources();
+        }
+
+        const metricButton = event.target.closest('[data-metric-key]');
+        if (metricButton) {
+          currentMetric = metricButton.getAttribute('data-metric-key');
+          renderFinance();
+        }
+
+        if (event.target.closest('#theme-toggle')) toggleTheme();
+        if (event.target.closest('#lang-toggle')) toggleLang();
+
+        if (event.target.closest('#hamburger')) {
+          const hb = $('#hamburger');
+          const nl = $('#nav-links');
+          if (hb) hb.classList.toggle('is-open');
+          if (nl) nl.classList.toggle('menu-open');
+          syncInteractiveStates();
+        }
+      });
+    }
+
+    function setupObservers() {
+      const sections = $$('.section');
+      const reveals = $$('.reveal-up');
+
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              // When a section becomes visible, also reveal its child .reveal-up
+              // elements. content-visibility:auto can prevent the observer from
+              // firing for large children until the user scrolls far into them,
+              // leaving a blank gap below the section heading.
+              if (entry.target.classList.contains('section')) {
+                entry.target.querySelectorAll('.reveal-up').forEach(function(child) {
+                  child.classList.add('is-visible');
+                });
+              }
+            }
+          });
+        },
+        {
+          threshold: 0,
+          rootMargin: '0px 0px -12% 0px'
+        }
+      );
+
+      [...sections, ...reveals].forEach((item) => revealObserver.observe(item));
+    }
+
+    function setupScrollHandlers() {
+      const bar = $('#top-progress-bar');
+      const sections = $$('.section');
+      const navLinks = $$('.nav__link');
+      const revealTargets = [...new Set([...sections, ...$$('.reveal-up')])];
+      let ticking = false;
+
+      const activateVisibleContent = () => {
+        const revealEdge = window.innerHeight * 0.92;
+
+        for (let i = 0; i < revealTargets.length; i++) {
+          const target = revealTargets[i];
+          const rect = target.getBoundingClientRect();
+          const hasEnteredViewport = rect.top <= revealEdge && rect.bottom >= 0;
+
+          if (!hasEnteredViewport) continue;
+
+          target.classList.add('is-visible');
+
+          if (target.classList.contains('section')) {
+            target.querySelectorAll('.reveal-up').forEach(function(child) {
+              child.classList.add('is-visible');
+            });
+          }
+        }
+      };
+
+      const updateActiveNav = () => {
+        const anchor = Math.min(window.innerHeight * 0.35, 240);
+        let activeId = sections[0] ? sections[0].id : '';
+        let bestDistance = Number.POSITIVE_INFINITY;
+
+        for (let i = 0; i < sections.length; i++) {
+          const rect = sections[i].getBoundingClientRect();
+          const containsAnchor = rect.top <= anchor && rect.bottom >= anchor;
+          const distance = containsAnchor
+            ? 0
+            : Math.min(Math.abs(rect.top - anchor), Math.abs(rect.bottom - anchor));
+
+          if (distance < bestDistance) {
+            bestDistance = distance;
+            activeId = sections[i].id;
+          }
+        }
+
+        navLinks.forEach((link) => {
+          const isActive = link.getAttribute('data-target') === activeId;
+          link.classList.toggle('is-active', isActive);
+          if (isActive) {
+            link.setAttribute('aria-current', 'location');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+      };
+
+      const update = () => {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = scrollable > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)) : 0;
+        bar.style.width = `${progress}%`;
+        activateVisibleContent();
+
+        for (let i = 0; i < sections.length; i++) {
+          const rect = sections[i].getBoundingClientRect();
+          const progress = (window.innerHeight - rect.top) / (window.innerHeight + rect.height);
+          const clamped = Math.max(0, Math.min(1, progress));
+          const shift = (clamped - 0.5) * 80;
+          sections[i].style.setProperty('--orb-shift', `${shift.toFixed(1)}px`);
+          sections[i].style.setProperty('--orb-shift-alt', `${(-shift * 0.75).toFixed(1)}px`);
+        }
+
+        updateActiveNav();
+        ticking = false;
+      };
+
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(update);
+      };
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      window.addEventListener('load', onScroll, { once: true });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(onScroll).catch(() => {});
+      }
+
+      if ('ResizeObserver' in window) {
+        const layoutObserver = new ResizeObserver(onScroll);
+        layoutObserver.observe(document.body);
+      }
+
+      update();
+    }
+
+    function setupCursorGlow() {
+      const glow = $('#cursor-glow');
+      if (!glow || window.matchMedia('(pointer: coarse)').matches) return;
+
+      let active = false;
+      const move = (event) => {
+        glow.style.transform = `translate3d(${event.clientX - 130}px,${event.clientY - 130}px,0)`;
+        if (!active) {
+          active = true;
+          glow.classList.add('is-active');
+        }
+      };
+
+      window.addEventListener('pointermove', move, { passive: true });
+      window.addEventListener('pointerleave', () => {
+        active = false;
+        glow.classList.remove('is-active');
+      });
+    }
+
+    function setupCounters() {
+      const counters = $$('[data-counter]');
+      const counterObserver = new IntersectionObserver(
+        (entries, observer) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            const target = Number(el.getAttribute('data-counter'));
+            const decimals = Number(el.getAttribute('data-decimals') || 0);
+            const duration = 1200;
+            const start = performance.now();
+
+            const step = (now) => {
+              const progress = Math.min(1, (now - start) / duration);
+              const eased = 1 - Math.pow(1 - progress, 3);
+              const current = target * eased;
+              el.textContent = formatNumber(current, decimals);
+              if (progress < 1) {
+                requestAnimationFrame(step);
+              }
+            };
+
+            requestAnimationFrame(step);
+            observer.unobserve(el);
+          });
+        },
+        { threshold: 0.8 }
+      );
+
+      counters.forEach((counter) => counterObserver.observe(counter));
+    }
+
+    function setupPlasma() {
+      const canvas = $('#plasma-canvas');
+      const ctx = canvas.getContext('2d');
+      const blobs = [];
+      let w = 0;
+      let h = 0;
+      let animId = 0;
+      let lastFrame = 0;
+      const FRAME_MS = 1000 / 24;
+
+      const palette = [
+        'rgba(98, 231, 255, 0.10)',
+        'rgba(255, 127, 178, 0.08)',
+        'rgba(132, 255, 191, 0.10)',
+        'rgba(255, 200, 107, 0.08)'
+      ];
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+
+      function seed() {
+        blobs.length = 0;
+        for (let i = 0; i < 7; i += 1) {
+          blobs.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.2,
+            vy: (Math.random() - 0.5) * 0.2,
+            r: 120 + Math.random() * 180,
+            c: palette[i % palette.length]
+          });
+        }
+      }
+
+      function draw(now) {
+        animId = requestAnimationFrame(draw);
+        if (now - lastFrame < FRAME_MS) return;
+        lastFrame = now;
+
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < blobs.length; i++) {
+          const b = blobs[i];
+          b.x += b.vx;
+          b.y += b.vy;
+          if (b.x < -100 || b.x > w + 100) b.vx *= -1;
+          if (b.y < -100 || b.y > h + 100) b.vy *= -1;
+
+          const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+          g.addColorStop(0, b.c);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, 6.2832);
+          ctx.fill();
+        }
+      }
+
+      resize();
+      seed();
+      animId = requestAnimationFrame(draw);
+
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { resize(); seed(); }, 200);
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          cancelAnimationFrame(animId);
+        } else {
+          lastFrame = performance.now();
+          animId = requestAnimationFrame(draw);
+        }
+      });
+    }
+
+    function init() {
+      try {
+        const savedTheme = localStorage.getItem('smmcemi-theme');
+        const savedLang = localStorage.getItem('smmcemi-lang');
+        if (savedTheme) { theme = savedTheme; document.documentElement.setAttribute('data-theme', theme); }
+        if (savedLang) lang = savedLang;
+      } catch(e) {}
+      const themeBtn = $('#theme-toggle');
+      if (themeBtn) themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+
+      renderNews();
+      renderTimeline();
+      renderVMV();
+      renderOrg();
+      renderManagement();
+      renderProducts();
+      renderFinance();
+      renderSources();
+      applyLanguage();
+      setupTilt();
+      setupEvents();
+      setupObservers();
+      setupScrollHandlers();
+      setupCounters();
+      setupCursorGlow();
+      setupPlasma();
+    }
+
+    init();
+  </script>
+</body>
+</html>

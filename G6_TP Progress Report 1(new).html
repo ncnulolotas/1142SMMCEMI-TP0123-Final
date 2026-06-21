@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toyota Strategic Analysis SPA</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            gray: {
+              750: '#2d3748',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 font-sans transition-colors duration-300">
+
+  <!-- HEADER -->
+  <header class="fixed top-0 w-full bg-white dark:bg-gray-800 shadow-md z-50 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <button onclick="openMenu()" class="p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none transition-colors" aria-label="Menu">
+          <i data-lucide="menu" class="text-red-600 dark:text-red-500 w-6 h-6"></i>
+        </button>
+        <h1 id="header-title" class="text-xl md:text-2xl font-bold tracking-tight text-gray-900 dark:text-white uppercase">
+          Toyota Strategic Analysis
+        </h1>
+      </div>
+      
+      <div class="flex items-center gap-2">
+        <button onclick="toggleLang()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-1 transition-colors" title="Toggle Language">
+          <i data-lucide="languages" class="w-5 h-5"></i>
+          <span id="lang-text" class="text-sm font-medium">中文</span>
+        </button>
+        <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors" title="Toggle Dark/Light Mode">
+          <i id="theme-icon" data-lucide="moon" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR MENU -->
+  <div id="menu-overlay" class="fixed inset-0 bg-black/50 z-50 opacity-0 pointer-events-none transition-opacity duration-300" onclick="closeMenu()">
+    <div id="sidebar" class="fixed inset-y-0 left-0 w-64 bg-white dark:bg-gray-800 shadow-xl transform -translate-x-full transition-transform duration-300 ease-in-out" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center p-4 border-b dark:border-gray-700">
+        <span id="menu-title" class="font-bold text-lg">Menu</span>
+        <button onclick="closeMenu()" class="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md transition-colors">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+      <nav id="mobile-menu" class="p-4 flex flex-col gap-2">
+        <!-- Menu items will be injected here -->
+      </nav>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="pt-24 pb-16 px-4 max-w-7xl mx-auto space-y-16">
+    
+    <!-- Section 0: Overview -->
+    <section id="section-0" class="scroll-mt-24">
+      <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 md:p-10 border-t-4 border-t-red-600 dark:border-t-red-500 transition-all hover:shadow-md">
+        <h2 class="text-2xl md:text-3xl font-bold mb-6 flex items-center gap-3">
+          <i data-lucide="target" class="text-red-600"></i>
+          <span id="overview-title"></span>
+        </h2>
+        <p id="overview-content" class="text-lg leading-relaxed text-gray-700 dark:text-gray-300"></p>
+        
+        <!-- Interactive Hero Buttons -->
+        <div class="mt-8 flex flex-wrap gap-4">
+          <a href="https://global.toyota/en/" target="_blank" class="inline-flex items-center gap-2 px-6 py-3 bg-red-600 text-white rounded-full hover:bg-red-700 transition-all duration-300 shadow-md hover:shadow-lg font-bold">
+            <span id="btn-learn"></span> <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Corporate Self-Assessment -->
+    <section id="section-1" class="scroll-mt-24">
+      <h2 id="internal-title" class="text-2xl md:text-3xl font-bold mb-8 pl-4 border-l-4 border-red-600 dark:border-red-500"></h2>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Opportunities -->
+        <div class="bg-green-50 dark:bg-green-900/10 p-6 rounded-2xl border border-green-200 dark:border-green-800 hover:shadow-md transition-shadow">
+          <h3 class="text-xl font-bold mb-4 text-green-800 dark:text-green-400 flex items-center gap-2">
+            <i data-lucide="lightbulb" class="w-5 h-5"></i> <span id="opp-title"></span>
+          </h3>
+          <ul id="opp-list" class="space-y-3 text-sm text-gray-700 dark:text-gray-300 list-disc pl-4 marker:text-green-500"></ul>
+        </div>
+        <!-- Threats -->
+        <div class="bg-red-50 dark:bg-red-900/10 p-6 rounded-2xl border border-red-200 dark:border-red-800 hover:shadow-md transition-shadow">
+          <h3 class="text-xl font-bold mb-4 text-red-800 dark:text-red-400 flex items-center gap-2">
+            <i data-lucide="alert-octagon" class="w-5 h-5"></i> <span id="threat-title"></span>
+          </h3>
+          <ul id="threat-list" class="space-y-3 text-sm text-gray-700 dark:text-gray-300 list-disc pl-4 marker:text-red-500"></ul>
+        </div>
+        <!-- Risks -->
+        <div class="bg-orange-50 dark:bg-orange-900/10 p-6 rounded-2xl border border-orange-200 dark:border-orange-800 hover:shadow-md transition-shadow">
+          <h3 class="text-xl font-bold mb-4 text-orange-800 dark:text-orange-400 flex items-center gap-2">
+            <i data-lucide="shield-alert" class="w-5 h-5"></i> <span id="risk-title"></span>
+          </h3>
+          <ul id="risk-list" class="space-y-3 text-sm text-gray-700 dark:text-gray-300 list-disc pl-4 marker:text-orange-500"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: PESTEL -->
+    <section id="section-2" class="scroll-mt-24">
+      <h2 id="pestel-title" class="text-2xl md:text-3xl font-bold mb-8 pl-4 border-l-4 border-red-600 dark:border-red-500"></h2>
+      <div id="pestel-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- PESTEL items will be injected here -->
+      </div>
+    </section>
+
+    <!-- Section 3: Value Chain & Competitors -->
+    <section id="section-3" class="scroll-mt-24">
+       <h2 id="comp-section-title" class="text-2xl md:text-3xl font-bold mb-8 pl-4 border-l-4 border-red-600 dark:border-red-500"></h2>
+      
+      <!-- Value Chain Diagram Container -->
+      <div id="vc-diagram-container"></div>
+
+      <div class="bg-gray-100 dark:bg-gray-800/50 rounded-2xl p-6 mb-8 flex flex-col md:flex-row gap-6 transition-colors">
+        <div class="flex-1 bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+          <h4 id="vc-up-title" class="font-bold text-lg mb-2 text-blue-700 dark:text-blue-400"></h4>
+          <p id="vc-up-desc" class="text-gray-600 dark:text-gray-400"></p>
+        </div>
+        <div class="flex-1 bg-white dark:bg-gray-800 p-5 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+          <h4 id="vc-down-title" class="font-bold text-lg mb-2 text-green-700 dark:text-green-400"></h4>
+          <p id="vc-down-desc" class="text-gray-600 dark:text-gray-400"></p>
+        </div>
+      </div>
+
+      <h3 id="comp-title" class="text-xl font-bold mb-4"></h3>
+      
+      <!-- Competitor Matrix Container -->
+      <div id="matrix-diagram-container"></div>
+
+      <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-gray-50 dark:bg-gray-700">
+              <th id="th-comp" class="p-4 font-semibold">Competitor</th>
+              <th id="th-mc" class="p-4 font-semibold">Market Commonality</th>
+              <th id="th-rs" class="p-4 font-semibold">Resource Similarity</th>
+              <th id="th-threat" class="p-4 font-semibold">Threat Assessment</th>
+            </tr>
+          </thead>
+          <tbody id="comp-tbody" class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+            <!-- Competitor rows will be injected here -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 4: Industry Forces Analysis -->
+    <section id="section-4" class="scroll-mt-24">
+      <h2 id="ind-title" class="text-2xl md:text-3xl font-bold mb-8 pl-4 border-l-4 border-red-600 dark:border-red-500"></h2>
+      <div id="ind-forces" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Industry forces will be injected here -->
+      </div>
+    </section>
+
+    <!-- Section 5: Industry Life Cycle -->
+    <section id="section-5" class="scroll-mt-24">
+      <h2 id="ind-lc-title" class="text-2xl md:text-3xl font-bold mb-8 pl-4 border-l-4 border-red-600 dark:border-red-500"></h2>
+      
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+        <!-- Lifecycle Diagram Container -->
+        <div id="lifecycle-diagram-container" class="w-full"></div>
+
+        <div id="ind-lc-timeline" class="relative border-l-2 border-gray-200 dark:border-gray-700 ml-4 pb-4">
+          <!-- Lifecycle timeline will be injected here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Strategic 4Ps -->
+    <section id="section-6" class="scroll-mt-24">
+      <div class="bg-gray-900 dark:bg-gray-800 rounded-3xl p-8 md:p-12 text-white shadow-xl relative overflow-hidden group">
+        <div class="absolute top-0 right-0 -mt-10 -mr-10 text-gray-800/50 dark:text-gray-700/50 transition-transform duration-700 group-hover:scale-110 group-hover:rotate-12">
+          <i data-lucide="shield-alert" style="width: 200px; height: 200px;"></i>
+        </div>
+        <h2 id="strat-title" class="text-2xl md:text-3xl font-bold mb-8 relative z-10"></h2>
+        <div id="strat-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
+          <!-- Strategy items will be injected here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: References -->
+    <section id="section-7" class="scroll-mt-24">
+      <h2 id="ref-title" class="text-2xl md:text-3xl font-bold mb-8 pl-4 border-l-4 border-red-600 dark:border-red-500"></h2>
+      <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100 dark:border-gray-700 transition-colors">
+        <div id="ref-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <!-- References will be injected here -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-8 mt-12 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6 text-sm text-gray-500 dark:text-gray-400">
+      <div class="flex flex-col gap-2">
+        <div id="footer-version" class="font-medium"></div>
+      </div>
+      <div class="flex items-center gap-2 font-medium bg-gray-100 dark:bg-gray-700 px-4 py-2 rounded-lg">
+        <i data-lucide="users" class="w-4 h-4 text-red-600 dark:text-red-400"></i>
+        <span id="footer-members"></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- BACK TO TOP BUTTON -->
+  <button id="back-to-top" onclick="scrollTopFn()" class="opacity-0 invisible fixed bottom-6 right-6 p-3 rounded-full bg-red-600 text-white shadow-lg hover:bg-red-700 hover:-translate-y-1 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-red-300 dark:focus:ring-red-900" aria-label="Back to top">
+    <i data-lucide="chevron-up" class="w-6 h-6"></i>
+  </button>
+
+  <script>
+    // --- DATA DICTIONARY (Bilingual Synthesized Content) ---
+    const data = {
+      en: {
+        header: { title: "Toyota Strategic Analysis" },
+        menuTitle: "Menu",
+        menu: ["Overview", "Internal View & Risks", "PESTEL Analysis", "Value Chain & Rivals", "Industry Forces", "Industry Life Cycle", "Strategic 4Ps", "References"],
+        buttons: { 
+          learn: "Official Website"
+        },
+        footer: { version: "Version 1.0.0 © 2026 NCNU IB.", members: "Group 6: Meggie, Corrine, Kimo, Cindy, Ruyi, Ann" },
+        diagrams: { 
+          suppliers: "Suppliers", dealers: "Dealers/Distributors", prod: "Production", sales: "Sales", afterSales: "After-Sales Services", 
+          x: "Market Commonality", y: "Resource Similarity", 
+          intro: "INTRODUCTION", growth: "GROWTH", maturity: "MATURITY", decline: "DECLINE",
+          hq: "High Threat Zone", lq: "Low Threat Zone",
+          safety: "Safety & Peace of Mind", enriching: "Enriching Lives of People"
+        },
+        overview: {
+          title: "Corporate Scope & Importance",
+          content: "Toyota Motor Corporation remains a cornerstone of the global automotive industry. Facing rapid transformation, Toyota maintains profitability through traditional internal combustion engines (ICE) and hybrid electric vehicles (HEV), while actively pursuing multiple electrification pathways (PHEV, BEV, FCEV). This study analyzes the entire corporate group, recognizing that its deeply integrated operations—from hardware to software-defined mobility ecosystems—require a holistic view rather than a fragmented product-level analysis."
+        },
+        internalView: {
+          title: "Corporate Self-Assessment & Risks",
+          oppTitle: "Opportunities",
+          threatTitle: "External Threats",
+          riskTitle: "Operational Risks",
+          opps: [
+            "<b>CASE & SDV:</b> Shifting to a mobility service ecosystem via Woven by Toyota and open innovation (Uber, SoftBank).",
+            "<b>Multi-Pathway Strategy:</b> Developing HEV, PHEV, BEV, and FCEV; targeting solid-state batteries by 2027 and 3.5M BEVs by 2030.",
+            "<b>Social Integration:</b> Upgrading to a 'social system integrator' via Woven City (testing AI & autonomous driving).",
+            "<b>Digital Transformation (DX):</b> Utilizing Digital Twins and TNGA to reduce R&D costs by ~25%."
+          ],
+          threats: [
+            "<b>Cross-Sector Entrants:</b> Tech giants transforming traditional rivalry into 'ecosystem competition'.",
+            "<b>Strict Regulations:</b> Increasing compliance costs due to global ZEV mandates and carbon taxes.",
+            "<b>Market Shifts:</b> Decreasing auto demand in mature markets due to aging and urbanization.",
+            "<b>Disaster Risks:</b> Climate change and geopolitics threatening global production and logistics."
+          ],
+          risks: [
+            "<b>Market & Pricing:</b> High demand volatility and intense price wars.",
+            "<b>Supply Chain:</b> Heavy reliance on semiconductors and critical battery materials.",
+            "<b>Financial:</b> Vulnerability to exchange rate (JPY/USD) and interest rate fluctuations.",
+            "<b>Cybersecurity & Legal:</b> Rising threat of data leaks in SDVs, plus risks of safety recalls and lawsuits.",
+            "<b>Talent Acquisition:</b> The challenge of recruiting and retaining AI/software engineering experts."
+          ]
+        },
+        pestel: {
+          title: "Macro Environment (PESTEL)",
+          items: [
+            { icon: 'globe', name: "Political & Legal", desc: "Intense pressure from global electrification mandates (EU, US, China) forcing accelerated transition from HEVs to pure BEVs, increasing compliance costs." },
+            { icon: 'trending-up', name: "Economic", desc: "Cost structure reshaping due to volatile battery material prices and supply chain instability. High CAPEX required for R&D dilutes traditional lean manufacturing advantages." },
+            { icon: 'cpu', name: "Technological", desc: "A paradigm shift toward Software-Defined Vehicles (SDV). Toyota's 'multi-pathway' strategy mitigates single-tech failure risk but disperses resources compared to pure EV competitors." }
+          ]
+        },
+        competitors: {
+          title: "Value Chain & Competitor Analysis",
+          vcUp: "Upstream (Suppliers)",
+          vcUpDesc: "Aichi Steel (Materials), Aisin (Transmissions/Brakes). Highly integrated Keiretsu.",
+          vcDown: "Downstream (Partners)",
+          vcDownDesc: "Toyota Financial Services (Cash Cow) & Global Dealerships.",
+          compTitle: "Competitor Matrix",
+          thComp: "Competitor", thMc: "Market Commonality", thRs: "Resource Similarity", thThreat: "Threat Assessment",
+          compItems: [
+            { name: "VW Group", overlap: "High", similarity: "High", threat: "Critical. Global scale competition with massive R&D spending." },
+            { name: "BYD", overlap: "Mid-High", similarity: "Medium", threat: "Rising fast. Dominates EV cost structure via vertical integration." },
+            { name: "Tesla", overlap: "Medium", similarity: "Low", threat: "High tech threat. Leads in Software, FSD, and ecosystem disruption." },
+            { name: "Hyundai-Kia", overlap: "High", similarity: "Mid-High", threat: "Aggressive EV transition in the US & Southeast Asia." }
+          ]
+        },
+        industry: {
+          title: "Industry Five Forces",
+          lifecycleTitle: "Industry Life Cycle",
+          forces: [
+            { name: "Existing Rivalry", level: "Extreme (95/100)", desc: "Zero-sum game among top 5 OEMs. Intense price wars and high exit barriers drive overcapacity." },
+            { name: "Threat of New Entrants", level: "High (85/100)", desc: "Software-Defined Vehicles lower hardware barriers. Tech giants (Xiaomi, Huawei) are entering with massive ecosystems." },
+            { name: "Buyer Power", level: "Medium-High", desc: "Low brand loyalty; consumers prioritize cost-performance and smart features." }
+          ],
+          lifecycle: [
+            { phase: "Introduction", product: "SDV & Woven City", desc: "Heavy R&D investment for future mobility." },
+            { phase: "Growth", product: "BEV", desc: "Rapid capacity expansion facing fierce market competition." },
+            { phase: "Maturity", product: "HEV", desc: "The 'Cash Cow' providing stable revenue for transition." },
+            { phase: "Decline", product: "ICE (Gasoline)", desc: "Phasing out under global carbon neutrality goals." }
+          ]
+        },
+        strategy: {
+          title: "Strategic 4Ps Assessment",
+          items: [
+            { name: "Position", desc: "Transforming from a traditional automaker to a comprehensive 'Mobility Service Integrator'." },
+            { name: "Priority", desc: "Accelerating electrification, solid-state battery R&D, and digital transformation (DX) for cost reduction." },
+            { name: "Posture", desc: "Open innovation, multi-pathway technology approach, and cross-industry collaboration (e.g., SoftBank, Uber)." },
+            { name: "Profit Potential", desc: "Sustaining cash flow via HEVs to fund the BEV/SDV transition, utilizing DX to recover pricing power." }
+          ]
+        },
+        references: {
+          title: "References & Data Sources",
+          categories: [
+            {
+              name: "Corporate Reports",
+              icon: "book-open",
+              links: [
+                { text: "Toyota Integrated Reports (2021-2025)", url: "https://global.toyota/en/ir/library/annual/" },
+                { text: "Toyota Financial Summary FY2026 Q3", url: "https://global.toyota/en/ir/library/earnings/" },
+                { text: "Toyota Sustainability & Compliance", url: "https://www.toyota-europe.com/sustainability/compliance" }
+              ]
+            },
+            {
+              name: "Competitor Analysis",
+              icon: "bar-chart-2",
+              links: [
+                { text: "VW Group Annual Report 2024", url: "https://annualreport2024.volkswagen-group.com/" },
+                { text: "Tesla Q4 & Full Year 2024 Update", url: "https://digitalassets.tesla.com/tesla-contents/image/upload/IR/TSLA-Q4-2024-Update.pdf" },
+                { text: "BYD 2024 Annual Report", url: "https://www.bydglobal.com/cn/en/BYD_ENInvestor/InvestorAnnals_mob.html" },
+                { text: "Hyundai & GM 2024 Global Sales", url: "https://investor.gm.com/news-releases/" }
+              ]
+            },
+            {
+              name: "Industry & Market Research",
+              icon: "globe",
+              links: [
+                { text: "OICA Production Statistics 2023-2024", url: "https://www.oica.net/category/production-statistics/" },
+                { text: "McKinsey: Mobility Consumer Pulse 2024", url: "https://www.mckinsey.com/industries/automotive-and-assembly/our-insights" },
+                { text: "Huawei & Xiaomi EV Tech Papers", url: "https://www.huawei.com/en/giv/intelligent-automotive-solution-2030" }
+              ]
+            }
+          ]
+        }
+      },
+      zh: {
+        header: { title: "豐田策略環境分析" },
+        menuTitle: "導覽選單",
+        menu: ["專案概述", "企業自我評估與風險", "總體環境 (PESTEL)", "價值鏈與競爭者", "五力分析", "產業生命週期", "策略 4P 分析", "參考文獻"],
+        buttons: { 
+          learn: "官方網站"
+        },
+        footer: { version: "版本 1.0.0 © 2026 暨大國企", members: "第六組: 李采妤, 江禹萱, 劉斯圓, 游聿慈, 許茹詒, 劉子熏" },
+        diagrams: { 
+          suppliers: "供應商", dealers: "經銷商", prod: "生產", sales: "銷售", afterSales: "售後服務", 
+          x: "市場共同性", y: "資源相似性", 
+          intro: "導入期", growth: "成長期", maturity: "成熟期", decline: "衰退期",
+          hq: "高威脅區", lq: "低威脅區",
+          safety: "安全與安心", enriching: "豐富人們的生活"
+        },
+        overview: {
+          title: "研究範疇與企業重要性",
+          content: "在全球汽車產業變革中，Toyota（豐田）持續扮演關鍵領導角色。本研究界定以「集團整體」為分析層級，因其產品線涵蓋燃油、油電、純電及氫能，各事業體資源緊密連動。若僅分析單一產品將低估其跨部門綜效。豐田將產業變革視為轉型「移動出行公司」的契機，透過完整全球佈局與精實生產，展現高度的環境適應力與長期發展潛力。"
+        },
+        internalView: {
+          title: "企業自我評估與經營風險",
+          oppTitle: "外部環境 —— 機會",
+          threatTitle: "外部環境 —— 威脅",
+          riskTitle: "主要經營風險",
+          opps: [
+            "<b>CASE與軟體定義汽車(SDV)：</b>透過 Woven by Toyota 開發專屬軟體平台，跨界合作(Uber, SoftBank)發展生態系。",
+            "<b>多樣化能源路徑：</b>不依賴單一技術(HEV/PHEV/BEV/FCEV)，預期推動全固態電池商用，2030年BEV銷350萬輛。",
+            "<b>社會系統整合：</b>透過 Woven City 測試自動駕駛與AI，定位從製造商升級為「社會系統整合者」。",
+            "<b>數位轉型(DX)：</b>透過 TNGA 與數位雙生技術，達成研發與生產成本降低約 25%。"
+          ],
+          threats: [
+            "<b>新競爭對手跨界：</b>科技公司與新創進入，競爭從傳統車廠轉變為「生態系競爭」。",
+            "<b>法規日益嚴苛：</b>全球 ZEV 法規與碳稅政策趨嚴，合規成本大幅上升。",
+            "<b>社會結構變遷：</b>成熟市場(如日本)面臨人口老化與都市化，導致傳統購車需求下降。",
+            "<b>氣候與地緣風險：</b>極端氣候與地緣政治衝突干擾供應鏈物流與營運穩定性。"
+          ],
+          risks: [
+            "<b>市場與產業風險：</b>汽車需求波動大，且面臨激烈的市場價格戰威脅。",
+            "<b>供應鏈風險：</b>高度依賴全球供應鏈，特別是半導體與關鍵電池原物料。",
+            "<b>財務風險：</b>高度受制於匯率(如日圓對美元)與利率的劇烈波動。",
+            "<b>資安與合規風險：</b>SDV 帶來網路攻擊與資料外洩風險；另有車輛安全召回與環保法規訴訟風險。",
+            "<b>人才招募挑戰：</b>招募與留住具備 AI 與軟體工程等新技能的高素質人才成為關鍵挑戰。"
+          ]
+        },
+        pestel: {
+          title: "總體環境分析 (關鍵 PESTEL)",
+          items: [
+            { icon: 'globe', name: "政治與法規 (Political & Legal)", desc: "各國禁售燃油車政策與嚴苛碳排標準，迫使豐田既有優勢（HEV）面臨邊緣化風險，必須加速純電動車轉型以符法規。" },
+            { icon: 'trending-up', name: "經濟環境 (Economic)", desc: "電動化重塑成本結構。電池原料價格波動與高額研發資本支出，削弱了豐田傳統精實生產的成本絕對優勢。" },
+            { icon: 'cpu', name: "科技創新 (Technological)", desc: "軟體定義汽車(SDV)的典範轉移。豐田採「多路徑技術策略」，雖分散單一技術失敗風險，但資源分散也導致純電轉型速度備受考驗。" }
+          ]
+        },
+        competitors: {
+          title: "產業價值鏈與競爭者分析",
+          vcUp: "上游 (供應鏈與研發)",
+          vcUpDesc: "愛知製鋼(原料)、Aisin(關鍵零件)。具備高度掌控力的 Keiretsu 體系。",
+          vcDown: "下游 (通路與服務)",
+          vcDownDesc: "TOYOTA 金融服務(高利潤現金牛)及全球經銷商網路。",
+          compTitle: "競爭者矩陣分析",
+          thComp: "競爭者", thMc: "市場共同性", thRs: "資源相似性", thThreat: "威脅程度評估",
+          compItems: [
+            { name: "VW Group (福斯)", overlap: "高", similarity: "高", threat: "最高。全球範圍全面競爭，研發支出業界第一。" },
+            { name: "BYD (比亞迪)", overlap: "中高", similarity: "中", threat: "急遽上升。憑藉電池垂直整合與成本優勢發起全球價格戰。" },
+            { name: "Tesla (特斯拉)", overlap: "中", similarity: "低", threat: "中高。軟體定義汽車與自動駕駛生態系的破壞性創新。" },
+            { name: "Hyundai-Kia (現代)", overlap: "高", similarity: "中高", threat: "高。在北美與新興市場的 EV 轉型與銷量快速追趕。" }
+          ]
+        },
+        industry: {
+          title: "產業五力分析",
+          lifecycleTitle: "產業生命週期分析",
+          forces: [
+            { name: "現有競爭者", level: "極高 (95/100)", desc: "市場集中度高(前五大佔50%)，轉為零和博弈。高退場障礙加劇削價競爭。" },
+            { name: "潛在進入者", level: "高 (85/100)", desc: "SDV 降低硬體製造門檻。科技巨頭(小米、華為)挾帶強大軟硬體生態系跨界造車。" },
+            { name: "購買者議價力", level: "中高 (75/100)", desc: "資訊透明，消費者品牌忠誠度下降，轉向重視性價比與智慧化體驗。" }
+          ],
+          lifecycleTitle: "事業群生命週期現況",
+          lifecycle: [
+            { phase: "導入期 (Introduction)", product: "SDV 與 Woven City", desc: "大量投入研發資金階段，旨在為長期社會移動競爭力奠基。" },
+            { phase: "成長期 (Growth)", product: "純電動車 (BEV)", desc: "市佔率急遽擴張階段，目標2030年達350萬台，面臨激烈紅海競爭。" },
+            { phase: "成熟期 (Maturity)", product: "混合動力車 (HEV)", desc: "集團超級現金牛(Cash Cow)，貢獻最穩定現金流與高利潤率。" },
+            { phase: "衰退期 (Decline)", product: "傳統燃油車 (ICE)", desc: "長遠戰略將逐步縮減比例，市場規模進入萎縮階段。" }
+          ]
+        },
+        strategy: {
+          title: "策略 4P 總結",
+          items: [
+            { name: "定位 (Position)", desc: "從傳統硬體製造商轉型為全方位的「移動服務整合者」與社會系統連結者。" },
+            { name: "優先 (Priority)", desc: "加速電動化量產、固態電池研發，並落實數位轉型(DX)以降低25%研發與生產成本。" },
+            { name: "姿態 (Posture)", desc: "維持多路徑彈性，並採取開放式創新與科技業結盟(如Uber, SoftBank)應對生態系競爭。" },
+            { name: "利潤 (Profit Potential)", desc: "短期依賴 HEV 支撐轉型資金，長期期望透過數位服務(MaaS)及新一代電池技術奪回溢價優勢。" }
+          ]
+        },
+        references: {
+          title: "參考資料與數據來源",
+          categories: [
+            {
+              name: "企業財報與永續報告",
+              icon: "book-open",
+              links: [
+                { text: "豐田年度整合報告 (2021-2025)", url: "https://global.toyota/en/ir/library/annual/" },
+                { text: "豐田 FY2026 Q3 財務摘要", url: "https://global.toyota/en/ir/library/earnings/" },
+                { text: "豐田永續發展與合規聲明", url: "https://www.toyota-europe.com/sustainability/compliance" }
+              ]
+            },
+            {
+              name: "競爭者營運數據",
+              icon: "bar-chart-2",
+              links: [
+                { text: "福斯集團 (VW) 2024 年度報告", url: "https://annualreport2024.volkswagen-group.com/" },
+                { text: "特斯拉 (Tesla) 2024 Q4 與全年度更新", url: "https://digitalassets.tesla.com/tesla-contents/image/upload/IR/TSLA-Q4-2024-Update.pdf" },
+                { text: "比亞迪 (BYD) 2024 年度報告", url: "https://www.bydglobal.com/cn/en/BYD_ENInvestor/InvestorAnnals_mob.html" },
+                { text: "現代與通用汽車 2024 銷售數據", url: "https://investor.gm.com/news-releases/" }
+              ]
+            },
+            {
+              name: "產業數據與趨勢研究",
+              icon: "globe",
+              links: [
+                { text: "OICA 全球汽車產銷統計 (2023-2024)", url: "https://www.oica.net/category/production-statistics/" },
+                { text: "麥肯錫：2024 未來移動消費者脈動", url: "https://www.mckinsey.com/industries/automotive-and-assembly/our-insights" },
+                { text: "華為與小米智慧汽車技術白皮書", url: "https://www.huawei.com/en/giv/intelligent-automotive-solution-2030" }
+              ]
+            }
+          ]
+        }
+      }
+    };
+
+    // --- STATE VARIABLES ---
+    let lang = 'en';
+    let theme = 'light';
+    let menuOpen = false;
+
+    // --- CORE FUNCTIONS ---
+    function updateUI() {
+      const t = data[lang];
+      
+      // Header & Buttons
+      document.getElementById('header-title').innerText = t.header.title;
+      document.getElementById('lang-text').innerText = lang === 'en' ? '中文' : 'EN';
+      
+      // Interactive Buttons & Links
+      document.getElementById('btn-learn').innerText = t.buttons.learn;
+      
+      // Menu Items
+      document.getElementById('menu-title').innerText = t.menuTitle;
+      const menuContainer = document.getElementById('mobile-menu');
+      menuContainer.innerHTML = t.menu.map((item, idx) => `
+        <button onclick="scrollToSection(${idx})" class="text-left px-4 py-3 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 font-medium transition-all hover:translate-x-1">
+          ${item}
+        </button>
+      `).join('');
+
+      // 0. Overview
+      document.getElementById('overview-title').innerText = t.overview.title;
+      document.getElementById('overview-content').innerText = t.overview.content;
+
+      // 1. Internal View & Risks
+      document.getElementById('internal-title').innerText = t.internalView.title;
+      document.getElementById('opp-title').innerText = t.internalView.oppTitle;
+      document.getElementById('threat-title').innerText = t.internalView.threatTitle;
+      document.getElementById('risk-title').innerText = t.internalView.riskTitle;
+      
+      document.getElementById('opp-list').innerHTML = t.internalView.opps.map(item => `<li>${item}</li>`).join('');
+      document.getElementById('threat-list').innerHTML = t.internalView.threats.map(item => `<li>${item}</li>`).join('');
+      document.getElementById('risk-list').innerHTML = t.internalView.risks.map(item => `<li>${item}</li>`).join('');
+
+      // 2. PESTEL
+      document.getElementById('pestel-title').innerText = t.pestel.title;
+      document.getElementById('pestel-grid').innerHTML = t.pestel.items.map(item => `
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+          <div class="w-12 h-12 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-xl flex items-center justify-center mb-4 transition-colors">
+            <i data-lucide="${item.icon}"></i>
+          </div>
+          <h3 class="text-xl font-bold mb-3 text-gray-900 dark:text-white">${item.name}</h3>
+          <p class="text-gray-600 dark:text-gray-400 leading-relaxed">${item.desc}</p>
+        </div>
+      `).join('');
+
+      // 3. Competitors
+      document.getElementById('comp-section-title').innerText = t.competitors.title;
+      
+      // Inject Value Chain Diagram
+      document.getElementById('vc-diagram-container').innerHTML = `
+        <div class="flex flex-col items-center w-full my-8 text-xs sm:text-sm md:text-base bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md transition-shadow">
+          <div class="flex justify-between w-full text-blue-600 dark:text-blue-400 font-bold mb-6 px-2 sm:px-8">
+            <span>${t.diagrams.safety}</span>
+            <span>${t.diagrams.enriching}</span>
+          </div>
+          <div class="flex items-center justify-between w-full bg-gray-50 dark:bg-gray-750 rounded-full p-2 relative shadow-inner">
+            <div class="flex-1 text-center font-bold text-gray-500 dark:text-gray-400 z-10">${t.diagrams.suppliers}</div>
+            <div class="flex items-center justify-center bg-red-600 text-white font-black text-lg sm:text-xl py-3 px-6 sm:px-10 rounded-full shadow-lg z-20 mx-2 sm:mx-4 border-4 border-white dark:border-gray-800 hover:scale-105 transition-transform cursor-default">TOYOTA</div>
+            <div class="flex-1 text-center font-bold text-gray-500 dark:text-gray-400 z-10">${t.diagrams.dealers}</div>
+          </div>
+          <div class="flex justify-between w-full mt-6 text-gray-600 dark:text-gray-300 font-medium px-4 sm:px-12 relative gap-2">
+            <div class="flex-1 text-center border-t-4 border-blue-200 dark:border-blue-800 pt-2 transition-colors hover:border-blue-500">${t.diagrams.prod}</div>
+            <div class="flex-1 text-center border-t-4 border-blue-400 dark:border-blue-600 pt-2 transition-colors hover:border-blue-500">${t.diagrams.sales}</div>
+            <div class="flex-1 text-center border-t-4 border-blue-600 dark:border-blue-400 pt-2 transition-colors hover:border-blue-500">${t.diagrams.afterSales}</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('vc-up-title').innerText = t.competitors.vcUp;
+      document.getElementById('vc-up-desc').innerText = t.competitors.vcUpDesc;
+      document.getElementById('vc-down-title').innerText = t.competitors.vcDown;
+      document.getElementById('vc-down-desc').innerText = t.competitors.vcDownDesc;
+      document.getElementById('comp-title').innerText = t.competitors.compTitle;
+      
+      document.getElementById('th-comp').innerText = t.competitors.thComp;
+      document.getElementById('th-mc').innerText = t.competitors.thMc;
+      document.getElementById('th-rs').innerText = t.competitors.thRs;
+      document.getElementById('th-threat').innerText = t.competitors.thThreat;
+      
+      // Inject Competitor Matrix
+      document.getElementById('matrix-diagram-container').innerHTML = `
+        <div class="relative w-full aspect-[4/3] md:aspect-[2/1] bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 mb-8 font-sans text-xs sm:text-sm p-8 sm:p-10 pt-12 hover:shadow-md transition-shadow">
+          <!-- Axis Bounds -->
+          <div class="absolute top-12 bottom-8 left-8 sm:left-10 right-8 sm:right-10 border-l-2 border-b-2 border-gray-300 dark:border-gray-600">
+            <!-- Axis Labels -->
+            <div class="absolute -bottom-6 right-0 text-gray-500 dark:text-gray-400 font-bold whitespace-nowrap">${t.diagrams.x} ➔</div>
+            <div class="absolute -top-8 -left-3 text-gray-500 dark:text-gray-400 font-bold whitespace-nowrap">↑ ${t.diagrams.y}</div>
+            
+            <!-- Quadrants -->
+            <div class="absolute inset-0 grid grid-cols-2 grid-rows-2 opacity-60">
+              <div class="border-r border-b border-gray-200 dark:border-gray-700 flex items-start justify-center p-2 text-gray-400 transition-colors hover:bg-gray-50 dark:hover:bg-gray-750"></div>
+              <div class="bg-red-50 dark:bg-red-900/20 border-b border-gray-200 dark:border-gray-700 flex items-start justify-center p-2 text-red-500 font-bold tracking-wider rounded-tr-lg transition-colors hover:bg-red-100 dark:hover:bg-red-900/40">${t.diagrams.hq}</div>
+              <div class="border-r border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 flex items-end justify-center p-2 text-gray-400 font-bold tracking-wider rounded-bl-lg transition-colors hover:bg-gray-100 dark:hover:bg-gray-800">${t.diagrams.lq}</div>
+              <div class="flex items-end justify-center p-2 text-yellow-500 transition-colors hover:bg-yellow-50 dark:hover:bg-yellow-900/20"></div>
+            </div>
+
+            <!-- Bubbles (positioned relative to chart area) -->
+            <div class="absolute w-16 h-16 sm:w-20 sm:h-20 bg-red-100 dark:bg-red-800 text-red-700 dark:text-red-100 rounded-full flex items-center justify-center font-bold shadow-md border border-red-300 dark:border-red-600 transition-transform hover:scale-110 cursor-pointer" style="left: 75%; bottom: 65%; transform: translate(-50%, 50%);">VW</div>
+            <div class="absolute w-14 h-14 sm:w-16 sm:h-16 bg-blue-500 text-white rounded-full flex items-center justify-center font-black shadow-lg border-2 border-white dark:border-gray-800 z-10 transition-transform hover:scale-125 cursor-pointer" style="left: 45%; bottom: 55%; transform: translate(-50%, 50%);">TOYOTA</div>
+            <div class="absolute w-12 h-12 sm:w-14 sm:h-14 bg-yellow-100 dark:bg-yellow-800 text-yellow-700 dark:text-yellow-100 rounded-full flex items-center justify-center font-bold shadow-md border border-yellow-300 dark:border-yellow-600 transition-transform hover:scale-110 cursor-pointer" style="left: 80%; bottom: 15%; transform: translate(-50%, 50%);">BYD</div>
+            <div class="absolute w-12 h-12 sm:w-14 sm:h-14 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-full flex items-center justify-center font-bold shadow-md border border-gray-300 dark:border-gray-500 transition-transform hover:scale-110 cursor-pointer" style="left: 60%; bottom: 25%; transform: translate(-50%, 50%);">Tesla</div>
+            <div class="absolute w-10 h-10 sm:w-12 sm:h-12 bg-pink-100 dark:bg-pink-900 text-pink-700 dark:text-pink-100 rounded-full flex items-center justify-center font-bold shadow-md border border-pink-300 dark:border-pink-700 transition-transform hover:scale-110 cursor-pointer" style="left: 35%; bottom: 70%; transform: translate(-50%, 50%);">Honda</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('comp-tbody').innerHTML = t.competitors.compItems.map(c => `
+        <tr class="hover:bg-red-50 dark:hover:bg-gray-750 transition-colors group cursor-default">
+          <td class="p-4 font-bold text-red-600 dark:text-red-400 group-hover:text-red-700 dark:group-hover:text-red-300">${c.name}</td>
+          <td class="p-4"><span class="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 px-2 py-1 rounded text-sm">${c.overlap}</span></td>
+          <td class="p-4"><span class="bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 px-2 py-1 rounded text-sm">${c.similarity}</span></td>
+          <td class="p-4 text-sm text-gray-700 dark:text-gray-300">${c.threat}</td>
+        </tr>
+      `).join('');
+
+      // 4. Industry Forces Analysis
+      document.getElementById('ind-title').innerText = t.industry.title;
+      document.getElementById('ind-forces').innerHTML = t.industry.forces.map(f => `
+        <div class="bg-white dark:bg-gray-800 border-l-4 border-gray-800 dark:border-gray-300 p-6 rounded-r-xl shadow-sm hover:-translate-y-1 hover:shadow-md transition-all duration-300 cursor-default h-full">
+          <div class="flex flex-col gap-2 mb-4">
+            <h4 class="font-bold text-lg text-gray-900 dark:text-white">${f.name}</h4>
+            <span class="text-xs font-bold bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300 px-2 py-1 rounded w-fit">${f.level}</span>
+          </div>
+          <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">${f.desc}</p>
+        </div>
+      `).join('');
+
+      // 5. Industry Life Cycle
+      document.getElementById('ind-lc-title').innerText = t.industry.lifecycleTitle;
+      
+      // Inject Lifecycle Curve Graphic
+      document.getElementById('lifecycle-diagram-container').innerHTML = `
+        <div class="w-full mb-8 lg:mb-0 relative bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md transition-shadow">
+          <svg viewBox="0 0 800 250" class="w-full h-auto drop-shadow-sm">
+            <defs>
+              <linearGradient id="grad1" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" style="stop-color:#fca5a5;stop-opacity:0.6" />
+                <stop offset="100%" style="stop-color:#fef2f2;stop-opacity:0.1" />
+              </linearGradient>
+            </defs>
+            <!-- Background Fill -->
+            <path d="M0,220 Q200,20 400,80 T800,220 L800,250 L0,250 Z" fill="url(#grad1)" class="dark:opacity-20 transition-opacity hover:opacity-80" />
+            <!-- Main Lifecycle Curve -->
+            <path d="M0,220 Q200,20 400,80 T800,220" fill="none" stroke="#dc2626" stroke-width="6" stroke-linecap="round" />
+            <!-- Product Extension Curve (Dashed) -->
+            <path d="M550,150 Q700,50 800,20" fill="none" stroke="#f97316" stroke-width="4" stroke-dasharray="8,8" />
+            
+            <!-- Phase Dividers -->
+            <line x1="200" y1="20" x2="200" y2="250" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4,4" class="dark:stroke-gray-600" />
+            <line x1="400" y1="20" x2="400" y2="250" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4,4" class="dark:stroke-gray-600" />
+            <line x1="600" y1="20" x2="600" y2="250" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4,4" class="dark:stroke-gray-600" />
+          </svg>
+          <!-- Text Overlays -->
+          <div class="absolute bottom-4 left-4 right-4 flex justify-between text-[10px] sm:text-xs md:text-sm font-bold text-gray-500 dark:text-gray-400">
+            <div class="w-1/4 text-center cursor-default hover:text-gray-900 dark:hover:text-white transition-colors">${t.diagrams.intro}</div>
+            <div class="w-1/4 text-center cursor-default hover:text-gray-900 dark:hover:text-white transition-colors">${t.diagrams.growth}</div>
+            <div class="w-1/4 text-center cursor-default hover:text-gray-900 dark:hover:text-white transition-colors">${t.diagrams.maturity}</div>
+            <div class="w-1/4 text-center cursor-default hover:text-gray-900 dark:hover:text-white transition-colors">${t.diagrams.decline}</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('ind-lc-timeline').innerHTML = t.industry.lifecycle.map(lc => `
+        <div class="relative pl-6 mb-6 group cursor-default">
+          <div class="absolute -left-2 top-1.5 w-4 h-4 rounded-full bg-red-600 dark:bg-red-500 border-4 border-white dark:border-gray-900 transition-transform group-hover:scale-125"></div>
+          <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 transition-all duration-300 group-hover:shadow-md group-hover:-translate-y-1 group-hover:border-red-200 dark:group-hover:border-red-800">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-300 transition-colors">${lc.phase}</span>
+            </div>
+            <h4 class="font-bold text-lg text-red-600 dark:text-red-400 mb-2">${lc.product}</h4>
+            <p class="text-sm text-gray-600 dark:text-gray-400">${lc.desc}</p>
+          </div>
+        </div>
+      `).join('');
+
+      // 6. Strategic 4Ps
+      document.getElementById('strat-title').innerText = t.strategy.title;
+      document.getElementById('strat-grid').innerHTML = t.strategy.items.map((item, idx) => `
+        <div class="bg-gray-800 dark:bg-gray-700 p-6 rounded-2xl border border-gray-700 dark:border-gray-600 hover:border-red-500 dark:hover:border-red-500 transition-colors duration-300 hover:bg-gray-700 dark:hover:bg-gray-600 cursor-default">
+          <div class="text-red-500 mb-2 font-black text-xl">P${idx + 1}</div>
+          <h3 class="font-bold text-lg mb-2 text-white">${item.name}</h3>
+          <p class="text-gray-300 text-sm leading-relaxed">${item.desc}</p>
+        </div>
+      `).join('');
+
+      // 7. References
+      document.getElementById('ref-title').innerText = t.references.title;
+      document.getElementById('ref-grid').innerHTML = t.references.categories.map(cat => `
+        <div>
+          <h3 class="font-bold text-lg mb-4 flex items-center gap-2 text-gray-900 dark:text-white">
+            <i data-lucide="${cat.icon}" class="w-5 h-5 text-red-600 dark:text-red-400"></i> ${cat.name}
+          </h3>
+          <ul class="space-y-3">
+            ${cat.links.map(link => `
+              <li>
+                <a href="${link.url}" target="_blank" class="text-sm text-gray-600 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors flex items-start gap-2 group">
+                  <i data-lucide="link" class="w-4 h-4 mt-0.5 shrink-0 group-hover:scale-110 transition-transform"></i> 
+                  <span class="leading-snug underline-offset-4 group-hover:underline">${link.text}</span>
+                </a>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `).join('');
+
+      // Footer
+      document.getElementById('footer-version').innerText = t.footer.version;
+      document.getElementById('footer-members').innerText = t.footer.members;
+
+      // Re-initialize Lucide Icons after innerHTML injection
+      lucide.createIcons();
+    }
+
+    // --- INTERACTION LOGIC ---
+    function toggleLang() {
+      lang = lang === 'en' ? 'zh' : 'en';
+      updateUI();
+    }
+
+    function toggleTheme() {
+      theme = theme === 'light' ? 'dark' : 'light';
+      const themeIcon = document.getElementById('theme-icon');
+      
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+        themeIcon.setAttribute('data-lucide', 'sun');
+      } else {
+        document.documentElement.classList.remove('dark');
+        themeIcon.setAttribute('data-lucide', 'moon');
+      }
+      lucide.createIcons();
+    }
+
+    function openMenu() {
+      document.getElementById('menu-overlay').classList.replace('opacity-0', 'opacity-100');
+      document.getElementById('menu-overlay').classList.replace('pointer-events-none', 'pointer-events-auto');
+      document.getElementById('sidebar').classList.replace('-translate-x-full', 'translate-x-0');
+    }
+
+    function closeMenu() {
+      document.getElementById('menu-overlay').classList.replace('opacity-100', 'opacity-0');
+      document.getElementById('menu-overlay').classList.replace('pointer-events-auto', 'pointer-events-none');
+      document.getElementById('sidebar').classList.replace('translate-x-0', '-translate-x-full');
+    }
+
+    function scrollToSection(index) {
+      closeMenu();
+      const element = document.getElementById(`section-${index}`);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function scrollTopFn() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- EVENT LISTENERS ---
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('back-to-top');
+      if (window.pageYOffset > 400) {
+        btn.classList.replace('opacity-0', 'opacity-100');
+        btn.classList.replace('invisible', 'visible');
+      } else {
+        btn.classList.replace('opacity-100', 'opacity-0');
+        btn.classList.replace('visible', 'invisible');
+      }
+    });
+
+    // --- INITIALIZATION ---
+    updateUI();
+  </script>
+</body>
+</html>

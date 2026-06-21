@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>奇鋐科技股份有限公司 (Asia Vital Components) - TP2</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        avc: '#002060', // 奇鋐深藍
+                        primary: '#2563eb',
+                        'primary-dark': '#1e40af',
+                        sensing: '#e0f2fe',     // 淺藍色
+                        seizing: '#ffedd5',     // 淡橘色
+                        transforming: '#f3e8ff' // 淡紫色
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700;900&display=swap');
+        
+        html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; font-family: 'Noto Sans TC', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Flip Cards (Square) */
+        .flip-card { background-color: transparent; perspective: 1000px; width: 100%; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; cursor: pointer; }
+        .flip-card:hover .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 1.5rem; display: flex; flex-direction: column; padding: 2rem; }
+        .flip-card-front { background: white; justify-content: center; align-items: center; border: 1px solid #e2e8f0; }
+        .dark .flip-card-front { background: #1e293b; border: 1px solid #334155; }
+        .flip-card-back { color: white; transform: rotateY(180deg); text-align: left; justify-content: flex-start; overflow-y: auto; }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        .anim-slide-up { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Vertical Text for Value Chain */
+        .vertical-rl { writing-mode: vertical-rl; text-orientation: mixed; }
+    </style>
+</head>
+<body class="font-sans antialiased text-gray-900 bg-gray-50 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300">
+
+    <div class="flex h-screen overflow-hidden w-full bg-gray-50 dark:bg-gray-900">
+        
+        <!-- 左側導覽列 Sidebar -->
+        <aside id="sidebar" class="flex-shrink-0 w-72 flex flex-col border-r bg-white border-gray-200 dark:bg-gray-800 dark:border-gray-700 h-full z-40 transition-all duration-300 ease-in-out overflow-hidden shadow-lg">
+            <!-- 乾淨無底色的左上角設計 -->
+            <div class="h-20 flex items-center justify-center px-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
+                <span class="font-black text-gray-700 dark:text-gray-300 tracking-widest text-lg">SMMC-EMI_G5_TP2</span>
+            </div>
+            <div class="flex-1 overflow-y-auto py-4 w-72">
+                <div id="menu-title" class="px-5 mb-3 text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest"></div>
+                <nav id="nav-container" class="space-y-1 px-3"></nav>
+            </div>
+        </aside>
+
+        <!-- 右側主內容區塊 Main Content -->
+        <main class="flex-1 flex flex-col h-full min-w-0 overflow-hidden relative transition-all duration-300 ease-in-out">
+            
+            <!-- 頂部標頭 Header -->
+            <header class="h-20 flex-shrink-0 flex items-center justify-between px-4 lg:px-8 border-b z-30 transition-colors duration-300 bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-800 shadow-sm">
+                <div class="flex items-center flex-1 min-w-0">
+                    <button onclick="toggleMenu()" class="mr-3 p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 block text-gray-600 dark:text-gray-300 transition-colors outline-none">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                    </button>
+                    
+                    <div class="flex flex-col sm:flex-row sm:items-center min-w-0 items-center w-full md:w-auto">
+                        <div class="bg-avc text-white px-4 py-1.5 font-black tracking-widest text-lg rounded-sm mr-4 shadow-md border border-blue-900 flex-shrink-0 hidden sm:block">AVC</div>
+                        <div class="text-center sm:text-left flex flex-col justify-center">
+                            <h1 id="site-title" class="text-base sm:text-lg lg:text-xl font-black text-gray-900 dark:text-white truncate tracking-tight"></h1>
+                            <p id="stock-code" class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-bold tracking-wide mt-0.5"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-2 sm:gap-4 flex-shrink-0 ml-2">
+                    <a id="link-btn" href="https://www.avc.co/zh-tw/" target="_blank" rel="noreferrer" class="flex items-center gap-2 px-3 sm:px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full font-bold transition-colors text-sm shadow-sm border border-gray-200 dark:border-gray-700">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+                        <span id="link-text" class="hidden sm:block"></span>
+                    </a>
+                    <button onclick="toggleLang()" class="flex items-center gap-2 px-3 py-2 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/40 dark:hover:bg-blue-800/60 text-blue-700 dark:text-blue-300 rounded-full font-bold transition-colors text-sm border border-blue-200 dark:border-blue-800 shadow-sm w-[80px] justify-center hover:scale-105 transform">
+                        <span id="lang-btn-text">EN</span>
+                    </button>
+                    <button onclick="toggleTheme()" class="p-2.5 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors shadow-sm border border-gray-200 dark:border-gray-700" id="theme-btn"></button>
+                </div>
+            </header>
+
+            <!-- 中間主內容區塊 -->
+            <div id="main-scroll" class="flex-1 overflow-y-auto scroll-smooth relative z-10">
+                <div class="max-w-[1500px] mx-auto px-4 sm:px-6 py-10 lg:px-12">
+                    
+                    <!-- 動態章節標題 -->
+                    <div class="mb-10 flex flex-col items-center relative z-20">
+                        <div class="inline-block px-4 py-1.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 font-bold text-sm tracking-widest mb-4 shadow-sm" id="chapter-label"></div>
+                        <h2 id="chapter-title" class="text-3xl lg:text-4xl font-black text-gray-900 dark:text-white tracking-tight text-center"></h2>
+                        <div class="w-24 h-1.5 bg-blue-600 dark:bg-blue-500 mx-auto mt-6 rounded-full shadow-sm"></div>
+                    </div>
+                    
+                    <!-- 內容渲染區塊 -->
+                    <div id="chapter-content" class="min-h-[50vh] relative z-10 flex flex-col"></div>
+
+                    <!-- 底部 上一章/下一章 按鈕 -->
+                    <div class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-800 flex justify-between items-center pb-12 relative z-20">
+                        <button onclick="prevChapter()" id="btn-prev" class="flex items-center px-6 py-3 rounded-full font-bold transition-all bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 shadow-sm hover:shadow-md border border-gray-200 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500">
+                            <svg width="18" height="18" class="mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                            <span id="text-prev"></span>
+                        </button>
+                        <button onclick="nextChapter()" id="btn-next" class="flex items-center px-6 py-3 rounded-full font-bold transition-all bg-blue-600 text-white shadow-md hover:bg-blue-700 hover:shadow-lg">
+                            <span id="text-next"></span>
+                            <svg width="18" height="18" class="ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- Icons Dictionary ---
+        const ic = {
+            check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+            cpu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>`,
+            layers: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>`,
+            users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+            factory: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/></svg>`,
+            link: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
+            globe: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+            zap: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+            hexagon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>`,
+            network: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg>`,
+            activity: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`,
+            target: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`,
+            trendingUp: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`,
+            share2: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
+            fileText: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`,
+            newspaper: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>`,
+            external: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`,
+            arrowRight: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`
+        };
+
+        // --- 全量雙語資料庫 (Bilingual Content Dictionary) ---
+        const dict = {
+            zh: {
+                siteTitle: "奇鋐科技股份有限公司",
+                stockCode: "(Asia Vital Components) - 股票代號: 3017",
+                nav: [
+                    "一、組織架構與沿革", "二、企業價值鏈與關鍵活動", "三、關鍵資源與收支分析", "四、核心能耐與互補性資產", 
+                    "五、關鍵夥伴", "六、動態能力", "七、參考資料"
+                ],
+                menu: "目錄", prev: "上一章", next: "下一章", linkText: "官網連結", langToggle: "EN",
+                clickTip: "🖱️ 點擊卡片翻轉查看詳細說明",
+                
+                ch0: {
+                    intro: "在競爭激烈的散熱市場，奇鋐透過領先的技術、垂直整合、穩定的客戶關係及產能擴張來建立其競爭優勢。",
+                    k1_t: "技術領先", k1_d: "液冷與 3D VC 技術建立技術壁壘，新進者難以縮短差距。",
+                    k2_t: "垂直整合", k2_d: "從零組件到系統組裝一站式服務，降成本、縮交期、控品質。",
+                    k3_t: "客戶關係", k3_d: "與 NVIDIA 及四大 CSP 緊密合作，獲高訂單能見度與研發參與權。",
+                    k4_t: "產能優勢", k4_d: "在越南大規模建廠擴產，具備足夠的韌性與產能彈性。",
+                    orgTitle: "組織架構與事業群 (BU + FU)",
+                    orgDesc: "奇鋐採用事業單位（BU）+ 功能部門（FU）混合模式，無明顯地理市場（GU）分部。",
+                    bu: "事業單位 (針對產品 VP)",
+                    bu_1: "各項產品事業部：", bu_1_d: "負責研發、設計、製造 (散熱、機箱、系統及周邊等)。",
+                    bu_2: "營銷事業處：", bu_2_d: "負責市場開發與銷售。",
+                    bu_adv: "優勢：專屬團隊負責，避免跨部門資源衝突，專人對接客戶達成快速決策。",
+                    fu: "功能部門 (控制全球品質)",
+                    fu_0: "涵蓋：中央品保處、財務會計處、人力資源處、資訊系統處、策略採購處。",
+                    fu_1: "中央品保：", fu_1_d: "品質測試與管理。",
+                    fu_2: "策略採購：", fu_2_d: "原物料統一採購。",
+                    fu_adv: "優勢：統一品質標準與成本控管，確保先進產品穩定交付給挑剔的全球客戶 (TA)。",
+                    gu_q: "為什麼沒有地理市場別 (GU)？",
+                    gu_a: "目標客群(TA)為全球高度集中的雲端服務與硬體大廠，產品具高度技術密集性與標準化。為確保產品組合(VP)全球一致性與技術領先，以產品線為核心由中央支撐，而非分散地理管理。"
+                },
+                ch1: {
+                    title: "企業價值鏈與關鍵活動",
+                    sup: "支援活動", pri: "主要活動",
+                    s1: "企業基礎設施", s1_d: "資本運作(大規模產能擴張)、集團協作(富世達綜效)",
+                    s2: "人力資源管理", s2_d: "優渥薪酬與持股激勵機制、全方位員工關照與安全網",
+                    s3: "技術發展", s3_d: "專利牆建構(液冷/3D VC)、協同設計平台",
+                    s4: "採購", s4_d: "關鍵零件自製化(風扇/模具)",
+                    p1: "進料後勤與採購", p1_l1: "關鍵組件自製化(風扇、水冷板)控管滲漏風險", p1_l2: "全球戰略物資佈局(銅/鋁)抵銷波動",
+                    p2: "生產營運與製造", p2_l1: "越南百億元大規模產能韌性", p2_l2: "全製程防滲漏整合工藝(零漏液擔保)", p2_l3: "高度垂直整合與一站式組裝",
+                    p3: "出貨後勤", p3_l1: "在地化交付(China+1)，對接ODM縮短交期", p3_l2: "高價值系統件的精密物流",
+                    p4: "行銷與銷售", p4_l1: "Spec-in 戰略(與NVIDIA/CSP共同設計)", p4_l2: "強調PUE提升的技術行銷",
+                    p5: "售後服務", p5_l1: "美/德/韓據點與全球倉儲支援", p5_l2: "即時技術支援與售後服務",
+                    
+                    vm_title: "商業模式價值轉化關係表",
+                    vm_desc: "奇鋐透過垂直整合與防漏工藝創造高品質保障，結合全球駐點與共同研發精準對接 AI 巨頭需求，最終將技術信任轉化為高單價的液冷與系統產品組合營收。",
+                    vm_c_elem_title: "核心元素",
+                    vm_c1_t: "價值創造", vm_c1_sub: "Value Creation", vm_c1_elem: "關鍵活動 (KA) + 關鍵資源", vm_c1_d: "透過「防滲漏全製程管理」與「越南百億自動化產能」，將 3D VC 與液冷技術實體化。", 
+                    vm_c1_rel: "<b>[活動驅動價值]：</b>垂直整合（KA）降低了小廠無法克服的漏水風險，使 VP 具備高可靠度。",
+                    vm_c1_how_t: "創造出 VP：", vm_c1_how_d: "生產出「不會漏液且能量產」的高階散熱系統。",
+                    
+                    vm_c2_t: "價值傳遞", vm_c2_sub: "Value Delivery", vm_c2_elem: "客戶關係 (CR) + 通路 (CH)", vm_c2_d: "透過與 NVIDIA/CSP 巨頭的「駐點共同設計」與「全球及時服務據點」進行深度對接。", 
+                    vm_c2_rel: "<b>[通路對準需求]：</b>共同研發（CR）確保創造出的 VP 符合次世代晶片規格，並透過全球據點（CH）及時交付。",
+                    vm_c2_how_t: "傳遞給 TA：", vm_c2_how_d: "將「高品質保障」的價值印記傳達給 CSP 與 ODM 大廠。",
+                    
+                    vm_c3_t: "價值獲取", vm_c3_sub: "Value Capture", vm_c3_elem: "營收模式 (RS)", vm_c3_d: "將技術信任轉化為產品組合營收：散熱 (54%)、機箱 (14%) 與系統組裝 (21%)。", 
+                    vm_c3_rel: "<b>[價值變現營收]：</b>當可靠度與交付能力獲得 TA 認可，VP 即轉化為高單價、高毛利的產品組合營收。",
+                    vm_c3_how_t: "實現於 RS：", vm_c3_how_d: "最終反映在 AI 伺服器水冷板與機櫃的訂單獲取。"
+                },
+                ch2: {
+                    title1: "資源與收支分析",
+                    ka: "關鍵活動 (KA)", kr: "關鍵資源 (KR)", desc: "說明",
+                    r1_ka: "液冷與氣冷研發", r1_kr: "3D VC、專利、高階人才(無形)", r1_d: "10年研發經驗，掌握核心專利。",
+                    r2_ka: "全球產能與量產", r2_kr: "越南/中國廠區、自動化(有形)", r2_d: "滿足AI客戶非中國產地與大規模需求。",
+                    r3_ka: "AI巨頭協同設計", r3_kr: "NVIDIA、CSP策略聯盟(無形)", r3_d: "早期規格制定，確保完美兼容 GB200。",
+                    r4_ka: "垂直整合生產管理", r4_kr: "財務資本、供應鏈系統(混合)", r4_d: "一條龍整合降低依賴，提高良率彈性。",
+                    cs_title: "成本結構 (CS)",
+                    cs_1: "原物料/電子零件：", cs_1_d: "銅、鋁金屬及風扇佔約 70-75%，受價格波動影響大。",
+                    cs_2: "建廠與折舊：", cs_2_d: "越南廠區大規模資本支出(土地、廠房)為主要固定成本。",
+                    cs_3: "R&D 與人事：", cs_3_d: "維持液冷次世代競爭力的研發經費與專業工程師薪資。",
+                    cs_4: "自動化維護：", cs_4_d: "達成95%良率的自動化組裝檢測設備維護費。",
+                    rs_title: "營收來源 (RS)",
+                    rs_1: "AI 伺服器散熱：", rs_1_d: "核心來源 (3D VC、液冷模組)，受惠AI浪潮毛利與比重攀升。",
+                    rs_2: "機殼與系統組裝：", rs_2_d: "提供周邊與機殼，提升客戶平均客單價 (ASP)。",
+                    rs_3: "通訊與 PC/NB：", rs_3_d: "傳統穩定營收，提供穩定現金流基礎。",
+                    rs_4: "轉投資 (富世達)：", rs_4_d: "折疊機轉軸/伺服器滑軌業外收益，增加多元性。",
+                    vrin_title: "VR-IN 特質",
+                    v1_t: "液冷與 3D VC 專利", v1_type: "無形資源", 
+                    v1_v: "解決2026 AI晶片(>1500W)高功耗，具極高價值。", v1_r: "掌握雙相液冷量產與整機水冷廠商極少。", v1_i: "流體力學與 TIM 需10年數據累積，難以模仿。", v1_n: "浸沒式成熟前，水冷板是唯一可商業化技術。",
+                    v2_t: "越南 V1-V12 基地", v2_type: "有形資源",
+                    v2_v: "符合美國 CSP「非中國產地」需求，免除關稅風險。", v2_r: "東協最大散熱生產集群，對手複製需2年以上。", v2_i: "龐大資本支出與在地政府關係壁壘。", v2_n: "超大規模垂直產能硬指標，零星代工廠無法替代。",
+                    v3_t: "NVIDIA 參考設計夥伴", v3_type: "無形資源",
+                    v3_v: "提早12-18個月獲設計圖，確保產品與GPU 100%兼容。", v3_r: "具備排他性(Exclusive)的獨家夥伴關係。", v3_i: "因果模糊性，長期累積的信任與溝通默契無法模仿。", v3_n: "策略同盟具專屬性，無法單靠削價競爭取代。"
+                },
+                ch3: {
+                    pp_title: "產品組合 (Product Portfolio)",
+                    pp_1: "散熱元件/液冷 58%", pp_2: "機箱產品 18%", pp_3: "系統及周邊 24%",
+                    pp_desc: "高附加值零件如 MCCP 微通道液冷板獲 NVIDIA GB200 近 50% 份額及 NVLink 托盤 100% 訂單。",
+                    cc_title: "核心能耐",
+                    cc_1: "一、垂直整合能力", cc_1_d: "建立從鋁擠、熱管、風扇到液冷模組的完整一條龍體系。有效簡化客戶供應鏈，在規格高度客製化下掌握成本、品質與交期，推動毛利率由 20% 升至 25.81%。",
+                    cc_2: "二、核心研發與綠色工藝", cc_2_d: "十年研發建立深厚專利。開發 MCCP (80-100微米) 處理3000W+熱量。同步具備「鰭片嵌合」等綠色免銲接工藝，液冷滲透率快速提升至 28%。",
+                    cc_3: "三、系統整合與客製化", cc_3_d: "整合自然、強制對流與液冷機制。具備設計、模擬到驗證一站式服務，參與 NVIDIA Rubin 平台開發，精準為伺服器、電動車等優化 TCO 總擁有成本。",
+                    ca_title: "互補性資產",
+                    ca_1: "基礎設施 (產能/設備)", ca_1_d: "越南8億美元基地與自動化機組，月產100萬組水冷板，具備難以短期複製的龐大產能。",
+                    ca_2: "自製上下游整合力", ca_2_d: "內製化核心取得 NVIDIA 官方認證。對外單一窗口免推諉漏水責任；對內精準匹配提升良率。",
+                    ca_3: "協調開發專用人力資本", ca_3_d: "與原廠長期合作累積專屬隱性知識與默契，墊高客戶轉換成本，將研發命脈深度綁定。",
+                    ca_4: "全球銷售與售後網路", ca_4_d: "歐美亞據點與倉儲，發生異常時憑藉在地物流實現零時差除錯與零件替換。"
+                },
+                ch4: {
+                    intro: "在AI伺服器功耗飆升下，液冷由選配轉為必要。奇鋐必須與平台商、終端業者、系統廠、集團與設備商建立緊密協作生態系。",
+                    p1_t: "NVIDIA (平台夥伴)", p1_d: "GB200 等新架構帶動散熱需求，驅動奇鋐規格演進。不僅是指標客戶，更是決定市場技術走向的核心平台。",
+                    p2_t: "Meta (需求端夥伴)", p2_d: "代表大型雲端(CSP)對液冷的強烈需求，擴張 AI 基礎設施，是整體 AI 資料中心市場商業潛力的牽引力量。",
+                    p3_t: "OEM/ODM 大廠", p3_d: "廣達、緯創、鴻海等組裝角色，是液冷商業化的重要通路。奇鋐藉此將模組嵌入整櫃方案提升滲透率。",
+                    p4_t: "富世達 (內部協作)", p4_d: "持股 16.87%，透過治理連結強化伺服器零組件與滑軌供應，是提高垂直整合度與協同作戰的內部樞紐。",
+                    p5_t: "古河電工 (策略夥伴)", p5_d: "早期技術支援與資本連結(主要股東)，補強熱傳導與熱交換能力，具備長期策略投資者定位。",
+                    p6_t: "台達電/光寶科", p6_d: "生態系互補夥伴。伺服器電力提升使散熱與電源供應需協同作戰，形成整體資料中心的生態系分工。"
+                },
+                ch5: {
+                    title: "動態能力 (Dynamic Capabilities)",
+                    intro: "奇鋐的動態能力體現在：在AI與高效能運算驅動的快速變動環境中，持續重構技術、升級製程、優化產品組合，並形成「感測 → 掌握 → 轉型」的循環機制。",
+                    
+                    sen_t1: "Sensing", sen_t2: "Sensing Opportunities (感測機會)", sen_st: "核心：技術重構能力",
+                    sen_sub1: "改變的既有常規：", sen_old: "傳統依賴氣冷，需求多來自PC",
+                    sen_sub2: "外部驅動因素：", sen_action: "AI功耗飆升、ESG要求、CSP架構改變",
+                    sen_sub3: "動態能力展現：", sen_list: ["提前10年布局液冷散熱研發", "預判氣冷極限，定位液冷為解方", "掌握 GB200/GB300 新平台趨勢"],
+                    
+                    sei_t1: "Seizing", sei_t2: "Seizing Opportunities (掌握機會)", sei_st: "核心：生產敏捷與資源重組",
+                    sei_sub1: "改變的既有常規：", sei_old: "勞力密集與PC風冷資源配置",
+                    sei_sub2: "關鍵行動/資源重組：", sei_action: "大規模資本投入、自動化、供應鏈整合",
+                    sei_sub3: "動態能力展現：", sei_list: ["快速擴張液冷產能支撐市場爆發", "提升生產效率與品質穩定性", "液冷占比與毛利率同步顯著提升"],
+                    
+                    tra_t1: "Transforming", tra_t2: "Transforming & Updating (轉型與更新)", tra_st: "核心：產品組合動態優化",
+                    tra_sub1: "改變的既有常規：", tra_old: "過度集中PC散熱市場 (紅海競爭)",
+                    tra_sub2: "結構性轉型方向：", tra_action: "擴展至伺服器、通訊、電動車領域",
+                    tra_sub3: "動態能力展現：", tra_list: ["持續優化產品與市場組合", "延伸至 ASIC 液冷與低軌衛星", "跨入太空熱管理與人形機器人邊緣AI"],
+                    
+                    p3_title: "動態能力 3P 架構運作機制",
+                    p3_1_t: "Position (定位)", p3_1_d: "洞察趨勢，由傳統零組件商重新定位為 <b>Total Thermal Solution (整體熱管理解決方案)</b> 提供者。",
+                    p3_2_t: "Process (流程)", p3_2_d: "導入 ERP、MES、ISO 等系統，結合 ESG/RBA 治理機制，將氣冷 routines 升級為支援液冷、AI 客戶的新 routines。",
+                    p3_3_t: "Path (路徑)", p3_3_d: "路徑依賴式演化：從 PC 散熱起家，延伸至伺服器、3D VC、液冷，搭配全球產能布局，形成技術與地理擴張軌跡。",
+                    
+                    res_t: "結果與績效驗證",
+                    res_1: "營收爆發", res_1_d: "近3–5年大幅成長 (約560億 → 1396億)",
+                    res_2: "液冷發酵", res_2_d: "液冷占比快速提升 (<2% → 2025年預估28%)",
+                    res_3: "獲利攀升", res_3_d: "毛利率與營益率雙率雙升持續改善",
+                    res_4: "戰略卡位", res_4_d: "成功切入 AI 核心供應鏈 (獲指標客戶訂單)"
+                },
+                ch6: {
+                    title: "參考文獻與資料來源庫",
+                    subtitle: "References Hub",
+                    s1_t: "官方年報與財務報告",
+                    s1_sub: "* 已連結至公開資訊觀測站，請於「公司代號」輸入 3017 進行查詢。",
+                    s2_t: "商業媒體與新聞報導",
+                    s3_t: "產業智庫與分析",
+                    tags: {
+                        doc: "官方平台",
+                        pdf: "財報專區",
+                        news: "新聞報導",
+                        insight: "產業觀點"
+                    },
+                    docs: [
+                        { t: "奇鋐 2022 年報", u: "https://mops.twse.com.tw/mops/web/t57sb01_q5", color: "blue", desc: "111 年度企業年報" },
+                        { t: "奇鋐 2023 年報", u: "https://mops.twse.com.tw/mops/web/t57sb01_q5", color: "blue", desc: "112 年度企業年報" },
+                        { t: "奇鋐 2024 年報", u: "https://mops.twse.com.tw/mops/web/t57sb01_q5", color: "blue", desc: "113 年度企業年報" },
+                        { t: "2023Q4Financialreport.pdf", u: "https://mops.twse.com.tw/mops/web/t164sb03", color: "red", desc: "奇鋐 2023 財務報告" }
+                    ],
+                    analysis: [
+                        { src: "MoneyDJ 理財網", t: "AI熱到破表，2026迎液冷時代", u: "https://store.moneydj.com/focus/Article/AI%E7%86%B1%E5%88%B0%E7%A0%B4%E8%A1%A8%EF%BC%8C2026%E8%BF%8E%E6%B6%B2%E5%86%B7%E6%99%82%E4%BB%A3-639020979090163274" },
+                        { src: "豐雲學堂 (SinoTrade)", t: "液冷打破白區與灰區界線：台達電、雙鴻、奇鋐三大基建霸主全面滲透", u: "https://www.sinotrade.com.tw/richclub/hotstock/%E6%B6%B2%E5%86%B7%E6%89%93%E7%A0%B4%E7%99%BD%E5%8D%80%E8%88%87%E7%81%B0%E5%8D%80%E7%95%8C%E7%B7%9A-%E5%8F%B0%E9%81%94%E9%9B%BB-2308--%E9%9B%99%E9%B4%BB-3324--%E5%A5%87%E9%8B%90-3017--%E4%B8%89%E5%A4%A7%E5%9F%BA%E5%BB%BA%E9%9C%B8%E4%B8%BB%E5%85%A8%E9%9D%A2%E6%BB%B2%E9%80%8F-AI-%E8%B3%87%E6%96%99%E4%B8%AD%E5%BF%83-%E7%94%A2%E6%A5%AD%E7%86%B1%E8%A9%B1-6964b77480fc0a261b354593" },
+                        { src: "Fugle 富果", t: "奇鋐 (AVC) 個股分析", u: "https://blog.fugle.tw/post/avc-analysis" },
+                        { src: "UC913 分析", t: "奇鋐 (3017) 營業據點與產能擴張", u: "https://uc913.com/stock-3017/#%E7%87%9F%E6%A5%AD%E6%93%9A%E9%BB%9E%E8%88%87%E7%94%A2%E8%83%BD%E6%93%B4%E5%BC%B5" },
+                        { src: "CMoney 投資誌", t: "奇鋐相關文章 (1)", u: "https://readmo.cmoney.tw/article/b2de59b0-5b4a-44b6-958a-5aa324698a55" },
+                        { src: "CMoney 投資誌", t: "奇鋐相關文章 (2)", u: "https://readmo.cmoney.tw/article/30019bd4-615a-44dd-a1a6-c56f5258a9c3" },
+                        { src: "優分析 Uanalyze", t: "產業分析文章 (6211150869)", u: "https://uanalyze.com.tw/articles/6211150869" },
+                        { src: "方格子 Vocus", t: "奇鋐分析觀點文章", u: "https://vocus.cc/article/692a845bfd89780001efefac" },
+                        { src: "TreeLazy 懶人樹投資", t: "個股解析：奇鋐 (3017)", u: "https://treelazy.com/stock/3017" },
+                        { src: "萬寶週刊", t: "投資報告 (第2666期) / Meta 相關", u: "https://www.marboweekly.com.tw/report/2666.html" },
+                        { src: "IEK 產業情報網", t: "散熱產業情報資訊", u: "https://ieknet.iek.org.tw/ieknews/news_open.aspx?nsl_id=81a3f1f37f954c79aaa723cd1d5dd4ec" }
+                    ],
+                    news: [
+                        { src: "Yahoo 財經新聞", t: "輝達新晶片拉抬，液冷散熱滲透率2025年將逾20%", u: "https://tw.news.yahoo.com/%E8%BC%9D%E9%81%94%E6%96%B0%E6%99%B6%E7%89%87%E6%8B%89%E6%8A%AC-%E6%B6%B2%E5%86%B7%E6%95%A3%E7%86%B1%E6%BB%B2%E9%80%8F%E7%8E%872025%E5%B9%B4%E5%B0%87%E9%80%BE20-070128416.html" },
+                        { src: "經濟日報 (UDN)", t: "產業動態報導 (9376909)", u: "https://money.udn.com/money/story/5612/9376909" },
+                        { src: "經濟日報 (UDN)", t: "產業動態報導 (9455322)", u: "https://money.udn.com/money/story/5612/9455322" },
+                        { src: "經濟日報 (UDN)", t: "產業動態報導 (9455607)", u: "https://money.udn.com/money/story/5612/9455607" },
+                        { src: "經濟日報 (UDN)", t: "熱門榜單報導 (9444502)", u: "https://money.udn.com/money/story/5612/9444502?from=edn_hottestlist_rank" },
+                        { src: "中央社 CNA", t: "財經新聞 (20260311)", u: "https://www.cna.com.tw/news/afe/202603113006.aspx" },
+                        { src: "中央社 CNA", t: "財經新聞 (20260423)", u: "https://www.cna.com.tw/news/afe/202604233003.aspx" },
+                        { src: "鉅亨網 Cnyes", t: "台股新聞 (6428419)", u: "https://news.cnyes.com/news/id/6428419" },
+                        { src: "鉅亨網 Cnyes", t: "台股新聞 (6423986)", u: "https://news.cnyes.com/news/id/6423986" },
+                        { src: "工商時報 CTEE", t: "產業新聞 (439901)", u: "https://www.ctee.com.tw/news/20260312700221-439901" },
+                        { src: "東森財經新聞", t: "台股動態 (207285)", u: "https://fnc.ebc.net.tw/fncnews/stock/207285" },
+                        { src: "東森財經新聞", t: "商業理財 (176923)", u: "https://fnc.ebc.net.tw/fncnews/business/176923" },
+                        { src: "其他分享連結", t: "短網址連結 (reurl)", u: "https://reurl.cc/R2kGze" }
+                    ]
+                }
+            },
+            en: {
+                siteTitle: "Asia Vital Components Co., Ltd.",
+                stockCode: "(AVC) - Stock Code: 3017",
+                nav: [
+                    "1. Organization & History", "2. Value Chain & Key Activities", "3. Key Resources", "4. Core Competencies & Complementary Assets", 
+                    "5. Key Partners", "6. Dynamic Capabilities", "7. References"
+                ],
+                menu: "MENU", prev: "Previous", next: "Next", linkText: "Official Site", langToggle: "中文",
+                clickTip: "🖱️ Click card to flip for details",
+
+                ch0: {
+                    intro: "In the highly competitive thermal market, AVC builds its competitive edge through leading technology, vertical integration, stable customer relationships, and capacity expansion.",
+                    k1_t: "Tech Leadership", k1_d: "Liquid cooling and 3D VC technologies establish high barriers, making it hard for new entrants to catch up.",
+                    k2_t: "Vertical Integration", k2_d: "One-stop service from components to system assembly reduces costs, shortens lead times, and controls quality.",
+                    k3_t: "Client Relations", k3_d: "Close partnerships with NVIDIA and the top 4 CSPs grant high order visibility and early R&D participation.",
+                    k4_t: "Capacity Advantage", k4_d: "Massive plant expansion in Vietnam provides sufficient resilience and production flexibility.",
+                    orgTitle: "Organization Structure (BU + FU)",
+                    orgDesc: "AVC adopts a hybrid Business Unit (BU) and Functional Unit (FU) model without clear geographic (GU) divisions.",
+                    bu: "Business Units (For Product VP)",
+                    bu_1: "Product Divisions:", bu_1_d: "R&D, design, and manufacturing (thermal, chassis, systems).",
+                    bu_2: "Sales Division:", bu_2_d: "Market development and sales.",
+                    bu_adv: "Advantage: Dedicated teams prevent resource conflicts, enabling rapid decision-making for clients.",
+                    fu: "Functional Units (Global Quality Control)",
+                    fu_0: "Includes: QA, Finance, HR, IT, and Strategic Procurement.",
+                    fu_1: "Central QA:", fu_1_d: "Quality testing and management.",
+                    fu_2: "Procurement:", fu_2_d: "Unified raw material purchasing.",
+                    fu_adv: "Advantage: Unified standards and cost control ensure stable delivery of advanced products to global clients (TA).",
+                    gu_q: "Why no Geographic Units (GU)?",
+                    gu_a: "Target audiences (TA) are highly concentrated global CSPs and hardware giants requiring highly standardized, tech-intensive products. Centralized product-line management ensures global VP consistency."
+                },
+                ch1: {
+                    title: "Corporate Value Chain & Key Activities",
+                    sup: "Support Activities", pri: "Primary Activities",
+                    s1: "Infrastructure", s1_d: "Capital operations (expansion), Group synergy (Fositek)",
+                    s2: "HR Management", s2_d: "Competitive pay, stock incentives, comprehensive care & safety net",
+                    s3: "Tech Development", s3_d: "Patent wall (Liquid/3D VC), Collaborative design platform",
+                    s4: "Procurement", s4_d: "In-house key components (fans/molds)",
+                    p1: "Inbound Logistics", p1_l1: "In-house parts (fans/cold plates) control leak risks", p1_l2: "Global material strategy (Cu/Al) offsets volatility",
+                    p2: "Operations & Mfg", p2_l1: "Vietnam mega-plant resilience", p2_l2: "Zero-leakage integration process", p2_l3: "High vertical integration & assembly",
+                    p3: "Outbound Logistics", p3_l1: "Localized delivery (China+1), pairing with ODMs", p3_l2: "Precision logistics for high-value systems",
+                    p4: "Marketing & Sales", p4_l1: "Spec-in strategy (co-design with NVIDIA/CSPs)", p4_l2: "Tech marketing emphasizing PUE improvement",
+                    p5: "After-Sales Service", p5_l1: "US/DE/KR branches & global warehousing", p5_l2: "Real-time tech support & service",
+
+                    vm_title: "Business Model Value Transformation",
+                    vm_desc: "AVC creates high-quality guarantees via vertical integration and leak-proof crafts, precisely matches AI giants' demands via global hubs and co-R&D, and ultimately converts tech trust into high-unit-price liquid cooling and system portfolio revenue.",
+                    vm_c_elem_title: "Core Elements",
+                    vm_c1_t: "Value Creation", vm_c1_sub: "Value Creation", vm_c1_elem: "Key Activities (KA) + Key Resources", vm_c1_d: "Realize 3D VC & liquid cooling tech via 'leak-proof process management' & 'Vietnam mega capacity'.", 
+                    vm_c1_rel: "<b>[Activity Drives Value]:</b> Vertical integration (KA) mitigates leak risks that smaller firms can't overcome, making VP highly reliable.",
+                    vm_c1_how_t: "Create VP:", vm_c1_how_d: "Produce 'leak-free & mass-producible' high-end thermal systems.",
+                    
+                    vm_c2_t: "Value Delivery", vm_c2_sub: "Value Delivery", vm_c2_elem: "Customer Relationships (CR) + Channels", vm_c2_d: "Deeply align with NVIDIA/CSPs via 'on-site co-design' & 'global prompt service hubs'.", 
+                    vm_c2_rel: "<b>[Channel Meets Demand]:</b> Co-R&D (CR) ensures the VP meets next-gen chip specs, delivered promptly via global hubs (CH).",
+                    vm_c2_how_t: "Deliver to TA:", vm_c2_how_d: "Convey the 'high-quality guarantee' value mark to CSP and ODM giants.",
+                    
+                    vm_c3_t: "Value Capture", vm_c3_sub: "Value Capture", vm_c3_elem: "Revenue Streams (RS)", vm_c3_d: "Convert tech trust into portfolio revenue: Thermal (54%), Chassis (14%), System Assembly (21%).", 
+                    vm_c3_rel: "<b>[Value to Revenue]:</b> Once reliability and delivery are validated by TA, VP converts into high-margin portfolio revenue.",
+                    vm_c3_how_t: "Realize in RS:", vm_c3_how_d: "Ultimately reflected in AI server cold plate and rack orders."
+                },
+                ch2: {
+                    title1: "Resources & Revenue Analysis",
+                    ka: "Key Activities (KA)", kr: "Key Resources (KR)", desc: "Description",
+                    r1_ka: "Liquid & Air Cooling R&D", r1_kr: "3D VC, Patents, Talent (Intangible)", r1_d: "10 yrs experience, mastering core patents.",
+                    r2_ka: "Global Mass Production", r2_kr: "VN/CN Plants, Automation (Tangible)", r2_d: "Meets AI demand for non-China & massive scale.",
+                    r3_ka: "AI Giant Co-Design", r3_kr: "NVIDIA/CSP Alliances (Intangible)", r3_d: "Early specs formulation, ensuring GB200 compatibility.",
+                    r4_ka: "Vertical Mfg Management", r4_kr: "Capital, Supply Chain Systems (Mixed)", r4_d: "End-to-end integration boosts yield & flexibility.",
+                    cs_title: "Cost Structure (CS)",
+                    cs_1: "Raw Materials:", cs_1_d: "Cu/Al and fans take ~70-75%, highly sensitive to price volatility.",
+                    cs_2: "Capex & Depreciation:", cs_2_d: "Massive investments in Vietnam (land, plants) form main fixed costs.",
+                    cs_3: "R&D & Personnel:", cs_3_d: "Sustained funding and engineering payroll for next-gen liquid tech.",
+                    cs_4: "Automation Maint.:", cs_4_d: "Maintenance for automated systems achieving >95% yield.",
+                    rs_title: "Revenue Streams (RS)",
+                    rs_1: "AI Server Cooling:", rs_1_d: "Core source (3D VC, liquid modules), margins surging with AI wave.",
+                    rs_2: "Chassis & Assembly:", rs_2_d: "Boosts Average Selling Price (ASP) via integrated offerings.",
+                    rs_3: "Telecom & PC/NB:", rs_3_d: "Traditional base providing stable cash flow.",
+                    rs_4: "Investments (Fositek):", rs_4_d: "Non-op gains from foldable hinges/server rails add diversity.",
+                    vrin_title: "VR-IN Framework",
+                    v1_t: "Liquid & 3D VC Patents", v1_type: "Intangible", 
+                    v1_v: "Solves 2026 AI chip (>1500W) heat issues. Extremely high value.", v1_r: "Few makers master 2-phase liquid & full rack cooling.", v1_i: "Fluid dynamics & TIM need 10yrs data; hard to imitate.", v1_n: "Cold plates are the only viable commercial tech before immersion matures.",
+                    v2_t: "Vietnam V1-V12 Base", v2_type: "Tangible",
+                    v2_v: "Meets US CSP 'non-China' needs, dodging tariffs.", v2_r: "ASEAN's largest thermal cluster; takes 2+ yrs to replicate.", v2_i: "Massive capex & local gov ties act as barriers.", v2_n: "Scale is a hard metric; small ODMs cannot substitute.",
+                    v3_t: "NVIDIA Ref Design Partner", v3_type: "Intangible",
+                    v3_v: "Gets blueprints 12-18 mos early for 100% GPU compatibility.", v3_r: "Exclusive partnership status.", v3_i: "Causal ambiguity; long-term trust & sync cannot be copied.", v3_n: "Strategic alliance cannot be replaced by mere price cuts."
+                },
+                ch3: {
+                    pp_title: "Product Portfolio",
+                    pp_1: "Thermal/Liquid 58%", pp_2: "Chassis 18%", pp_3: "Systems & Periph 24%",
+                    pp_desc: "High-value parts like MCCP gained ~50% of NVIDIA GB200 cold plates & 100% of NVLink trays.",
+                    cc_title: "Core Competencies",
+                    cc_1: "1. Vertical Integration", cc_1_d: "End-to-end chain from Al extrusion, heat pipes to liquid modules. Simplifies client supply chain, controls cost/quality/delivery, boosting margins to 25.81%.",
+                    cc_2: "2. R&D & Green Processes", cc_2_d: "Decade of R&D built deep patents. MCCP (80-100μm) handles 3000W+. Features green solderless fin-fitting, driving liquid penetration to 28%.",
+                    cc_3: "3. System Integration", cc_3_d: "Combines natural/forced convection & liquid mechanisms. One-stop design-to-validation, co-developing NVIDIA Rubin to optimize TCO.",
+                    ca_title: "Complementary Assets",
+                    ca_1: "Infrastructure (Capacity)", ca_1_d: "Vietnam's $800M base outputs 1M cold plates/month, offering massive, hard-to-replicate capacity.",
+                    ca_2: "In-house Supply Mastery", ca_2_d: "In-house core parts earned NVIDIA AVL. Single-point accountability for leaks; precise internal matching boosts yield.",
+                    ca_3: "Dedicated Human Capital", ca_3_d: "Tacit knowledge & sync built with original makers raises switching costs, deeply tying R&D lifelines.",
+                    ca_4: "Global Sales & Support", ca_4_d: "Nodes & warehouses in US/EU/Asia enable zero-delay troubleshooting and local part replacements."
+                },
+                ch4: {
+                    intro: "As AI server power surges, liquid cooling shifts from optional to mandatory. AVC must build a tight ecosystem with platforms, end-users, ODMs, and equipment makers.",
+                    p1_t: "NVIDIA (Platform)", p1_d: "GB200 architectures drive cooling needs. Not just a key client, but the core platform dictating market tech paths.",
+                    p2_t: "Meta (Demand Side)", p2_d: "Represents strong CSP demand for liquid cooling. Expanding AI infra drives the commercial potential of data centers.",
+                    p3_t: "OEM/ODM Giants", p3_d: "Quanta, Wistron, Foxconn act as assembly channels. AVC embeds modules into full racks to boost penetration.",
+                    p4_t: "Fositek (Internal)", p4_d: "16.87% stake. Strengthens server parts & rails supply via governance ties, serving as an internal synergy hub.",
+                    p5_t: "Furukawa (Strategic)", p5_d: "Early tech support & major shareholder. Bolsters heat transfer capabilities as a long-term strategic investor.",
+                    p6_t: "Delta / Lite-On", p6_d: "Ecosystem complement. Rising server power requires synergistic thermal & power supply operations for full data centers."
+                },
+                ch5: {
+                    title: "Dynamic Capabilities",
+                    intro: "AVC's dynamic capabilities are reflected in continuously reconfiguring tech, upgrading processes, and optimizing product portfolios in the AI & HPC-driven environment, forming a Sensing → Seizing → Transforming loop.",
+                    
+                    sen_t1: "Sensing", sen_t2: "Sensing Opportunities", sen_st: "Core: Tech Reconfiguration",
+                    sen_sub1: "Changed Routines:", sen_old: "Relied on air cooling, PC-centric demand",
+                    sen_sub2: "External Drivers:", sen_action: "AI power surge, ESG goals, CSP architecture shifts",
+                    sen_sub3: "Capabilities Displayed:", sen_list: ["R&D layout in liquid cooling 10 yrs early", "Foresaw air limits, positioned liquid as key", "Grasped GB200/GB300 new platform trends"],
+                    
+                    sei_t1: "Seizing", sei_t2: "Seizing Opportunities", sei_st: "Core: Agile Mfg & Resource Reallocation",
+                    sei_sub1: "Changed Routines:", sei_old: "Labor-intensive, PC air-cooling resource layout",
+                    sei_sub2: "Key Actions & Reallocation:", sei_action: "Massive capex, automation, supply chain integration",
+                    sei_sub3: "Capabilities Displayed:", sei_list: ["Rapid liquid capacity expansion for market boom", "Improved mfg efficiency & quality stability", "Significant rise in liquid revenue & margins"],
+                    
+                    tra_t1: "Transforming", tra_t2: "Transforming & Updating", tra_st: "Core: Portfolio Adjustment",
+                    tra_sub1: "Changed Routines:", tra_old: "Over-concentrated in PC red ocean market",
+                    tra_sub2: "Structural Shift Direction:", tra_action: "Expanded to servers, telecom, EV sectors",
+                    tra_sub3: "Capabilities Displayed:", tra_list: ["Continuous product & market portfolio optimization", "Extended to ASIC liquid cooling & LEO satellites", "Entered space thermal & robotics edge AI"],
+                    
+                    p3_title: "3P Framework Operation Mechanism",
+                    p3_1_t: "Position", p3_1_d: "Foresight driven repositioning from a component supplier to a <b>Total Thermal Solution</b> provider.",
+                    p3_2_t: "Process", p3_2_d: "Adopting ERP/MES/ISO systems and ESG/RBA governance to upgrade air cooling routines into new routines supporting liquid and global supply chains.",
+                    p3_3_t: "Path", p3_3_d: "Path-dependent evolution: From PC cooling to servers, 3D VC, and liquid cooling, matched with global capacity expansions.",
+                    
+                    res_t: "Results & Performance Validation",
+                    res_1: "Revenue Surge", res_1_d: "Massive growth over 3-5 yrs (NT$56B → NT$139.6B)",
+                    res_2: "Liquid Boom", res_2_d: "Liquid share rising rapidly (<2% → ~28% by 2025)",
+                    res_3: "Margin Growth", res_3_d: "Gross and operating margins improved significantly",
+                    res_4: "Strategic Edge", res_4_d: "Successfully entered core AI supply chain (NVIDIA AVL)"
+                },
+                ch6: {
+                    title: "References & Resources Hub",
+                    subtitle: "Documentations & Sources",
+                    s1_t: "Official & Financial Reports", 
+                    s1_sub: "* Linked to MOPS. Please enter stock code 3017 to search.",
+                    s2_t: "Industry, Research & Analysis",
+                    s3_t: "News & Media Reports",
+                    tags: {
+                        doc: "MOPS Link", pdf: "Finance", news: "News Report", insight: "Industry Insight"
+                    },
+                    docs: [
+                        { t: "AVC 2022 Annual Report", u: "https://emops.twse.com.tw/server-java/t58query", color: "blue", desc: "Year 2022 Annual Report" },
+                        { t: "AVC 2023 Annual Report", u: "https://emops.twse.com.tw/server-java/t58query", color: "blue", desc: "Year 2023 Annual Report" },
+                        { t: "AVC 2024 Annual Report", u: "https://emops.twse.com.tw/server-java/t58query", color: "blue", desc: "Year 2024 Annual Report" },
+                        { t: "2023Q4Financialreport.pdf", u: "https://emops.twse.com.tw/server-java/t164sb03_e", color: "red", desc: "AVC 2023 Financial Report" }
+                    ],
+                    analysis: [
+                        { src: "MoneyDJ", t: "AI surging, liquid cooling era by 2026", u: "https://store.moneydj.com/focus/Article/AI%E7%86%B1%E5%88%B0%E7%A0%B4%E8%A1%A8%EF%BC%8C2026%E8%BF%8E%E6%B6%B2%E5%86%B7%E6%99%82%E4%BB%A3-639020979090163274" },
+                        { src: "SinoTrade", t: "Liquid cooling breaks boundaries: Delta, Auras, AVC", u: "https://www.sinotrade.com.tw/richclub/hotstock/%E6%B6%B2%E5%86%B7%E6%89%93%E7%A0%B4%E7%99%BD%E5%8D%80%E8%88%87%E7%81%B0%E5%8D%80%E7%95%8C%E7%B7%9A-%E5%8F%B0%E9%81%94%E9%9B%BB-2308--%E9%9B%99%E9%B4%BB-3324--%E5%A5%87%E9%8B%90-3017--%E4%B8%89%E5%A4%A7%E5%9F%BA%E5%BB%BA%E9%9C%B8%E4%B8%BB%E5%85%A8%E9%9D%A2%E6%BB%B2%E9%80%8F-AI-%E8%B3%87%E6%96%99%E4%B8%AD%E5%BF%83-%E7%94%A2%E6%A5%AD%E7%86%B1%E8%A9%B1-6964b77480fc0a261b354593" },
+                        { src: "Fugle", t: "AVC Stock Analysis", u: "https://blog.fugle.tw/post/avc-analysis" },
+                        { src: "UC913", t: "AVC (3017) Operations & Capacity Expansion", u: "https://uc913.com/stock-3017/#%E7%87%9F%E6%A5%AD%E6%93%9A%E9%BB%9E%E8%88%87%E7%94%A2%E8%83%BD%E6%93%B4%E5%BC%B5" },
+                        { src: "CMoney", t: "AVC Related Articles (1)", u: "https://readmo.cmoney.tw/article/b2de59b0-5b4a-44b6-958a-5aa324698a55" },
+                        { src: "CMoney", t: "AVC Related Articles (2)", u: "https://readmo.cmoney.tw/article/30019bd4-615a-44dd-a1a6-c56f5258a9c3" },
+                        { src: "Uanalyze", t: "Industry Analysis (6211150869)", u: "https://uanalyze.com.tw/articles/6211150869" },
+                        { src: "Vocus", t: "AVC Analysis Perspectives", u: "https://vocus.cc/article/692a845bfd89780001efefac" },
+                        { src: "TreeLazy", t: "Stock parsing: AVC (3017)", u: "https://treelazy.com/stock/3017" },
+                        { src: "Marbo Weekly", t: "Investment Report (No. 2666) / Meta", u: "https://www.marboweekly.com.tw/report/2666.html" },
+                        { src: "IEK Intel", t: "Thermal Industry Intelligence", u: "https://ieknet.iek.org.tw/ieknews/news_open.aspx?nsl_id=81a3f1f37f954c79aaa723cd1d5dd4ec" }
+                    ],
+                    news: [
+                        { src: "Yahoo Finance", t: "Nvidia chips push liquid cooling to 20% by 2025", u: "https://tw.news.yahoo.com/%E8%BC%9D%E9%81%94%E6%96%B0%E6%99%B6%E7%89%87%E6%8B%89%E6%8A%AC-%E6%B6%B2%E5%86%B7%E6%95%A3%E7%86%B1%E6%BB%B2%E9%80%8F%E7%8E%872025%E5%B9%B4%E5%B0%87%E9%80%BE20-070128416.html" },
+                        { src: "UDN", t: "Industry Dynamics (9376909)", u: "https://money.udn.com/money/story/5612/9376909" },
+                        { src: "UDN", t: "Industry Dynamics (9455322)", u: "https://money.udn.com/money/story/5612/9455322" },
+                        { src: "UDN", t: "Industry Dynamics (9455607)", u: "https://money.udn.com/money/story/5612/9455607" },
+                        { src: "UDN", t: "Hot List Report (9444502)", u: "https://money.udn.com/money/story/5612/9444502?from=edn_hottestlist_rank" },
+                        { src: "CNA", t: "Financial News (20260311)", u: "https://www.cna.com.tw/news/afe/202603113006.aspx" },
+                        { src: "CNA", t: "Financial News (20260423)", u: "https://www.cna.com.tw/news/afe/202604233003.aspx" },
+                        { src: "Cnyes", t: "Taiwan Stock News (6428419)", u: "https://news.cnyes.com/news/id/6428419" },
+                        { src: "Cnyes", t: "Taiwan Stock News (6423986)", u: "https://news.cnyes.com/news/id/6423986" },
+                        { src: "CTEE", t: "Industry News (439901)", u: "https://www.ctee.com.tw/news/20260312700221-439901" },
+                        { src: "EBC News", t: "Taiwan Stock Dynamics (207285)", u: "https://fnc.ebc.net.tw/fncnews/stock/207285" },
+                        { src: "EBC News", t: "Business & Finance (176923)", u: "https://fnc.ebc.net.tw/fncnews/business/176923" },
+                        { src: "Other Links", t: "Short URL (reurl)", u: "https://reurl.cc/R2kGze" }
+                    ]
+                }
+            }
+        };
+
+        // --- 狀態管理 ---
+        let state = {
+            lang: 'zh', 
+            theme: 'light', 
+            chapter: 0, 
+            menuOpen: true
+        };
+
+        // --- 初始化與事件 ---
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.innerWidth < 1024) { 
+                state.menuOpen = false; 
+                document.getElementById('sidebar').classList.add('-ml-72'); 
+            }
+            initTheme(); 
+            renderApp();
+        });
+
+        function toggleLang() { state.lang = state.lang === 'zh' ? 'en' : 'zh'; renderApp(); }
+        function toggleTheme() { state.theme = state.theme === 'light' ? 'dark' : 'light'; initTheme(); }
+        function initTheme() {
+            const root = document.documentElement; const btn = document.getElementById('theme-btn');
+            if (state.theme === 'dark') { root.classList.add('dark'); btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`; } 
+            else { root.classList.remove('dark'); btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`; }
+        }
+        function toggleMenu() {
+            state.menuOpen = !state.menuOpen; const sidebar = document.getElementById('sidebar');
+            if (state.menuOpen) sidebar.classList.remove('-ml-72'); else sidebar.classList.add('-ml-72');
+        }
+        function setChapter(index) { state.chapter = index; renderApp(); document.getElementById('main-scroll').scrollTo({ top: 0, behavior: 'smooth' }); }
+        function nextChapter() { if (state.chapter < dict[state.lang].nav.length - 1) setChapter(state.chapter + 1); }
+        function prevChapter() { if (state.chapter > 0) setChapter(state.chapter - 1); }
+
+        window.toggleFlip = function(element) {
+            const targetCard = element.querySelector('.transform-style-3d'); 
+            const isFlipped = targetCard.classList.contains('rotate-y-180'); 
+            const container = element.closest('.flip-container-group');
+            if (container) container.querySelectorAll('.transform-style-3d').forEach(card => card.classList.remove('rotate-y-180')); 
+            if (!isFlipped) targetCard.classList.add('rotate-y-180');
+        };
+
+        // --- 畫面渲染 ---
+        function renderApp() {
+            const t = dict[state.lang];
+            
+            // 頂端導覽列雙語切換
+            document.getElementById('lang-btn-text').innerText = state.lang === 'zh' ? 'EN' : '中文';
+            document.getElementById('site-title').innerText = t.siteTitle;
+            document.getElementById('stock-code').innerText = t.stockCode;
+            document.getElementById('menu-title').innerText = t.menu;
+            document.getElementById('link-text').innerText = t.linkText;
+            
+            // 動態章節標題雙語切換
+            document.getElementById('chapter-label').innerText = `CHAPTER 0${state.chapter + 1}`;
+            let titleText = t.nav[state.chapter];
+            let displayTitle = titleText.includes('、') ? titleText.split('、')[1] : (titleText.includes('. ') ? titleText.split('. ')[1] : titleText);
+            document.getElementById('chapter-title').innerText = displayTitle; 
+            
+            // 左側選單雙語切換
+            const navContainer = document.getElementById('nav-container');
+            navContainer.innerHTML = t.nav.map((title, index) => {
+                const isActive = state.chapter === index;
+                const activeClasses = isActive ? 'bg-blue-600 text-white shadow-md font-bold' : 'hover:bg-blue-50 dark:hover:bg-gray-700/50 hover:text-blue-600 dark:hover:text-blue-300 text-gray-700 dark:text-gray-300 font-medium';
+                return `<button onclick="setChapter(${index})" class="w-full text-left px-4 py-3.5 rounded-xl transition-all duration-200 flex items-center mb-1 ${activeClasses}">
+                        <span class="mr-3 transition-opacity ${isActive ? 'opacity-100' : 'opacity-0'}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+                        <span class="truncate text-sm tracking-wide">${title}</span></button>`;
+            }).join('');
+
+            // 渲染內容區塊 (帶入當前語言字典 t)
+            document.getElementById('chapter-content').innerHTML = getChapterHTML(state.chapter, t);
+
+            // 底部按鈕雙語切換
+            const btnPrev = document.getElementById('btn-prev'); const btnNext = document.getElementById('btn-next');
+            document.getElementById('text-prev').innerText = t.prev;
+            document.getElementById('text-next').innerText = t.next;
+
+            if (state.chapter === 0) btnPrev.classList.add('opacity-0', 'pointer-events-none'); else btnPrev.classList.remove('opacity-0', 'pointer-events-none');
+            if (state.chapter === t.nav.length - 1) btnNext.classList.add('opacity-0', 'pointer-events-none'); else btnNext.classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+        // --- 產生各章節內容 (完全依賴字典) ---
+        function getChapterHTML(ch, t) {
+            if (ch === 0) {
+                const d = t.ch0;
+                return `
+                <div class="animate-fade-in space-y-10">
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <p class="text-lg leading-relaxed text-gray-700 dark:text-gray-300 text-justify">${d.intro}</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+                            <div class="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-2xl border border-blue-100 dark:border-blue-800 hover:-translate-y-1 transition">
+                                <div class="w-10 h-10 text-blue-600 dark:text-blue-400 mb-4">${ic.cpu}</div>
+                                <h4 class="font-bold text-lg mb-2 dark:text-white">${d.k1_t}</h4><p class="text-sm text-gray-600 dark:text-gray-400">${d.k1_d}</p>
+                            </div>
+                            <div class="bg-emerald-50 dark:bg-emerald-900/20 p-6 rounded-2xl border border-emerald-100 dark:border-emerald-800 hover:-translate-y-1 transition">
+                                <div class="w-10 h-10 text-emerald-600 dark:text-emerald-400 mb-4">${ic.layers}</div>
+                                <h4 class="font-bold text-lg mb-2 dark:text-white">${d.k2_t}</h4><p class="text-sm text-gray-600 dark:text-gray-400">${d.k2_d}</p>
+                            </div>
+                            <div class="bg-orange-50 dark:bg-orange-900/20 p-6 rounded-2xl border border-orange-100 dark:border-orange-800 hover:-translate-y-1 transition">
+                                <div class="w-10 h-10 text-orange-600 dark:text-orange-400 mb-4">${ic.users}</div>
+                                <h4 class="font-bold text-lg mb-2 dark:text-white">${d.k3_t}</h4><p class="text-sm text-gray-600 dark:text-gray-400">${d.k3_d}</p>
+                            </div>
+                            <div class="bg-purple-50 dark:bg-purple-900/20 p-6 rounded-2xl border border-purple-100 dark:border-purple-800 hover:-translate-y-1 transition">
+                                <div class="w-10 h-10 text-purple-600 dark:text-purple-400 mb-4">${ic.factory}</div>
+                                <h4 class="font-bold text-lg mb-2 dark:text-white">${d.k4_t}</h4><p class="text-sm text-gray-600 dark:text-gray-400">${d.k4_d}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white dark:bg-gray-800 rounded-3xl p-8 border border-gray-100 dark:border-gray-700 shadow-sm">
+                        <h3 class="text-2xl font-black mb-6 text-gray-900 dark:text-white border-l-4 border-blue-600 pl-3">${d.orgTitle}</h3>
+                        <p class="text-gray-700 dark:text-gray-300 mb-6 leading-relaxed">${d.orgDesc}</p>
+                        
+                        <div class="flex flex-col lg:flex-row gap-8">
+                            <div class="flex-1 bg-gray-50 dark:bg-gray-900 p-6 rounded-2xl border border-gray-200 dark:border-gray-700">
+                                <h4 class="font-bold text-xl text-blue-600 dark:text-blue-400 mb-4 flex items-center"><span class="bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-3 py-1 rounded-lg mr-2 text-sm">BU</span>${d.bu}</h4>
+                                <ul class="space-y-3 text-sm text-gray-700 dark:text-gray-300">
+                                    <li><strong class="dark:text-white">${d.bu_1}</strong> ${d.bu_1_d}</li>
+                                    <li><strong class="dark:text-white">${d.bu_2}</strong> ${d.bu_2_d}</li>
+                                    <li class="pt-3 border-t border-gray-200 dark:border-gray-700 text-gray-500">${d.bu_adv}</li>
+                                </ul>
+                            </div>
+                            <div class="flex-1 bg-gray-50 dark:bg-gray-900 p-6 rounded-2xl border border-gray-200 dark:border-gray-700">
+                                <h4 class="font-bold text-xl text-emerald-600 dark:text-emerald-400 mb-4 flex items-center"><span class="bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-3 py-1 rounded-lg mr-2 text-sm">FU</span>${d.fu}</h4>
+                                <ul class="space-y-3 text-sm text-gray-700 dark:text-gray-300">
+                                    <li>${d.fu_0}</li>
+                                    <li><strong class="dark:text-white">${d.fu_1}</strong> ${d.fu_1_d}</li>
+                                    <li><strong class="dark:text-white">${d.fu_2}</strong> ${d.fu_2_d}</li>
+                                    <li class="pt-3 border-t border-gray-200 dark:border-gray-700 text-gray-500">${d.fu_adv}</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="mt-6 bg-red-50 dark:bg-red-900/10 p-5 rounded-xl border-l-4 border-red-400">
+                            <h5 class="font-bold text-red-700 dark:text-red-400 mb-2">${d.gu_q}</h5>
+                            <p class="text-sm text-gray-700 dark:text-gray-300 text-justify">${d.gu_a}</p>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            if (ch === 1) {
+                const d = t.ch1;
+                return `
+                <div class="animate-fade-in max-w-6xl mx-auto space-y-10">
+                    <h2 class="text-3xl font-black text-center text-gray-900 dark:text-white">${d.title}</h2>
+                    
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-[2rem] shadow border border-gray-200 dark:border-gray-700 overflow-x-auto">
+                        <div class="min-w-[900px]">
+                            <!-- Support Activities -->
+                            <div class="flex flex-col gap-2 mb-4 relative z-10">
+                                <div class="flex">
+                                    <div class="w-40 font-bold text-gray-600 dark:text-gray-300 flex items-center vertical-rl text-center justify-center bg-gray-100 dark:bg-gray-700 rounded-l-xl border-r-2 border-white dark:border-gray-800 tracking-widest">${d.sup}</div>
+                                    <div class="flex-1 flex flex-col gap-2">
+                                        <div class="bg-blue-500/90 text-white p-3 rounded-r-xl shadow-sm"><span class="font-bold w-40 inline-block">${d.s1}</span>${d.s1_d}</div>
+                                        <div class="bg-blue-400/90 text-white p-3 rounded-r-xl shadow-sm"><span class="font-bold w-40 inline-block">${d.s2}</span>${d.s2_d}</div>
+                                        <div class="bg-blue-300/90 text-white p-3 rounded-r-xl shadow-sm text-gray-900"><span class="font-bold w-40 inline-block text-gray-900">${d.s3}</span>${d.s3_d}</div>
+                                        <div class="bg-blue-200/90 text-gray-900 p-3 rounded-r-xl shadow-sm"><span class="font-bold w-40 inline-block">${d.s4}</span>${d.s4_d}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Primary Activities -->
+                            <div class="flex mt-6 relative z-10">
+                                <div class="w-40 font-bold text-gray-600 dark:text-gray-300 flex items-center vertical-rl text-center justify-center bg-gray-100 dark:bg-gray-700 rounded-l-xl border-r-2 border-white dark:border-gray-800 tracking-widest">${d.pri}</div>
+                                <div class="flex-1 grid grid-cols-5 gap-2">
+                                    <div class="bg-cyan-100 dark:bg-cyan-900/40 p-4 rounded-xl border border-cyan-200 dark:border-cyan-800 shadow-inner flex flex-col">
+                                        <h4 class="font-bold text-cyan-800 dark:text-cyan-300 mb-3 border-b border-cyan-200 pb-2">${d.p1}</h4>
+                                        <ul class="text-xs text-gray-700 dark:text-gray-300 space-y-2 list-disc pl-4"><li>${d.p1_l1}</li><li>${d.p1_l2}</li></ul>
+                                    </div>
+                                    <div class="bg-cyan-200 dark:bg-cyan-800/50 p-4 rounded-xl border border-cyan-300 dark:border-cyan-700 shadow-inner flex flex-col">
+                                        <h4 class="font-bold text-cyan-900 dark:text-cyan-100 mb-3 border-b border-cyan-300 pb-2">${d.p2}</h4>
+                                        <ul class="text-xs text-gray-800 dark:text-gray-200 space-y-2 list-disc pl-4"><li>${d.p2_l1}</li><li>${d.p2_l2}</li><li>${d.p2_l3}</li></ul>
+                                    </div>
+                                    <div class="bg-cyan-300 dark:bg-cyan-700/60 p-4 rounded-xl border border-cyan-400 dark:border-cyan-600 shadow-inner flex flex-col">
+                                        <h4 class="font-bold text-cyan-900 dark:text-white mb-3 border-b border-cyan-400 pb-2">${d.p3}</h4>
+                                        <ul class="text-xs text-gray-800 dark:text-gray-100 space-y-2 list-disc pl-4"><li>${d.p3_l1}</li><li>${d.p3_l2}</li></ul>
+                                    </div>
+                                    <div class="bg-cyan-400 dark:bg-cyan-600/70 p-4 rounded-xl border border-cyan-500 dark:border-cyan-500 shadow-inner flex flex-col">
+                                        <h4 class="font-bold text-white mb-3 border-b border-cyan-500 pb-2">${d.p4}</h4>
+                                        <ul class="text-xs text-white/90 space-y-2 list-disc pl-4"><li>${d.p4_l1}</li><li>${d.p4_l2}</li></ul>
+                                    </div>
+                                    <div class="bg-cyan-500 dark:bg-cyan-500/80 p-4 rounded-xl border border-cyan-600 dark:border-cyan-400 shadow-inner flex flex-col text-white">
+                                        <h4 class="font-bold mb-3 border-b border-cyan-600 pb-2">${d.p5}</h4>
+                                        <ul class="text-xs text-white/90 space-y-2 list-disc pl-4"><li>${d.p5_l1}</li><li>${d.p5_l2}</li></ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 商業模式價值轉化關係表 -->
+                    <div class="bg-gradient-to-b from-white to-blue-50/30 dark:from-gray-800 dark:to-gray-900/50 p-8 rounded-[2rem] shadow border border-gray-200 dark:border-gray-700 mt-12">
+                        <div class="text-center mb-10">
+                            <h3 class="text-2xl font-black text-blue-900 dark:text-blue-400 mb-4">${d.vm_title}</h3>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm max-w-3xl mx-auto leading-relaxed">${d.vm_desc}</p>
+                        </div>
+                        
+                        <div class="flex flex-col lg:flex-row gap-4 items-center lg:items-stretch relative z-10">
+                            
+                            <!-- Value Creation -->
+                            <div class="flex-1 w-full bg-white dark:bg-gray-800 rounded-3xl p-6 border-t-4 border-blue-500 shadow-sm flex flex-col hover:-translate-y-1 transition duration-300">
+                                <div class="mb-4">
+                                    <h4 class="text-xl font-black text-gray-900 dark:text-white">${d.vm_c1_t}</h4>
+                                    <span class="text-xs font-bold text-blue-500 uppercase tracking-wider">${d.vm_c1_sub}</span>
+                                </div>
+                                <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-3 mb-4 border border-blue-100 dark:border-blue-800/50">
+                                    <span class="text-xs font-bold text-blue-800 dark:text-blue-300 block mb-1">${d.vm_c_elem_title}</span>
+                                    <span class="text-sm font-bold text-gray-800 dark:text-gray-200">${d.vm_c1_elem}</span>
+                                </div>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4 flex-grow leading-relaxed">${d.vm_c1_d}</p>
+                                <div class="bg-gray-50 dark:bg-gray-900 border-l-4 border-gray-300 dark:border-gray-600 p-3 mb-4 rounded-r-xl">
+                                    <p class="text-xs text-gray-700 dark:text-gray-300 leading-relaxed font-medium">${d.vm_c1_rel}</p>
+                                </div>
+                                <div class="mt-auto bg-blue-50 dark:bg-blue-900/30 rounded-xl p-4 border border-blue-100 dark:border-blue-800/50">
+                                    <span class="text-blue-700 dark:text-blue-400 font-bold block mb-1 text-sm">${d.vm_c1_how_t}</span>
+                                    <span class="text-sm text-gray-800 dark:text-gray-200 font-medium leading-relaxed">${d.vm_c1_how_d}</span>
+                                </div>
+                            </div>
+
+                            <!-- Arrow 1 -->
+                            <div class="flex items-center justify-center text-gray-300 dark:text-gray-600 my-2 lg:my-0 lg:w-8 rotate-90 lg:rotate-0 flex-shrink-0">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                            </div>
+                            
+                            <!-- Value Delivery -->
+                            <div class="flex-1 w-full bg-white dark:bg-gray-800 rounded-3xl p-6 border-t-4 border-emerald-500 shadow-sm flex flex-col hover:-translate-y-1 transition duration-300">
+                                <div class="mb-4">
+                                    <h4 class="text-xl font-black text-gray-900 dark:text-white">${d.vm_c2_t}</h4>
+                                    <span class="text-xs font-bold text-emerald-500 uppercase tracking-wider">${d.vm_c2_sub}</span>
+                                </div>
+                                <div class="bg-emerald-50 dark:bg-emerald-900/20 rounded-xl p-3 mb-4 border border-emerald-100 dark:border-emerald-800/50">
+                                    <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300 block mb-1">${d.vm_c_elem_title}</span>
+                                    <span class="text-sm font-bold text-gray-800 dark:text-gray-200">${d.vm_c2_elem}</span>
+                                </div>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4 flex-grow leading-relaxed">${d.vm_c2_d}</p>
+                                <div class="bg-gray-50 dark:bg-gray-900 border-l-4 border-gray-300 dark:border-gray-600 p-3 mb-4 rounded-r-xl">
+                                    <p class="text-xs text-gray-700 dark:text-gray-300 leading-relaxed font-medium">${d.vm_c2_rel}</p>
+                                </div>
+                                <div class="mt-auto bg-emerald-50 dark:bg-emerald-900/30 rounded-xl p-4 border border-emerald-100 dark:border-emerald-800/50">
+                                    <span class="text-emerald-700 dark:text-emerald-400 font-bold block mb-1 text-sm">${d.vm_c2_how_t}</span>
+                                    <span class="text-sm text-gray-800 dark:text-gray-200 font-medium leading-relaxed">${d.vm_c2_how_d}</span>
+                                </div>
+                            </div>
+
+                            <!-- Arrow 2 -->
+                            <div class="flex items-center justify-center text-gray-300 dark:text-gray-600 my-2 lg:my-0 lg:w-8 rotate-90 lg:rotate-0 flex-shrink-0">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                            </div>
+
+                            <!-- Value Capture -->
+                            <div class="flex-1 w-full bg-white dark:bg-gray-800 rounded-3xl p-6 border-t-4 border-orange-500 shadow-sm flex flex-col hover:-translate-y-1 transition duration-300">
+                                <div class="mb-4">
+                                    <h4 class="text-xl font-black text-gray-900 dark:text-white">${d.vm_c3_t}</h4>
+                                    <span class="text-xs font-bold text-orange-500 uppercase tracking-wider">${d.vm_c3_sub}</span>
+                                </div>
+                                <div class="bg-orange-50 dark:bg-orange-900/20 rounded-xl p-3 mb-4 border border-orange-100 dark:border-orange-800/50">
+                                    <span class="text-xs font-bold text-orange-800 dark:text-orange-300 block mb-1">${d.vm_c_elem_title}</span>
+                                    <span class="text-sm font-bold text-gray-800 dark:text-gray-200">${d.vm_c3_elem}</span>
+                                </div>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4 flex-grow leading-relaxed">${d.vm_c3_d}</p>
+                                <div class="bg-gray-50 dark:bg-gray-900 border-l-4 border-gray-300 dark:border-gray-600 p-3 mb-4 rounded-r-xl">
+                                    <p class="text-xs text-gray-700 dark:text-gray-300 leading-relaxed font-medium">${d.vm_c3_rel}</p>
+                                </div>
+                                <div class="mt-auto bg-orange-50 dark:bg-orange-900/30 rounded-xl p-4 border border-orange-100 dark:border-orange-800/50">
+                                    <span class="text-orange-700 dark:text-orange-400 font-bold block mb-1 text-sm">${d.vm_c3_how_t}</span>
+                                    <span class="text-sm text-gray-800 dark:text-gray-200 font-medium leading-relaxed">${d.vm_c3_how_d}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>`;
+            }
+
+            if (ch === 2) {
+                const d = t.ch2;
+                return `
+                <div class="animate-fade-in max-w-[1400px] mx-auto">
+                    <p class="text-right text-gray-500 font-bold mb-4 text-sm">${t.clickTip}</p>
+                    <div class="flex flex-col xl:flex-row gap-8">
+                        
+                        <!-- 左側：資源與收支分析 Tables -->
+                        <div class="w-full xl:w-1/2 space-y-6">
+                            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-x-auto h-auto">
+                                <h3 class="text-xl font-bold mb-4 dark:text-white">${d.title1}</h3>
+                                <table class="w-full text-sm text-left"><thead class="bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300"><tr><th class="p-3 w-1/4">${d.ka}</th><th class="p-3 w-1/4">${d.kr}</th><th class="p-3">${d.desc}</th></tr></thead><tbody class="divide-y divide-gray-100 dark:divide-gray-700 dark:text-gray-300">
+                                    <tr><td class="p-3 font-bold text-gray-900 dark:text-white">${d.r1_ka}</td><td class="p-3">${d.r1_kr}</td><td class="p-3">${d.r1_d}</td></tr>
+                                    <tr><td class="p-3 font-bold text-gray-900 dark:text-white">${d.r2_ka}</td><td class="p-3">${d.r2_kr}</td><td class="p-3">${d.r2_d}</td></tr>
+                                    <tr><td class="p-3 font-bold text-gray-900 dark:text-white">${d.r3_ka}</td><td class="p-3">${d.r3_kr}</td><td class="p-3">${d.r3_d}</td></tr>
+                                    <tr><td class="p-3 font-bold text-gray-900 dark:text-white">${d.r4_ka}</td><td class="p-3">${d.r4_kr}</td><td class="p-3">${d.r4_d}</td></tr>
+                                </tbody></table>
+                            </div>
+                            
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700">
+                                    <h3 class="text-xl font-bold mb-4 text-red-600 dark:text-red-400">${d.cs_title}</h3>
+                                    <ul class="space-y-3 text-sm text-gray-700 dark:text-gray-300">
+                                        <li class="pb-2 border-b border-gray-100 dark:border-gray-700"><b class="dark:text-white">${d.cs_1}</b> ${d.cs_1_d}</li>
+                                        <li class="pb-2 border-b border-gray-100 dark:border-gray-700"><b class="dark:text-white">${d.cs_2}</b> ${d.cs_2_d}</li>
+                                        <li class="pb-2 border-b border-gray-100 dark:border-gray-700"><b class="dark:text-white">${d.cs_3}</b> ${d.cs_3_d}</li>
+                                        <li><b class="dark:text-white">${d.cs_4}</b> ${d.cs_4_d}</li>
+                                    </ul>
+                                </div>
+                                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700">
+                                    <h3 class="text-xl font-bold mb-4 text-emerald-600 dark:text-emerald-400">${d.rs_title}</h3>
+                                    <ul class="space-y-3 text-sm text-gray-700 dark:text-gray-300">
+                                        <li class="pb-2 border-b border-gray-100 dark:border-gray-700"><b class="dark:text-white">${d.rs_1}</b> ${d.rs_1_d}</li>
+                                        <li class="pb-2 border-b border-gray-100 dark:border-gray-700"><b class="dark:text-white">${d.rs_2}</b> ${d.rs_2_d}</li>
+                                        <li class="pb-2 border-b border-gray-100 dark:border-gray-700"><b class="dark:text-white">${d.rs_3}</b> ${d.rs_3_d}</li>
+                                        <li><b class="dark:text-white">${d.rs_4}</b> ${d.rs_4_d}</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右側：VR-IN 特質 Flip Cards (Square, Larger) -->
+                        <div class="w-full xl:w-1/2">
+                            <h3 class="text-2xl font-black mb-6 text-gray-900 dark:text-white pl-2">${d.vrin_title}</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 flip-container-group">
+                                <!-- Card 1 -->
+                                <div class="flip-card aspect-square"><div class="flip-card-inner">
+                                    <div class="flip-card-front shadow-md border-t-4 border-blue-500 rounded-3xl">
+                                        <div class="text-blue-500 w-16 h-16 mb-4">${ic.cpu}</div>
+                                        <h3 class="text-xl font-bold dark:text-white mb-3">${d.v1_t}</h3><p class="text-sm text-gray-500 bg-gray-100 dark:bg-gray-800 px-4 py-1.5 rounded-full font-bold">${d.v1_type}</p>
+                                    </div>
+                                    <div class="flip-card-back bg-blue-800 p-8 space-y-4 text-sm rounded-3xl">
+                                        <p><b>V:</b> ${d.v1_v}</p>
+                                        <p><b>R:</b> ${d.v1_r}</p>
+                                        <p><b>I:</b> ${d.v1_i}</p>
+                                        <p><b>N:</b> ${d.v1_n}</p>
+                                    </div>
+                                </div></div>
+                                <!-- Card 2 -->
+                                <div class="flip-card aspect-square"><div class="flip-card-inner">
+                                    <div class="flip-card-front shadow-md border-t-4 border-emerald-500 rounded-3xl">
+                                        <div class="text-emerald-500 w-16 h-16 mb-4">${ic.factory}</div>
+                                        <h3 class="text-xl font-bold dark:text-white mb-3">${d.v2_t}</h3><p class="text-sm text-gray-500 bg-gray-100 dark:bg-gray-800 px-4 py-1.5 rounded-full font-bold">${d.v2_type}</p>
+                                    </div>
+                                    <div class="flip-card-back bg-emerald-800 p-8 space-y-4 text-sm rounded-3xl">
+                                        <p><b>V:</b> ${d.v2_v}</p>
+                                        <p><b>R:</b> ${d.v2_r}</p>
+                                        <p><b>I:</b> ${d.v2_i}</p>
+                                        <p><b>N:</b> ${d.v2_n}</p>
+                                    </div>
+                                </div></div>
+                                <!-- Card 3 (Spans 2 cols on tablet) -->
+                                <div class="flip-card aspect-square sm:col-span-2 sm:aspect-auto sm:h-64"><div class="flip-card-inner">
+                                    <div class="flip-card-front shadow-md border-t-4 border-orange-500 rounded-3xl">
+                                        <div class="text-orange-500 w-16 h-16 mb-4">${ic.users}</div>
+                                        <h3 class="text-xl font-bold dark:text-white mb-3">${d.v3_t}</h3><p class="text-sm text-gray-500 bg-gray-100 dark:bg-gray-800 px-4 py-1.5 rounded-full font-bold">${d.v3_type}</p>
+                                    </div>
+                                    <div class="flip-card-back bg-orange-800 p-8 space-y-4 text-sm rounded-3xl sm:flex-row sm:flex-wrap sm:content-center sm:gap-x-4">
+                                        <div class="w-full sm:w-[48%]"><p><b>V:</b> ${d.v3_v}</p></div>
+                                        <div class="w-full sm:w-[48%]"><p><b>R:</b> ${d.v3_r}</p></div>
+                                        <div class="w-full sm:w-[48%]"><p><b>I:</b> ${d.v3_i}</p></div>
+                                        <div class="w-full sm:w-[48%]"><p><b>N:</b> ${d.v3_n}</p></div>
+                                    </div>
+                                </div></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>`;
+            }
+
+            if (ch === 3) {
+                const d = t.ch3;
+                return `
+                <div class="animate-fade-in max-w-6xl mx-auto space-y-10">
+                    <!-- 產品組合 -->
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        <h3 class="text-2xl font-black mb-6 dark:text-white">${d.pp_title}</h3>
+                        <div class="flex h-10 rounded-full overflow-hidden shadow-inner mb-4">
+                            <div class="bg-blue-500 flex items-center justify-center text-white text-xs md:text-sm font-bold" style="width: 58%;">${d.pp_1}</div>
+                            <div class="bg-orange-400 flex items-center justify-center text-white text-xs md:text-sm font-bold" style="width: 18%;">${d.pp_2}</div>
+                            <div class="bg-emerald-400 flex items-center justify-center text-white text-xs md:text-sm font-bold" style="width: 24%;">${d.pp_3}</div>
+                        </div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 text-center">${d.pp_desc}</p>
+                    </div>
+
+                    <!-- 核心能耐 -->
+                    <h3 class="text-2xl font-black dark:text-white mb-6 border-l-4 border-blue-600 pl-3">${d.cc_title}</h3>
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="bg-blue-50 dark:bg-blue-900/20 p-6 flex flex-col rounded-2xl border border-blue-200 dark:border-blue-800 shadow-sm">
+                            <h4 class="font-bold text-blue-700 dark:text-blue-400 mb-3 text-lg">${d.cc_1}</h4>
+                            <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed text-justify">${d.cc_1_d}</p>
+                        </div>
+                        <div class="bg-emerald-50 dark:bg-emerald-900/20 p-6 flex flex-col rounded-2xl border border-emerald-200 dark:border-emerald-800 shadow-sm">
+                            <h4 class="font-bold text-emerald-700 dark:text-emerald-400 mb-3 text-lg">${d.cc_2}</h4>
+                            <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed text-justify">${d.cc_2_d}</p>
+                        </div>
+                        <div class="bg-purple-50 dark:bg-purple-900/20 p-6 flex flex-col rounded-2xl border border-purple-200 dark:border-purple-800 shadow-sm">
+                            <h4 class="font-bold text-purple-700 dark:text-purple-400 mb-3 text-lg">${d.cc_3}</h4>
+                            <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed text-justify">${d.cc_3_d}</p>
+                        </div>
+                    </div>
+
+                    <!-- 互補性資產 -->
+                    <h3 class="text-2xl font-black dark:text-white mb-6 border-l-4 border-orange-600 pl-3 pt-6">${d.ca_title}</h3>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col sm:flex-row items-start gap-4">
+                            <div class="w-10 h-10 text-orange-500 shrink-0 bg-orange-50 dark:bg-orange-900/30 p-2 rounded-xl">${ic.factory}</div>
+                            <div><h4 class="font-bold dark:text-white mb-2 text-lg">${d.ca_1}</h4><p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed text-justify">${d.ca_1_d}</p></div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col sm:flex-row items-start gap-4">
+                            <div class="w-10 h-10 text-orange-500 shrink-0 bg-orange-50 dark:bg-orange-900/30 p-2 rounded-xl">${ic.layers}</div>
+                            <div><h4 class="font-bold dark:text-white mb-2 text-lg">${d.ca_2}</h4><p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed text-justify">${d.ca_2_d}</p></div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col sm:flex-row items-start gap-4">
+                            <div class="w-10 h-10 text-orange-500 shrink-0 bg-orange-50 dark:bg-orange-900/30 p-2 rounded-xl">${ic.users}</div>
+                            <div><h4 class="font-bold dark:text-white mb-2 text-lg">${d.ca_3}</h4><p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed text-justify">${d.ca_3_d}</p></div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col sm:flex-row items-start gap-4">
+                            <div class="w-10 h-10 text-orange-500 shrink-0 bg-orange-50 dark:bg-orange-900/30 p-2 rounded-xl">${ic.globe}</div>
+                            <div class="flex-1"><h4 class="font-bold dark:text-white mb-2 text-lg">${d.ca_4}</h4><p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed text-justify">${d.ca_4_d}</p></div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            if (ch === 4) {
+                const d = t.ch4;
+                return `
+                <div class="animate-fade-in max-w-6xl mx-auto space-y-8">
+                    <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+                        ${d.intro}
+                    </p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/30 dark:to-green-800/20 p-6 rounded-3xl border border-green-200 dark:border-green-800 shadow-sm hover:shadow-md transition">
+                            <h4 class="text-green-800 dark:text-green-400 font-black text-xl mb-3 flex items-center gap-2"><div class="w-6 h-6">${ic.cpu}</div>${d.p1_t}</h4>
+                            <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed text-justify">${d.p1_d}</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/20 p-6 rounded-3xl border border-blue-200 dark:border-blue-800 shadow-sm hover:shadow-md transition">
+                            <h4 class="text-blue-800 dark:text-blue-400 font-black text-xl mb-3 flex items-center gap-2"><div class="w-6 h-6">${ic.hexagon}</div>${d.p2_t}</h4>
+                            <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed text-justify">${d.p2_d}</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-900/30 dark:to-orange-800/20 p-6 rounded-3xl border border-orange-200 dark:border-orange-800 shadow-sm hover:shadow-md transition">
+                            <h4 class="text-orange-800 dark:text-orange-400 font-black text-xl mb-3 flex items-center gap-2"><div class="w-6 h-6">${ic.factory}</div>${d.p3_t}</h4>
+                            <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed text-justify">${d.p3_d}</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-indigo-50 to-indigo-100 dark:from-indigo-900/30 dark:to-indigo-800/20 p-6 rounded-3xl border border-indigo-200 dark:border-indigo-800 shadow-sm hover:shadow-md transition">
+                            <h4 class="text-indigo-800 dark:text-indigo-400 font-black text-xl mb-3 flex items-center gap-2"><div class="w-6 h-6">${ic.layers}</div>${d.p4_t}</h4>
+                            <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed text-justify">${d.p4_d}</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-red-50 to-red-100 dark:from-red-900/30 dark:to-red-800/20 p-6 rounded-3xl border border-red-200 dark:border-red-800 shadow-sm hover:shadow-md transition">
+                            <h4 class="text-red-800 dark:text-red-400 font-black text-xl mb-3 flex items-center gap-2"><div class="w-6 h-6">${ic.network}</div>${d.p5_t}</h4>
+                            <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed text-justify">${d.p5_d}</p>
+                        </div>
+                        <div class="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-800/20 p-6 rounded-3xl border border-purple-200 dark:border-purple-800 shadow-sm hover:shadow-md transition">
+                            <h4 class="text-purple-800 dark:text-purple-400 font-black text-xl mb-3 flex items-center gap-2"><div class="w-6 h-6">${ic.zap}</div>${d.p6_t}</h4>
+                            <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed text-justify">${d.p6_d}</p>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            if (ch === 5) {
+                const d = t.ch5;
+                return `
+                <div class="animate-fade-in max-w-6xl mx-auto space-y-12">
+                    
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 text-center">
+                        <div class="inline-flex items-center justify-center p-3 bg-blue-50 dark:bg-blue-900/30 rounded-2xl mb-4 text-blue-600 dark:text-blue-400">
+                            <div class="w-8 h-8">${ic.activity}</div>
+                        </div>
+                        <h3 class="text-2xl font-black text-gray-900 dark:text-white mb-4">${d.title}</h3>
+                        <p class="text-gray-600 dark:text-gray-400 text-lg max-w-3xl mx-auto leading-relaxed">${d.intro}</p>
+                    </div>
+
+                    <!-- 3P 核心架構對應表 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Sensing -->
+                        <div class="bg-sensing dark:bg-sky-900/20 p-8 rounded-[2rem] border border-sky-100 dark:border-sky-800/50 shadow-sm hover:-translate-y-1 transition duration-300">
+                            <div class="flex justify-between items-start mb-6">
+                                <div>
+                                    <div class="inline-block bg-sky-600 text-white font-bold px-3 py-1 rounded-full text-xs tracking-wider mb-3">${d.sen_t1}</div>
+                                    <h4 class="text-3xl font-black text-sky-900 dark:text-sky-300">${d.sen_t2}</h4>
+                                </div>
+                                <div class="w-12 h-12 text-sky-500/50 bg-sky-100 dark:bg-sky-900/50 rounded-full p-2.5">${ic.target}</div>
+                            </div>
+                            <div class="bg-white/60 dark:bg-gray-900/40 rounded-xl p-4 mb-6 border border-white/50 dark:border-gray-700">
+                                <p class="text-sky-800 dark:text-sky-400 font-bold text-sm text-center">${d.sen_st}</p>
+                            </div>
+                            <div class="space-y-4 text-sm">
+                                <div class="pb-4 border-b border-sky-200 dark:border-sky-800/50">
+                                    <span class="block text-sky-600 dark:text-sky-500 font-bold mb-1">${d.sen_sub1}</span>
+                                    <span class="text-gray-700 dark:text-gray-300">${d.sen_old}</span>
+                                </div>
+                                <div class="pb-4 border-b border-sky-200 dark:border-sky-800/50">
+                                    <span class="block text-sky-600 dark:text-sky-500 font-bold mb-1">${d.sen_sub2}</span>
+                                    <span class="text-gray-700 dark:text-gray-300">${d.sen_action}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-sky-600 dark:text-sky-500 font-bold mb-2">${d.sen_sub3}</span>
+                                    <ul class="space-y-2 text-gray-700 dark:text-gray-300 list-disc pl-4">
+                                        <li>${d.sen_list[0]}</li><li>${d.sen_list[1]}</li><li>${d.sen_list[2]}</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Seizing -->
+                        <div class="bg-seizing dark:bg-orange-900/20 p-8 rounded-[2rem] border border-orange-100 dark:border-orange-800/50 shadow-sm hover:-translate-y-1 transition duration-300">
+                            <div class="flex justify-between items-start mb-6">
+                                <div>
+                                    <div class="inline-block bg-orange-600 text-white font-bold px-3 py-1 rounded-full text-xs tracking-wider mb-3">${d.sei_t1}</div>
+                                    <h4 class="text-3xl font-black text-orange-900 dark:text-orange-300">${d.sei_t2}</h4>
+                                </div>
+                                <div class="w-12 h-12 text-orange-500/50 bg-orange-100 dark:bg-orange-900/50 rounded-full p-2.5">${ic.factory}</div>
+                            </div>
+                            <div class="bg-white/60 dark:bg-gray-900/40 rounded-xl p-4 mb-6 border border-white/50 dark:border-gray-700">
+                                <p class="text-orange-800 dark:text-orange-400 font-bold text-sm text-center">${d.sei_st}</p>
+                            </div>
+                            <div class="space-y-4 text-sm">
+                                <div class="pb-4 border-b border-orange-200 dark:border-orange-800/50">
+                                    <span class="block text-orange-600 dark:text-orange-500 font-bold mb-1">${d.sei_sub1}</span>
+                                    <span class="text-gray-700 dark:text-gray-300">${d.sei_old}</span>
+                                </div>
+                                <div class="pb-4 border-b border-orange-200 dark:border-orange-800/50">
+                                    <span class="block text-orange-600 dark:text-orange-500 font-bold mb-1">${d.sei_sub2}</span>
+                                    <span class="text-gray-700 dark:text-gray-300">${d.sei_action}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-orange-600 dark:text-orange-500 font-bold mb-2">${d.sei_sub3}</span>
+                                    <ul class="space-y-2 text-gray-700 dark:text-gray-300 list-disc pl-4">
+                                        <li>${d.sei_list[0]}</li><li>${d.sei_list[1]}</li><li>${d.sei_list[2]}</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Transforming -->
+                        <div class="bg-transforming dark:bg-purple-900/20 p-8 rounded-[2rem] border border-purple-100 dark:border-purple-800/50 shadow-sm hover:-translate-y-1 transition duration-300">
+                            <div class="flex justify-between items-start mb-6">
+                                <div>
+                                    <div class="inline-block bg-purple-600 text-white font-bold px-3 py-1 rounded-full text-xs tracking-wider mb-3">${d.tra_t1}</div>
+                                    <h4 class="text-3xl font-black text-purple-900 dark:text-purple-300">${d.tra_t2}</h4>
+                                </div>
+                                <div class="w-12 h-12 text-purple-500/50 bg-purple-100 dark:bg-purple-900/50 rounded-full p-2.5">${ic.share2}</div>
+                            </div>
+                            <div class="bg-white/60 dark:bg-gray-900/40 rounded-xl p-4 mb-6 border border-white/50 dark:border-gray-700">
+                                <p class="text-purple-800 dark:text-purple-400 font-bold text-sm text-center">${d.tra_st}</p>
+                            </div>
+                            <div class="space-y-4 text-sm">
+                                <div class="pb-4 border-b border-purple-200 dark:border-purple-800/50">
+                                    <span class="block text-purple-600 dark:text-purple-500 font-bold mb-1">${d.tra_sub1}</span>
+                                    <span class="text-gray-700 dark:text-gray-300">${d.tra_old}</span>
+                                </div>
+                                <div class="pb-4 border-b border-purple-200 dark:border-purple-800/50">
+                                    <span class="block text-purple-600 dark:text-purple-500 font-bold mb-1">${d.tra_sub2}</span>
+                                    <span class="text-gray-700 dark:text-gray-300">${d.tra_action}</span>
+                                </div>
+                                <div>
+                                    <span class="block text-purple-600 dark:text-purple-500 font-bold mb-2">${d.tra_sub3}</span>
+                                    <ul class="space-y-2 text-gray-700 dark:text-gray-300 list-disc pl-4">
+                                        <li>${d.tra_list[0]}</li><li>${d.tra_list[1]}</li><li>${d.tra_list[2]}</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3P 運作機制 -->
+                    <div class="bg-white dark:bg-gray-800 rounded-3xl p-8 border border-gray-100 dark:border-gray-700 shadow-sm">
+                        <h3 class="text-xl font-black mb-6 text-gray-900 dark:text-white border-l-4 border-blue-600 pl-3">${d.p3_title}</h3>
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <div class="p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700">
+                                <h4 class="font-bold text-blue-600 dark:text-blue-400 mb-2">${d.p3_1_t} <span class="text-xs text-gray-400 font-normal ml-2">↔ Sensing</span></h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">${d.p3_1_d}</p>
+                            </div>
+                            <div class="p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700">
+                                <h4 class="font-bold text-orange-600 dark:text-orange-400 mb-2">${d.p3_2_t} <span class="text-xs text-gray-400 font-normal ml-2">↔ Seizing</span></h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">${d.p3_2_d}</p>
+                            </div>
+                            <div class="p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700">
+                                <h4 class="font-bold text-purple-600 dark:text-purple-400 mb-2">${d.p3_3_t} <span class="text-xs text-gray-400 font-normal ml-2">↔ Transforming</span></h4>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">${d.p3_3_d}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 績效驗證 -->
+                    <div class="bg-gradient-to-r from-gray-900 to-gray-800 p-8 rounded-3xl text-white shadow-xl flex flex-col md:flex-row items-center gap-8">
+                        <div class="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0 shadow-lg shadow-emerald-500/30">
+                            <div class="w-8 h-8">${ic.trendingUp}</div>
+                        </div>
+                        <div class="flex-1 w-full">
+                            <h3 class="text-2xl font-black mb-4">${d.res_t}</h3>
+                            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-y-6 gap-x-6 text-sm">
+                                <div class="border-l-2 border-emerald-400 pl-4"><b class="text-emerald-400 block text-base mb-1">${d.res_1}</b><span class="text-gray-300">${d.res_1_d}</span></div>
+                                <div class="border-l-2 border-emerald-400 pl-4"><b class="text-emerald-400 block text-base mb-1">${d.res_2}</b><span class="text-gray-300">${d.res_2_d}</span></div>
+                                <div class="border-l-2 border-emerald-400 pl-4"><b class="text-emerald-400 block text-base mb-1">${d.res_3}</b><span class="text-gray-300">${d.res_3_d}</span></div>
+                                <div class="border-l-2 border-emerald-400 pl-4"><b class="text-emerald-400 block text-base mb-1">${d.res_4}</b><span class="text-gray-300">${d.res_4_d}</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            if (ch === 6) {
+                const d = t.ch6;
+                return `
+                <div class="animate-fade-in max-w-6xl mx-auto">
+                    <div class="bg-white dark:bg-gray-800 rounded-[2.5rem] shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+                        <div class="p-10 border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50 flex flex-col sm:flex-row items-center justify-between gap-6">
+                            <div>
+                                <h3 class="text-3xl font-black text-gray-900 dark:text-white mb-2 flex items-center gap-3">
+                                    <div class="w-8 h-8 text-blue-600 dark:text-blue-400">${ic.fileText}</div>
+                                    ${d.title}
+                                </h3>
+                                <p class="text-gray-500 dark:text-gray-400 font-bold">${d.subtitle}</p>
+                            </div>
+                            <div class="w-24 h-24 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center flex-shrink-0 text-blue-500 dark:text-blue-400">
+                                <div class="w-12 h-12">${ic.link}</div>
+                            </div>
+                        </div>
+
+                        <div class="p-10 space-y-12">
+                            <!-- 官方文件區 -->
+                            <div>
+                                <h4 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-6 flex items-center gap-2">
+                                    <div class="w-1.5 h-6 bg-blue-500 rounded-full"></div>${d.s1_t}
+                                </h4>
+                                <p class="text-sm text-gray-500 mb-4 font-bold bg-blue-50 dark:bg-blue-900/20 px-4 py-2 rounded-lg inline-block text-blue-700 dark:text-blue-300">${d.s1_sub}</p>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    ${d.docs.map(link => `
+                                    <a href="${link.u}" target="_blank" rel="noopener noreferrer" class="group flex items-center justify-between p-5 rounded-2xl border border-gray-200 dark:border-gray-700 hover:border-${link.color}-400 dark:hover:border-${link.color}-500 hover:shadow-md transition bg-white dark:bg-gray-800">
+                                        <div class="flex items-center gap-4">
+                                            <div class="w-12 h-12 rounded-xl bg-${link.color}-50 dark:bg-${link.color}-900/30 text-${link.color}-600 dark:text-${link.color}-400 flex items-center justify-center flex-shrink-0">${ic.fileText}</div>
+                                            <div>
+                                                <h5 class="font-bold text-gray-900 dark:text-white group-hover:text-${link.color}-600 dark:group-hover:text-${link.color}-400 transition">${link.t}</h5>
+                                                <div class="flex items-center gap-2 mt-1.5">
+                                                    <span class="text-[10px] text-${link.color}-500 bg-${link.color}-50 dark:bg-${link.color}-900/40 px-2 py-0.5 rounded inline-block font-bold">${link.color === 'red' ? d.tags.pdf : d.tags.doc}</span>
+                                                    <span class="text-xs text-gray-500 dark:text-gray-400 truncate w-32 sm:w-48">${link.desc}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="w-5 h-5 text-gray-400 group-hover:text-${link.color}-500 transition flex-shrink-0">${ic.external}</div>
+                                    </a>`).join('')}
+                                </div>
+                            </div>
+
+                            <!-- 產業、研究報告與個股分析 -->
+                            <div>
+                                <h4 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-6 flex items-center gap-2">
+                                    <div class="w-1.5 h-6 bg-indigo-500 rounded-full"></div>${d.s2_t}
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    ${d.analysis.map(link => `
+                                    <a href="${link.u}" target="_blank" rel="noopener noreferrer" class="group flex flex-col justify-between p-5 rounded-2xl border border-gray-200 dark:border-gray-700 hover:border-indigo-400 dark:hover:border-indigo-500 hover:shadow-md transition bg-white dark:bg-gray-800">
+                                        <div>
+                                            <div class="text-xs text-indigo-500 font-semibold mb-2">${link.src}</div>
+                                            <h5 class="font-bold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition line-clamp-2 leading-relaxed">${link.t}</h5>
+                                        </div>
+                                        <div class="mt-4"><span class="text-xs text-indigo-500 bg-indigo-50 dark:bg-indigo-900/40 px-2 py-0.5 rounded inline-block">${d.tags.insight}</span></div>
+                                    </a>`).join('')}
+                                </div>
+                            </div>
+                            
+                            <!-- 新聞與媒體報導區 -->
+                            <div>
+                                <h4 class="text-xl font-bold text-gray-800 dark:text-gray-200 mb-6 flex items-center gap-2">
+                                    <div class="w-1.5 h-6 bg-emerald-500 rounded-full"></div>${d.s3_t}
+                                </h4>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    ${d.news.map(link => `
+                                    <a href="${link.u}" target="_blank" rel="noopener noreferrer" class="group flex items-center justify-between p-5 rounded-2xl border border-gray-200 dark:border-gray-700 hover:border-emerald-400 dark:hover:border-emerald-500 hover:shadow-md transition bg-white dark:bg-gray-800">
+                                        <div class="flex items-center gap-4">
+                                            <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">${ic.newspaper}</div>
+                                            <div>
+                                                <div class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold mb-1">${link.src}</div>
+                                                <h5 class="font-bold text-gray-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition truncate w-[200px] sm:w-[280px]">${link.t}</h5>
+                                            </div>
+                                        </div>
+                                        <div class="w-5 h-5 text-gray-400 group-hover:text-emerald-500 transition flex-shrink-0">${ic.external}</div>
+                                    </a>`).join('')}
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>`;
+            }
+            return '';
+        }
+    </script>
+</body>
+</html>

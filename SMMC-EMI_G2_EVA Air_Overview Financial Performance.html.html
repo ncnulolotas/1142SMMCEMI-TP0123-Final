@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVA Air Strategic Analysis | NCNU SMMC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+        
+        :root { 
+            --eva-green: #00A650; 
+            --eva-yellow: #FFD700; 
+        }
+
+        /* Dark Mode overrides */
+        .dark {
+            --bg-primary: #000000;
+            --bg-secondary: #0a0a0a;
+            --card-border: #1a1a1a;
+            --text-main: #ffffff;
+            --text-muted: #a1a1aa;
+        }
+
+        /* Light Mode overrides */
+        .light {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --card-border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        body { 
+            font-family: 'Inter', 'Noto Sans TC', sans-serif; 
+            scroll-behavior: smooth;
+            transition: background-color 0.4s ease, color 0.4s ease;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+        }
+
+        .glass-nav { 
+            backdrop-filter: blur(16px); 
+            background: rgba(255, 255, 255, 0.8); 
+            border-bottom: 2px solid var(--eva-green); 
+        }
+        .dark .glass-nav { 
+            background: rgba(0, 0, 0, 0.8); 
+            border-bottom-color: var(--eva-green); 
+        }
+
+        .section-card { 
+            border-radius: 1.5rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--bg-secondary);
+            border: 1px solid var(--card-border);
+        }
+        
+        .section-card:hover { 
+            transform: translateY(-4px); 
+            border-color: var(--eva-green);
+            box-shadow: 0 20px 25px -5px rgba(0, 166, 80, 0.1);
+        }
+
+        .sidebar {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: var(--bg-primary);
+        }
+
+        [data-lang="zh"] .lang-en, [data-lang="en"] .lang-zh { display: none; }
+        
+        .fin-table tr:nth-child(even) { background: rgba(0, 166, 80, 0.05); }
+
+        .text-muted { color: var(--text-muted); }
+        .border-theme { border-color: var(--card-border); }
+    </style>
+</head>
+<body class="light" data-lang="en">
+
+    <!-- NAVIGATION HEADER -->
+    <nav class="fixed top-0 w-full z-50 glass-nav">
+        <div class="max-w-7xl mx-auto px-4 lg:px-8 h-20 flex justify-between items-center">
+            <!-- Left: Menu Button -->
+            <div class="flex items-center gap-6">
+                <button onclick="toggleSidebar()" class="p-2 hover:bg-eva-green/10 rounded-full transition group">
+                    <i data-lucide="menu" class="w-6 h-6 text-eva-green group-hover:scale-110"></i>
+                </button>
+                <div class="hidden sm:block">
+                    <h1 class="text-xl font-black text-eva-green tracking-tighter">EVA AIR</h1>
+                    <p class="text-[9px] uppercase tracking-widest font-bold opacity-60">Strategic Management</p>
+                </div>
+            </div>
+
+            <!-- Right: Dark Mode & Language Toggles -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <button onclick="toggleLang()" class="flex items-center gap-2 px-4 py-2 rounded-full border border-eva-green/30 hover:bg-eva-green/10 transition">
+                    <i data-lucide="languages" class="w-4 h-4 text-eva-green"></i>
+                    <span class="text-[10px] font-black uppercase tracking-tighter">
+                        <span class="lang-en">ZH</span><span class="lang-zh">EN</span>
+                    </span>
+                </button>
+                <button onclick="toggleTheme()" class="p-3 rounded-full bg-eva-green/5 border border-eva-green/20 hover:scale-110 transition">
+                    <i id="theme-icon" data-lucide="moon" class="w-4 h-4 text-eva-green"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SIDEBAR -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/80 z-[60] hidden backdrop-blur-sm"></div>
+    <aside id="sidebar" class="fixed top-0 left-0 h-full w-80 z-[70] shadow-2xl -translate-x-full sidebar p-10 border-r border-eva-green/20">
+        <div class="flex justify-between items-center mb-16">
+            <span class="text-xs font-black bg-eva-green text-white px-3 py-1 rounded">INDEX</span>
+            <button onclick="toggleSidebar()" class="text-eva-green"><i data-lucide="x" class="w-6 h-6"></i></button>
+        </div>
+        <nav class="space-y-8">
+            <a href="#news" onclick="toggleSidebar()" class="group block text-xl font-bold transition hover:text-eva-green">
+                <span class="lang-en">Latest News</span><span class="lang-zh">最新動態</span>
+            </a>
+            <a href="#history" onclick="toggleSidebar()" class="group block text-xl font-bold transition hover:text-eva-green">
+                <span class="lang-en">History</span><span class="lang-zh">公司發展史</span>
+            </a>
+            <a href="#vision" onclick="toggleSidebar()" class="group block text-xl font-bold transition hover:text-eva-green">
+                <span class="lang-en">Vision & Values</span><span class="lang-zh">願景與核心價值</span>
+            </a>
+            <a href="#org" onclick="toggleSidebar()" class="group block text-xl font-bold transition hover:text-eva-green">
+                <span class="lang-en">Structure</span><span class="lang-zh">組織架構</span>
+            </a>
+            <a href="#portfolio" onclick="toggleSidebar()" class="group block text-xl font-bold transition hover:text-eva-green">
+                <span class="lang-en">Portfolio</span><span class="lang-zh">產品組合</span>
+            </a>
+            <a href="#finance" onclick="toggleSidebar()" class="group block text-xl font-bold transition hover:text-eva-green">
+                <span class="lang-en">Financials</span><span class="lang-zh">財務績效</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="pt-40 pb-32 px-6 max-w-7xl mx-auto space-y-40">
+        
+        <!-- HERO -->
+        <section id="hero" class="text-center space-y-8">
+            <div class="inline-block px-5 py-2 rounded-full bg-eva-green/10 border border-eva-green/30 mb-4 animate-pulse">
+                <p class="text-[10px] font-black text-eva-green uppercase tracking-[0.4em]">
+                    <span class="lang-en">NCNU SMMC-EMI Term Project</span>
+                    <span class="lang-zh">國立暨南國際大學 策略管理期末報告</span>
+                </p>
+            </div>
+            <h1 class="text-6xl md:text-8xl font-black tracking-tighter leading-[0.9]">
+                <span class="lang-en">Flying with <span class="text-eva-green">Excellence</span></span>
+                <span class="lang-zh">長榮航空：<span class="text-eva-green">卓越</span>領航</span>
+            </h1>
+            <p class="max-w-2xl mx-auto text-xl text-muted font-medium">
+                <span class="lang-en">A comprehensive strategic analysis of EVA Airways Corporation (TPE: 2618) and its 2026 global roadmap.</span>
+                <span class="lang-zh">針對長榮航空（2618）及其 2026 年全球發展路徑之全面策略分析。</span>
+            </p>
+        </section>
+
+        <!-- (1) RECENT NEWS -->
+        <section id="news" class="scroll-mt-32">
+            <h2 class="text-4xl font-black mb-12 flex items-center gap-4">
+                <span class="lang-en">Recent <span class="text-eva-green">News</span></span>
+                <span class="lang-zh">最新<span class="text-eva-green">動態</span></span>
+            </h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="section-card p-12 group">
+                    <span class="text-eva-yellow font-black text-xs uppercase tracking-[0.2em]">June 2026</span>
+                    <h3 class="text-2xl font-bold mt-4 mb-4">
+                        <span class="lang-en">Washington D.C. Nonstop Route</span>
+                        <span class="lang-zh">台北直飛華盛頓 (IAD) 航線開航</span>
+                    </h3>
+                    <p class="text-sm text-muted leading-relaxed">
+                        <span class="lang-en">Expansion to 10 North American destinations with 98 weekly flights, making it the largest network in Taiwan.</span>
+                        <span class="lang-zh">擴展至北美第10個航點，每週共98班次，穩固長榮航空在台美航線的領導地位。</span>
+                    </p>
+                </div>
+                <div class="section-card p-12 group">
+                    <span class="text-eva-yellow font-black text-xs uppercase tracking-[0.2em]">Q1 2026</span>
+                    <h3 class="text-2xl font-bold mt-4 mb-4">
+                        <span class="lang-en">Record Q1 Financial Surge</span>
+                        <span class="lang-zh">第一季營收創歷史新高</span>
+                    </h3>
+                    <p class="text-sm text-muted leading-relaxed">
+                        <span class="lang-en">Total revenue for Jan-Feb reached NT$36.2 billion, up 5.4% YoY due to AI cargo and travel rebounds.</span>
+                        <span class="lang-zh">1-2月總營收達362億新台幣，較去年增長5.4%，受惠於AI物流需求及旅遊熱潮。</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- (2) COMPANY HISTORY -->
+        <section id="history" class="scroll-mt-32">
+            <h2 class="text-4xl font-black mb-16">
+                <span class="lang-en">Company <span class="text-eva-green">History</span></span>
+                <span class="lang-zh">公司<span class="text-eva-green">發展史</span></span>
+            </h2>
+            <div class="space-y-12 max-w-4xl border-l-2 border-eva-green/30 ml-4 pl-12 relative">
+                <div class="relative">
+                    <div class="absolute -left-[57px] top-1 w-4 h-4 bg-eva-yellow border-4 border-eva-green rounded-full shadow-[0_0_15px_rgba(255,215,0,0.5)]"></div>
+                    <h4 class="text-eva-green font-black text-2xl italic">1989</h4>
+                    <p class="font-bold text-lg mb-1"><span class="lang-en">Inception</span><span class="lang-zh">正式成立</span></p>
+                    <p class="text-sm text-muted"><span class="lang-en">Founded by Dr. Yung-Fa Chang, Chairman of Evergreen Group.</span><span class="lang-zh">由長榮集團創辦人張榮發先生創立。</span></p>
+                </div>
+                <div class="relative">
+                    <div class="absolute -left-[57px] top-1 w-4 h-4 bg-eva-yellow border-4 border-eva-green rounded-full"></div>
+                    <h4 class="text-eva-green font-black text-2xl italic">1991</h4>
+                    <p class="font-bold text-lg mb-1"><span class="lang-en">Take-off</span><span class="lang-zh">正式起飛</span></p>
+                    <p class="text-sm text-muted"><span class="lang-en">Commenced international services with 747-400 aircraft.</span><span class="lang-zh">開始以波音747-400客機經營國際航線。</span></p>
+                </div>
+                <div class="relative">
+                    <div class="absolute -left-[57px] top-1 w-4 h-4 bg-eva-yellow border-4 border-eva-green rounded-full shadow-[0_0_15px_rgba(255,215,0,0.5)]"></div>
+                    <h4 class="text-eva-green font-black text-2xl italic">2013</h4>
+                    <p class="font-bold text-lg mb-1"><span class="lang-en">Star Alliance</span><span class="lang-zh">加入星空聯盟</span></p>
+                    <p class="text-sm text-muted"><span class="lang-en">Joined the world's largest airline network to boost global synergy.</span><span class="lang-zh">加入全球最大航空公司聯盟，強化國際航網佈局。</span></p>
+                </div>
+                <div class="relative">
+                    <div class="absolute -left-[57px] top-1 w-4 h-4 bg-eva-yellow border-4 border-eva-green rounded-full"></div>
+                    <h4 class="text-eva-green font-black text-2xl italic">2026</h4>
+                    <p class="font-bold text-lg mb-1"><span class="lang-en">The Golden Age</span><span class="lang-zh">卓越新紀元</span></p>
+                    <p class="text-sm text-muted"><span class="lang-en">Fleet modernization with 787s and record-breaking network density.</span><span class="lang-zh">機隊全面更新並達到史上最高航點密度。</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- (3) VISION, MISSION, VALUES -->
+        <section id="vision" class="scroll-mt-32">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <div class="section-card p-12 border-t-4 border-eva-green">
+                    <h3 class="text-[10px] font-black text-eva-green tracking-[0.3em] uppercase mb-6"><span class="lang-en">Vision</span><span class="lang-zh">企業願景</span></h3>
+                    <p class="text-xl font-bold leading-tight">
+                        <span class="lang-en">"To be a world-class airline, working towards the best in the world."</span>
+                        <span class="lang-zh">「追求卓越，成為世界一流的航空公司。」</span>
+                    </p>
+                </div>
+                <div class="section-card p-12 border-t-4 border-eva-yellow">
+                    <h3 class="text-[10px] font-black text-eva-yellow tracking-[0.3em] uppercase mb-6"><span class="lang-en">Mission</span><span class="lang-zh">企業使命</span></h3>
+                    <p class="text-sm text-muted leading-relaxed">
+                        <span class="lang-en">Safety first, customer service satisfaction, and innovative spirit in every flight.</span>
+                        <span class="lang-zh">安全第一，顧客至上，在每一次飛行中展現創新精神與誠摯服務。</span>
+                    </p>
+                </div>
+                <div class="section-card p-12 border-t-4 border-white/20">
+                    <h3 class="text-[10px] font-black text-muted tracking-[0.3em] uppercase mb-6"><span class="lang-en">Core Values</span><span class="lang-zh">核心價值</span></h3>
+                    <ul class="text-xs font-black space-y-4 text-muted">
+                        <li class="flex items-center gap-2"><div class="w-1 h-1 bg-eva-green rounded-full"></div><span class="lang-en">Safety Culture</span><span class="lang-zh">飛安文化</span></li>
+                        <li class="flex items-center gap-2"><div class="w-1 h-1 bg-eva-green rounded-full"></div><span class="lang-en">Honest Service</span><span class="lang-zh">誠信服務</span></li>
+                        <li class="flex items-center gap-2"><div class="w-1 h-1 bg-eva-green rounded-full"></div><span class="lang-en">Innovative Synergy</span><span class="lang-zh">創新綜效</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- (4) ORG STRUCTURE -->
+        <section id="org" class="scroll-mt-32">
+            <h2 class="text-4xl font-black mb-16">
+                <span class="lang-en">Leadership & <span class="text-eva-green">Structure</span></span>
+                <span class="lang-zh">組織架構與<span class="text-eva-green">經營團隊</span></span>
+            </h2>
+            <div class="grid lg:grid-cols-2 gap-16">
+                <div class="space-y-6">
+                    <div class="p-6 border-l-4 border-eva-green bg-eva-green/5 section-card !rounded-l-none">
+                        <h4 class="font-black text-lg"><span class="lang-en">Chairman: Lin, Bou-Shiu</span><span class="lang-zh">董事長：林寶水</span></h4>
+                        <p class="text-xs text-muted mt-2"><span class="lang-en">Leading strategic direction and governance.</span><span class="lang-zh">主掌公司策略導向與治理。</span></p>
+                    </div>
+                    <div class="p-6 border-l-4 border-eva-yellow bg-eva-yellow/5 section-card !rounded-l-none">
+                        <h4 class="font-black text-lg"><span class="lang-en">President: Clay Sun</span><span class="lang-zh">總經理：孫嘉明</span></h4>
+                        <p class="text-xs text-muted mt-2"><span class="lang-en">Overseeing global operations and efficiency.</span><span class="lang-zh">監管全球營運與執行效率。</span></p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-6 mt-12">
+                        <div class="section-card p-6 text-center border-theme">
+                            <p class="text-[10px] font-black text-muted uppercase"><span class="lang-en">Functional</span><span class="lang-zh">功能部門</span></p>
+                            <p class="text-xs font-bold mt-3"><span class="lang-en">HR, Legal, Finance</span><span class="lang-zh">人資、法律、財務</span></p>
+                        </div>
+                        <div class="section-card p-6 text-center border-theme">
+                            <p class="text-[10px] font-black text-muted uppercase"><span class="lang-en">Operations</span><span class="lang-zh">營運部門</span></p>
+                            <p class="text-xs font-bold mt-3"><span class="lang-en">Safety, Flight, Cargo</span><span class="lang-zh">安全、飛行、貨運</span></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="section-card p-12 flex flex-col justify-center items-center text-center">
+                    <div class="w-24 h-24 bg-eva-green/10 rounded-full flex items-center justify-center mb-8">
+                        <i data-lucide="network" class="w-10 h-10 text-eva-green"></i>
+                    </div>
+                    <h4 class="text-2xl font-black mb-4"><span class="lang-en">Business Units</span><span class="lang-zh">事業單位</span></h4>
+                    <p class="text-sm text-muted max-w-sm leading-relaxed">
+                        <span class="lang-en">EVA Air operates via specialized units including Passenger Marketing, Cargo Management, and Maintenance Engineering (EGAT).</span>
+                        <span class="lang-zh">長榮航空透過專業部門運行，包含客運、貨運、以及維修工程部（長榮航太）。</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- (5) PORTFOLIO -->
+        <section id="portfolio" class="scroll-mt-32">
+            <h2 class="text-4xl font-black mb-16">
+                <span class="lang-en">Product <span class="text-eva-green">Portfolio</span></span>
+                <span class="lang-zh">產品<span class="text-eva-green">組合</span></span>
+            </h2>
+            <div class="grid lg:grid-cols-2 gap-16">
+                <div class="section-card p-12">
+                    <h3 class="text-xl font-black mb-12"><span class="lang-en">Net Sales (2025/26)</span><span class="lang-zh">營收佔比 (2025/26)</span></h3>
+                    <div class="space-y-8">
+                        <div>
+                            <div class="flex justify-between text-xs font-black mb-3">
+                                <span class="uppercase tracking-widest"><span class="lang-en">Passenger</span><span class="lang-zh">客運服務</span></span>
+                                <span class="text-eva-green">68%</span>
+                            </div>
+                            <div class="h-3 bg-white/5 rounded-full overflow-hidden border border-white/10">
+                                <div class="h-full bg-eva-green w-[68%] shadow-[0_0_15px_rgba(0,166,80,0.4)]"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-black mb-3">
+                                <span class="uppercase tracking-widest"><span class="lang-en">Cargo</span><span class="lang-zh">貨運服務</span></span>
+                                <span class="text-eva-yellow">27%</span>
+                            </div>
+                            <div class="h-3 bg-white/5 rounded-full overflow-hidden border border-white/10">
+                                <div class="h-full bg-eva-yellow w-[27%] shadow-[0_0_15px_rgba(255,215,0,0.4)]"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-black mb-3">
+                                <span class="uppercase tracking-widest text-muted"><span class="lang-en">Others</span><span class="lang-zh">其他 (維修/餐飲)</span></span>
+                                <span class="text-muted">5%</span>
+                            </div>
+                            <div class="h-3 bg-white/5 rounded-full overflow-hidden border border-white/10">
+                                <div class="h-full bg-slate-600 w-[5%]"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-10">
+                    <h3 class="text-xl font-black mb-8"><span class="lang-en">2026 Strategic Roadmap</span><span class="lang-zh">2026 戰略藍圖</span></h3>
+                    <div class="flex gap-6 group">
+                        <div class="w-1 bg-eva-green rounded-full group-hover:w-2 transition-all"></div>
+                        <div>
+                            <p class="font-bold text-lg"><span class="lang-en">787-10 Fleet Dominance</span><span class="lang-zh">787-10 機隊擴張</span></p>
+                            <p class="text-sm text-muted mt-1"><span class="lang-en">Deploying newer aircraft for ultra-long-haul routes.</span><span class="lang-zh">於超長程航線投入最新型省電機型。</span></p>
+                        </div>
+                    </div>
+                    <div class="flex gap-6 group">
+                        <div class="w-1 bg-eva-yellow rounded-full group-hover:w-2 transition-all"></div>
+                        <div>
+                            <p class="font-bold text-lg"><span class="lang-en">E-Commerce Air Cargo</span><span class="lang-zh">電商貨運轉型</span></p>
+                            <p class="text-sm text-muted mt-1"><span class="lang-en">Capitalizing on AI server logistics & global trade.</span><span class="lang-zh">掌握 AI 伺服器物流與全球貿易趨勢。</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- (6) FINANCE -->
+        <section id="finance" class="scroll-mt-32">
+            <h2 class="text-4xl font-black mb-16">
+                <span class="lang-en">Financial <span class="text-eva-green">Growth</span></span>
+                <span class="lang-zh">財務<span class="text-eva-green">績效趨勢</span></span>
+            </h2>
+            <div class="section-card overflow-hidden !bg-transparent">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left fin-table">
+                        <thead class="bg-eva-green/10">
+                            <tr>
+                                <th class="p-8 text-[10px] font-black uppercase text-eva-green tracking-[0.2em]"><span class="lang-en">Metric (NT$ Billion)</span><span class="lang-zh">指標 (單位：十億新台幣)</span></th>
+                                <th class="p-8">2021</th>
+                                <th class="p-8">2022</th>
+                                <th class="p-8 text-eva-green">2023</th>
+                                <th class="p-8">2024</th>
+                                <th class="p-8 text-eva-yellow">2025*</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm">
+                            <tr>
+                                <td class="p-8 font-black uppercase text-[10px] tracking-widest"><span class="lang-en">Revenue</span><span class="lang-zh">營收</span></td>
+                                <td class="p-8">103.8</td>
+                                <td class="p-8">138.1</td>
+                                <td class="p-8">187.8</td>
+                                <td class="p-8">206.6</td>
+                                <td class="p-8">220.3</td>
+                            </tr>
+                            <tr>
+                                <td class="p-8 font-black uppercase text-[10px] tracking-widest"><span class="lang-en">Net Profit</span><span class="lang-zh">淨利</span></td>
+                                <td class="p-8">6.6</td>
+                                <td class="p-8">7.1</td>
+                                <td class="p-8">21.5</td>
+                                <td class="p-8">29.0</td>
+                                <td class="p-8">26.1</td>
+                            </tr>
+                            <tr>
+                                <td class="p-8 font-black uppercase text-[10px] tracking-widest"><span class="lang-en">EPS (NT$)</span><span class="lang-zh">每股盈餘 (元)</span></td>
+                                <td class="p-8">1.31</td>
+                                <td class="p-8">1.34</td>
+                                <td class="p-8">4.01</td>
+                                <td class="p-8">5.38</td>
+                                <td class="p-8">4.85</td>
+                            </tr>
+                            <tr>
+                                <td class="p-8 font-black uppercase text-[10px] tracking-widest"><span class="lang-en">Stock High</span><span class="lang-zh">股價高點</span></td>
+                                <td class="p-8">29.8</td>
+                                <td class="p-8">36.5</td>
+                                <td class="p-8">41.2</td>
+                                <td class="p-8">38.9</td>
+                                <td class="p-8">44.1</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="text-[10px] text-muted mt-8 text-center font-bold italic uppercase tracking-widest">* 2025 figures based on preliminary estimates.</p>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-secondary border-t-2 border-eva-green py-20 px-8">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-16">
+            <!-- Left: SPA Version & Copyright -->
+            <div class="space-y-6">
+                <div class="flex items-center gap-4">
+                    <div class="px-3 py-1 bg-eva-green rounded-md font-black text-white text-[10px] tracking-tighter">V1.5</div>
+                    <h4 class="text-2xl font-black text-eva-green tracking-tighter uppercase">NCNU SMMC Project</h4>
+                </div>
+                <div class="text-[11px] font-bold text-muted leading-loose uppercase tracking-[0.2em]">
+                    <p>© 2026 National Chi Nan University | Dept. of IB Studies</p>
+                    <p class="lang-en">Strategic Management of Multinational Corporations (EMI)</p>
+                    <p class="lang-zh">跨國企業策略管理 (全英文授課)</p>
+                    <p class="mt-4 text-eva-yellow font-black">Advisor: Prof. Shihmin Lo, Ph.D.</p>
+                </div>
+            </div>
+
+            <!-- Right: Group Member Info -->
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-x-12 gap-y-6 text-[11px] font-black uppercase tracking-tighter">
+                <div class="flex flex-col group"><span class="text-eva-green transition-colors group-hover:text-eva-yellow">112212048</span><span class="text-muted">William</span></div>
+                <div class="flex flex-col group"><span class="text-eva-green transition-colors group-hover:text-eva-yellow">112212059</span><span class="text-muted">Marco</span></div>
+                <div class="flex flex-col group"><span class="text-eva-green transition-colors group-hover:text-eva-yellow">112212050</span><span class="text-muted">Philbert</span></div>
+                <div class="flex flex-col group"><span class="text-eva-green transition-colors group-hover:text-eva-yellow">112212049</span><span class="text-muted">Aldrich</span></div>
+                <div class="flex flex-col group"><span class="text-eva-green transition-colors group-hover:text-eva-yellow">112212076</span><span class="text-muted">Ryan</span></div>
+                <div class="flex flex-col group"><span class="text-eva-green transition-colors group-hover:text-eva-yellow">114212507</span><span class="text-muted">Jenny</span></div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // Theme Toggle
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            if(body.classList.contains('light')) {
+                body.classList.replace('light', 'dark');
+                icon.setAttribute('data-lucide', 'sun');
+            } else {
+                body.classList.replace('dark', 'light');
+                icon.setAttribute('data-lucide', 'moon');
+            }
+            lucide.createIcons();
+        }
+
+        // Language Toggle
+        function toggleLang() {
+            const body = document.body;
+            const current = body.getAttribute('data-lang');
+            body.setAttribute('data-lang', current === 'en' ? 'zh' : 'en');
+        }
+
+        // Sidebar Toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            const isOpen = !sidebar.classList.contains('-translate-x-full');
+            
+            if(isOpen) {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            } else {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

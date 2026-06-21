@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toyota Internal Analysis Report</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        toyota: '#eb0a1e',
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.5s ease-out forwards',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .flip-card-inner {
+            transition: transform 0.5s;
+            transform-style: preserve-3d;
+        }
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+        ::selection {
+            background-color: #eb0a1e;
+            color: white;
+        }
+        /* Custom scrollbar for sidebar */
+        #sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+        #sidebar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .dark #sidebar::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        [v-cloak] { display: none; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-[#121212] dark:text-gray-100 transition-colors duration-300 overflow-x-hidden">
+
+    <!-- NAVBAR -->
+    <nav class="fixed top-0 w-full z-50 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 shadow-md h-16 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 h-full flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <button id="menuBtn" class="p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors group">
+                    <i data-lucide="menu" class="group-hover:text-toyota transition-colors"></i>
+                </button>
+                <div class="flex flex-col ml-1 md:ml-3">
+                    <!-- Unified Title Section -->
+                    <div class="flex items-center gap-2">
+                        <span id="brandingText" class="text-toyota text-xl md:text-2xl font-black italic tracking-tighter leading-none shrink-0"></span>
+                        <span id="headerTitle" class="text-xs md:text-sm font-bold opacity-80 uppercase tracking-wide whitespace-nowrap pt-1"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 md:gap-4">
+                <button id="langToggle" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-300 hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800 transition-colors text-sm font-medium">
+                    <i data-lucide="globe" class="w-4 h-4"></i>
+                    <span id="langBtnText">EN</span>
+                </button>
+                <button id="themeToggle" class="p-2 rounded-full transition-colors bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700">
+                    <i id="themeIcon" data-lucide="moon" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SIDEBAR OVERLAY (Mobile only) -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-40 hidden"></div>
+
+    <!-- MAIN CONTAINER -->
+    <div class="flex max-w-7xl mx-auto pt-16 min-h-screen">
+        <!-- SIDEBAR -->
+        <aside id="sidebar" class="fixed lg:sticky top-16 left-0 h-[calc(100vh-4rem)] w-72 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 transition-all duration-300 ease-in-out z-40 overflow-y-auto overflow-x-hidden translate-x-0">
+            <div class="p-6 min-w-[288px]"> 
+                <h2 id="navHeader" class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-4"></h2>
+                <nav id="navLinks" class="space-y-2">
+                    <!-- Links injected by JS -->
+                </nav>
+            </div>
+        </aside>
+
+        <!-- CONTENT -->
+        <main id="mainContent" class="flex-1 p-6 lg:p-12 w-full transition-all duration-300">
+            <div id="sectionContent" class="max-w-4xl mx-auto animate-fade-in-up">
+                <!-- Content injected by JS -->
+            </div>
+        </main>
+    </div>
+
+    <!-- BACK TO TOP -->
+    <button id="backToTop" class="fixed bottom-8 right-8 p-3 rounded-full bg-toyota text-white shadow-xl transition-all duration-300 z-50 opacity-0 translate-y-10 pointer-events-none hover:bg-red-700">
+        <i data-lucide="chevron-up"></i>
+    </button>
+
+    <!-- FOOTER -->
+    <footer class="w-full py-10 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-400">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
+            <div class="flex flex-col space-y-4">
+                <div>
+                    <span id="footerBranding" class="font-bold text-toyota text-2xl italic tracking-tighter"></span>
+                    <div id="footerSubtitle" class="mt-2 text-xs md:text-sm font-bold opacity-80 leading-relaxed max-w-md"></div>
+                </div>
+                <div class="flex items-center gap-3 text-[10px] opacity-60">
+                    <span id="versionText"></span>
+                    <span class="h-3 w-px bg-gray-400"></span>
+                    <span id="copyrightText"></span>
+                </div>
+            </div>
+            
+            <div class="flex flex-col space-y-2 md:items-end md:justify-end">
+                <span id="membersLabel" class="font-bold text-gray-900 dark:text-gray-200"></span>
+                <div id="membersList" class="flex flex-wrap gap-x-3 gap-y-1 text-left md:justify-end">
+                    <!-- Members injected by JS -->
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const content = {
+            en: {
+                title: "Internal Environment Analysis",
+                subtitle: "Strategic Management of Multinational Corporations (SMMC) Final Project",
+                branding: "TOYOTA",
+                prof: "Advisor: Professor Shih-Ming Lo",
+                labels: {
+                    navHeader: "Content Navigation",
+                    vrinV: "Value", vrinR: "Rarity", vrinI: "Inimitable", vrinN: "Non-Sub",
+                    coreInternal: "Internal Competencies", corePartners: "Key Partners",
+                    diagTitle: "TOYOTA'S VALUE CHAIN ANALYSIS",
+                    diagMargin: "Margin",
+                    infra: "FIRM INFRASTRUCTURE",
+                    hrm: "HUMAN RESOURCE MANAGEMENT",
+                    tech: "TECHNOLOGY DEVELOPMENT",
+                    procure: "PROCUREMENT",
+                    inbound: "INBOUND LOGISTICS",
+                    ops: "OPERATIONS",
+                    outbound: "OUTBOUND LOGISTICS",
+                    mkt: "MARKETING & SALES",
+                    service: "SERVICE"
+                },
+                nav: [
+                    { id: 'org', label: '1. Organization & Evolution', icon: 'network' },
+                    { id: 'value', label: '2. Value Chain', icon: 'settings' },
+                    { id: 'resources', label: '3. Key Resources', icon: 'zap' },
+                    { id: 'vrin', label: '4. VRIN Analysis', icon: 'shield' },
+                    { id: 'core', label: '5. Core Competencies', icon: 'car-front' },
+                    { id: 'dynamic', label: '6. Dynamic Capabilities', icon: 'users' },
+                    { id: 'ref', label: '7. References', icon: 'book-open' }
+                ],
+                sections: {
+                    org: {
+                        title: "Organizational Structure & Evolution",
+                        desc: "Toyota utilizes a hybrid design combining Business Units (BU), Functional Units (FU), and Geographic Units (GU). This resolves the conflict between market differentiation, product diversity, and operational efficiency.",
+                        items: [
+                            { title: "Geographic Units (GU)", text: "Adapts to regional regulations, energy grids, and consumer preferences. Ensures local agility." },
+                            { title: "Business Units (BU)", text: "Supports multi-pathway products (ICE, HEV, BEV, FCEV). Disperses risk and deepens specific technological capabilities." },
+                            { title: "Functional Units (FU)", text: "Prevents resource duplication. Unifies R&D and production platforms to maintain global economies of scale." }
+                        ],
+                        impact: "Impact: Shifts the Value Proposition (VP) from single-product supply to a diverse, adaptable mobility solution, reaching a multi-segmented global Target Audience (TA)."
+                    },
+                    value: {
+                        title: "Corporate Value Chain",
+                        desc: "Six Key Activities (KA) synergize to deliver Toyota's Value Proposition (VP) of reliability, quality, and carbon-neutral mobility.",
+                        activities: [
+                            { step: "KA1: TPS (Lean Production)", detail: "JIT + Jidoka + Kaizen. Eliminates waste, ensures reliability, and keeps pricing competitive." },
+                            { step: "KA2: Keiretsu (Supply Chain)", detail: "Deep partnerships. Ensures resilience, localized procurement (28 countries), and value chain decarbonization." },
+                            { step: "KA3: R&D Multi-Pathway", detail: "¥1.1 Trillion investment. Digital Twins and BEV Factory scale up HEV/BEV/FCEV and Arene OS." },
+                            { step: "KA4: Brand & Channels", detail: "Dual brand strategy (Toyota & Lexus) servicing both mass market and premium segments." },
+                            { step: "KA5: Financial Services (TFS)", detail: "Creates ~8% operating profit. Lowers purchase barriers and builds continuous customer relationships." },
+                            { step: "KA6: Service & Circular Economy", detail: "Battery 3R (Reduce, Reuse, Recycle) and OTA updates close the loop, extending Customer Lifetime Value (CLV)." }
+                        ]
+                    },
+                    resources: {
+                        title: "Key Resources (Tangible & Intangible)",
+                        desc: "Hover or tap the cards to explore how resources impact Cost Structure (CS) and Revenue Streams (RS).",
+                        cards: [
+                            { front: "Global Mfg. & Platforms", type: "Tangible", back: "Shares modular resources (TNGA), reducing R&D/conversion costs by 20%. Sustains 10M+ annual vehicle sales." },
+                            { front: "Financial Capital", type: "Tangible", back: "High credit rating provides low-cost capital, buffering R&D during downturns and supporting TFS financing." },
+                            { front: "Multi-pathway Patents", type: "Intangible", back: "Over 20k patents in HEV/Solid-state batteries. Creates a tech moat and high margin efficiency (10-12% operating profit)." },
+                            { front: "Keiretsu Relationships", type: "Intangible", back: "Deep integration with suppliers (e.g., Denso, Aisin) stabilizes delivery during crises and optimizes the global cost structure." }
+                        ]
+                    },
+                    vrin: {
+                        title: "VRIN Analysis for Sustained Advantage",
+                        desc: "Detailed evaluation of strategic assets across four dimensions to determine long-term competitive positioning.",
+                        items: [
+                            { title: "Solid-State Battery Tech", v: "1,000km range & 10min charging drastically improves EV utility.", r: "Not commercialized; very few OEMs possess full R&D capability.", i: "Decades of R&D with Panasonic; massive patent wall and process barriers.", n: "Energy density and safety advantages are hard to match with liquid lithium." },
+                            { title: "Multi-Pathway Strategy", v: "Captured 46.9% electrified sales by addressing infrastructure gaps.", r: "Competitors often bet on single paths (EV-only), increasing risk.", i: "Built on decades of Hybrid (Prius) data and supply chain optimization.", n: "Essential for global markets with varying energy grid readiness." },
+                            { title: "Local Supply Chain Agility", v: "90% localization (e.g. bZ3X in China) drastically improves price competitiveness.", r: "Few firms balance global scale with such deep local integration.", i: "Built over decades; requires complex cross-border operational routine.", n: "Crucial for surviving intense price wars in emerging EV markets." },
+                            { title: "AI & Software Integration", v: "Collaboration with NVIDIA for high-performance computing and safe autonomous tech.", r: "Traditional OEMs struggle with silicon-level software integration.", i: "Extreme complexity in hardware/software/system synergy.", n: "Core to 'Mobility for All' which cannot be solved by hardware alone." }
+                        ]
+                    },
+                    core: {
+                        title: "Core Competencies & Key Partners",
+                        desc: "Toyota transitions from a traditional automaker to a Mobility Service Company through internal strengths and external alliances.",
+                        competencies: ["TPS & Kaizen: Bottom-up continuous improvement and lean manufacturing.", "Hybrid Technology: Massive cost advantage and transitional solution for global markets.", "Craftsmanship & Digital: Balancing human artisan quality with IoT/AI smart factories."],
+                        partners: [
+                            { name: "<a href='https://global.toyota/en/newsroom/corporate/31477926.html' target='_blank' class='hover:underline hover:text-red-700 inline-flex items-center gap-1'>Panasonic<i data-lucide='external-link' class='w-4 h-4'></i></a>", role: "Battery Manufacturing (Prime Planet Energy & Solutions). Securing BEV/PHEV capacity and solid-state development." },
+                            { name: "<a href='https://nvidianews.nvidia.com/news/nvidia-and-toyota-research-institute-advanced-development-partner-to-create-safer-autonomous-transportation' target='_blank' class='hover:underline hover:text-red-700 inline-flex items-center gap-1'>NVIDIA<i data-lucide='external-link' class='w-4 h-4'></i></a>", role: "AI & Autonomous Driving. Hardware-in-the-Loop simulation accelerating autonomous commercialization." },
+                            { name: "<a href='https://global.toyota/en/newsroom/corporate/32057071.html' target='_blank' class='hover:underline hover:text-red-700 inline-flex items-center gap-1'>NTT<i data-lucide='external-link' class='w-4 h-4'></i></a>", role: "5G/6G & Smart City Infrastructure. Building the 'Woven City' mobility ecosystem." }
+                        ]
+                    },
+                    dynamic: {
+                        title: "Dynamic Capabilities",
+                        desc: "How Toyota adapts its routines to navigate the volatile automotive industry.",
+                        points: [
+                            { title: "Organizational Reallocation", text: "Created 'BEV Factory' breaking down functional silos. Flattened hierarchy replacing seniority with role-based expertise." },
+                            { title: "Digital Transformation", text: "Arene OS separates hardware from software. 'Two-directional Digital Twins' cut development lead time by 50%." },
+                            { title: "DCAP Learning Cycle", text: "Shifted from traditional PDCA to Do-Check-Adjust-Plan, prioritizing rapid action in unknown EV/AI territories. Reskilling 9,000 employees." },
+                            { title: "Strategic Asset Integration", text: "'Home & Away' strategy: liquidating non-core assets to fund autonomous driving and MaaS (Mobility as a Service)." }
+                        ]
+                    },
+                    ref: {
+                        title: "References & Sources",
+                        desc: "Literature and news retrieval sources used in the compilation of this internal environment analysis report.",
+                        list: [
+                            { author: "NVIDIA Newsroom", date: "March 18", title: "NVIDIA and Toyota Research Institute-Advanced Development partner to create safer autonomous transportation", url: "https://nvidianews.nvidia.com/news/nvidia-and-toyota-research-institute-advanced-development-partner-to-create-safer-autonomous-transportation" },
+                            { author: "Toyota Motor Corporation", date: "2020, March 24", title: "NTT and Toyota enter into memorandum of understanding concerning business and capital alliance agreement", url: "https://global.toyota/en/newsroom/corporate/32057071.html" },
+                            { author: "產業數據中心 (Uanalyze)", date: "2025, Nov 05", title: "Toyota在美國投資100億美元建電池廠豐田 Toyota上半年銷售增5%、加碼投資110億美元打造印度百萬輛產能", url: "https://uanalyze.com.tw/articles/9823837713" },
+                            { author: "黃仁杰 (TechNice)", date: "2026, Apr 07", title: "豐田電動SUV翻身bZ4X銷量躍升多國熱銷榜", url: "https://www.technice.com.tw/technology/autosystem/211870/" },
+                            { author: "鐘國晉 (iKnow)", date: "2025, Aug 22", title: "2025年固態電池的最新發展動態", url: "https://iknow.stpi.niar.org.tw/post/Read.aspx?PostID=22183" },
+                            { author: "科技島 (Tech Island)", date: "2026, Mar 18", title: "豐田中國電動車售價壓低至1.5萬美元近九成零件在地化", url: "#" }
+                        ]
+                    }
+                },
+                footer: {
+                    version: "v1.0.0", copyright: "© 2026 SMMC Group 6. All rights reserved.", members: "Group 6 Members:",
+                    memberNames: ["Meggie", "Corrine", "Kimo", "Cindy", "Ruyi", "Ann"]
+                }
+            },
+            zh: {
+                title: "內部環境分析",
+                subtitle: "跨國企業策略管理 (SMMC) 期末專案",
+                branding: "TOYOTA",
+                prof: "指導教授: 駱世民 教授",
+                labels: {
+                    navHeader: "內容導覽",
+                    vrinV: "價值性 (V)", vrinR: "稀少性 (R)", vrinI: "難以模仿性 (I)", vrinN: "不可替代性 (N)",
+                    coreInternal: "內部核心能耐", corePartners: "外部關鍵夥伴",
+                    diagTitle: "TOYOTA 價值鏈分析",
+                    diagMargin: "利潤",
+                    infra: "企業基礎設施",
+                    hrm: "人力資源管理",
+                    tech: "技術發展",
+                    procure: "採購管理",
+                    inbound: "內部物流",
+                    ops: "生產營運",
+                    outbound: "外部物流",
+                    mkt: "行銷與銷售",
+                    service: "售後服務"
+                },
+                nav: [
+                    { id: 'org', label: '1. 組織架構與沿革', icon: 'network' },
+                    { id: 'value', label: '2. 價值活動鏈', icon: 'settings' },
+                    { id: 'resources', label: '3. 關鍵資源', icon: 'zap' },
+                    { id: 'vrin', label: '4. VRIN 分析', icon: 'shield' },
+                    { id: 'core', label: '5. 核心能耐與夥伴', icon: 'car-front' },
+                    { id: 'dynamic', label: '6. 動態能力', icon: 'users' },
+                    { id: 'ref', label: '7. 參考文獻', icon: 'book-open' }
+                ],
+                sections: {
+                    org: {
+                        title: "組織架構與沿革",
+                        desc: "Toyota 採用事業單位(BU)、功能部門(FU)與地理市場別(GU)並行的混合組織設計，解決全球企業在「市場差異」、「產品多元」與「營運效率」間的衝突。",
+                        items: [
+                            { title: "地理市場別 (GU)", text: "提升各區域市場適應力。依法規與能源差異進行在地決策，強化市場敏捷性。" },
+                            { title: "事業單位 (BU)", text: "支撐產品與技術多元發展(燃油、HEV、BEV、FCEV)。分散風險並深化特定技術優勢。" },
+                            { title: "功能部門 (FU)", text: "避免資源重複投入。透過統一研發與生產平台，維持全球規模經濟與品質一致性。" }
+                        ],
+                        impact: "影響：使價值主張(VP)轉為移動解決方案，並能觸及多元客群(TA)。"
+                    },
+                    value: {
+                        title: "企業價值活動鏈",
+                        desc: "六大關鍵活動(KA)協同運作，創造並傳遞 Toyota 的可靠性與碳中和價值主張(VP)。",
+                        activities: [
+                            { step: "KA1: TPS 精實生產", detail: "JIT + 自動化 + Kaizen。消除浪費、支撐可靠性，並維持大眾市場價格競爭力。" },
+                            { step: "KA2: Keiretsu 供應鏈管理", detail: "深度夥伴關係。要求供應商落實永續準則，進行在地採購以降低地緣風險。" },
+                            { step: "KA3: R&D 多動力技術", detail: "年投入1.1兆日圓及加碼百億美元電池廠。發展數位孿生與 BEV Factory，推動 Arene OS 軟體平台。" },
+                            { step: "KA4: 品牌與通路管理", detail: "雙品牌策略 (Toyota & Lexus)。透過全球授權經銷商網絡服務大眾與高端雙客群。" },
+                            { step: "KA5: TFS 金融服務", detail: "創造約8%營收。降低購車門檻，並透過租貸建立持續性客戶關係。" },
+                            { step: "KA6: 售後與循環經濟", detail: "電池3R與OTA更新。將單次銷售轉化為閉環體系，延長顧客終身價值(CLV)。" }
+                        ]
+                    },
+                    resources: {
+                        title: "關鍵資源 (有形與無形)",
+                        desc: "點擊或懸停卡片，檢視關鍵資源如何影響成本結構(CS)與營收流(RS)。",
+                        cards: [
+                            { front: "全球製造與產線", type: "有形資產", back: "透過 TNGA 模組化共享資源，減少20%轉換成本，支撐每年穩定千萬輛產能。" },
+                            { front: "財務資本與信評", type: "有形資產", back: "高信評獲取低成本資金，支撐研發不斷鏈，並為金融服務帶來穩定利息收益。" },
+                            { front: "多路徑技術與專利", type: "無形資本", back: "累積逾兩萬項油電與固態電池專利。強大護城河降低促銷依賴，維持10-12%高營業利益率。" },
+                            { front: "系列供應鏈關係", type: "無形資本", back: "與 Denso, Aisin 等深度結盟。缺料危機下仍能穩定交車，優化整體成本結構。" }
+                        ]
+                    },
+                    vrin: {
+                        title: "可持續競爭優勢 (VRIN 分析)",
+                        desc: "針對四大核心技術與策略進行價值、稀少性、不可模仿性及不可替代性的深度評估。",
+                        items: [
+                            { title: "固態電池技術", v: "1,000公里續航與10分鐘快充，大幅提升電動車實用便利性。", r: "尚未全面商業化，全球僅極少數車廠具備完整研發能力。", i: "1990年代起投入研發，與松下累積龐大專利壁壘與製程門檻。", n: "在能量密度與安全性上具顯著優勢，短期難被液體鋰電池取代。" },
+                            { title: "多路徑電動化策略", v: "透過多種動力布局成功推升銷量至46.9%。", r: "多數競爭者採單一路徑(純電)，豐田的策略顯得獨特且穩健。", i: "植基於數十年的油電(Prius)數據累積及極深厚的供應鏈整合力。", n: "在全球能源基礎設施發展不均的環境下，具備不可替代的靈活性。" },
+                            { title: "在地化供應鏈能力", v: "如中國bZ3X高達90%零件在地化，有效降低成本並提升價格競爭力。", r: "能同時兼具全球規模與深度在地營運能力的車廠極為有限。", i: "需數十年跨國營運與供應商管理經驗之累積，難以快速複製。", n: "在價格競爭激烈的市場環境中，是維持生存與獲利的策略核心。" },
+                            { title: "技術合作與軟體整合", v: "與 NVIDIA 合作強化高效能運算平台，提升自駕與智慧座艙能力。", r: "傳統車廠在整合 AI 運算與底層軟體系統的能力普遍受限。", i: "硬體、軟體與車輛系統之深度耦合，具備極高的開發與整合複雜度。", n: "智慧車趨勢下，這種「軟定義汽車」的能力難被純硬體技術替代。" }
+                        ]
+                    },
+                    core: {
+                        title: "核心能耐與關鍵夥伴",
+                        desc: "Toyota 正從「傳統造車」轉型為「移動服務公司」，依賴內部能耐與外部互補資產。",
+                        competencies: ["TPS 與 Kaizen (持續改善)：自下而上的文化，在確保品質下消除浪費。", "混合動力技術 (HEV)：具備顯著成本優勢的過渡技術，支撐企業獲利基礎。", "職人精神與數位技術：結合手工藝的精細與 IoT/AI 智慧工廠的精準。"],
+                        partners: [
+                            { name: "<a href='https://global.toyota/en/newsroom/corporate/31477926.html' target='_blank' class='hover:underline hover:text-red-700 inline-flex items-center gap-1'>Panasonic (松下)<i data-lucide='external-link' class='w-4 h-4'></i></a>", role: "電池供應夥伴。合資 Prime Planet Energy 確保 BEV/PHEV 電池產能與研發。" },
+                            { name: "<a href='https://nvidianews.nvidia.com/news/nvidia-and-toyota-research-institute-advanced-development-partner-to-create-safer-autonomous-transportation' target='_blank' class='hover:underline hover:text-red-700 inline-flex items-center gap-1'>NVIDIA (輝達)<i data-lucide='external-link' class='w-4 h-4'></i></a>", role: "軟體與運算夥伴。提供 GPU/AI 模擬平台，加速 TRI-AD 自動駕駛商業化。" },
+                            { name: "<a href='https://global.toyota/en/newsroom/corporate/32057071.html' target='_blank' class='hover:underline hover:text-red-700 inline-flex items-center gap-1'>NTT (日本電信電話)<i data-lucide='external-link' class='w-4 h-4'></i></a>", role: "通訊與雲端夥伴。整合 5G/6G，共同打造 Woven City 智慧城市生態系。" }
+                        ]
+                    },
+                    dynamic: {
+                        title: "動態能力 (Dynamic Capabilities)",
+                        desc: "Toyota 改變既有常規以應對高度不確定產業環境的能力。",
+                        points: [
+                            { title: "組織結構重組", text: "成立 BEV Factory 打破職能藩籬，整合研發與生產。導入扁平化「高階專業人員」制度。" },
+                            { title: "生產與研發數位轉型", text: "推動 Arene OS 實現軟硬體分離。建立「雙向數位孿生」將開發前置時間縮減50%。" },
+                            { title: "轉向 DCAP 學習循環", text: "從傳統 PDCA 改為 Do-Check-Adjust-Plan，在未知領域先行動後修正。進行 9,000 人軟體技能重塑。" },
+                            { title: "戰略資產協調整合", text: "Home & Away 策略：減持非核心股權釋放資金，集中投入自動駕駛與移動服務 (MaaS) 等未來領域。" }
+                        ]
+                    },
+                    ref: {
+                        title: "參考文獻與資料來源",
+                        desc: "本內部環境分析報告所引用之學術文獻、企業年報與最新新聞資訊來源。",
+                        list: [
+                            { author: "NVIDIA Newsroom", date: "March 18", title: "NVIDIA and Toyota Research Institute-Advanced Development partner to create safer autonomous transportation.", url: "https://nvidianews.nvidia.com/news/nvidia-and-toyota-research-institute-advanced-development-partner-to-create-safer-autonomous-transportation" },
+                            { author: "Toyota Motor Corporation", date: "2020年3月24日", title: "NTT and Toyota enter into memorandum of understanding concerning business and capital alliance agreement.", url: "https://global.toyota/en/newsroom/corporate/32057071.html" },
+                            { author: "產業數據中心", date: "2025年11月05日", title: "〈Toyota在美國投資100億美元建電池廠豐田 Toyota上半年銷售增5%、加碼投資110億美元打造印度百萬輛產能〉", url: "https://uanalyze.com.tw/articles/9823837713" },
+                            { author: "黃仁杰", date: "2026年4月07日", title: "〈豐田電動SUV翻身bZ4X銷量躍升多國熱銷榜〉", url: "https://www.technice.com.tw/technology/autosystem/211870/" },
+                            { author: "鐘國晉", date: "2025年8月22日", title: "〈2025年固態電池的最新發展動態〉", url: "https://iknow.stpi.niar.org.tw/post/Read.aspx?PostID=22183" },
+                            { author: "科技島", date: "2026年3月18日", title: "〈豐田中國電動車售價壓低至1.5萬美元近九成零件在地化〉", url: "#" }
+                        ]
+                    }
+                },
+                footer: {
+                    version: "v1.0.0", copyright: "© 2026 SMMC 第六組. 版權所有.", members: "第六組成員:",
+                    memberNames: ["李采妤", "江禹萱", "劉斯圓", "游聿慈", "許茹詒", "劉子熏"]
+                }
+            }
+        };
+
+        let currentLang = 'zh';
+        let isDarkMode = false;
+        let activeSectionId = 'org';
+        let isSidebarOpen = true;
+
+        function init() {
+            // Default sidebar closed on mobile
+            if (window.innerWidth < 1024) {
+                isSidebarOpen = false;
+                const sidebar = document.getElementById('sidebar');
+                sidebar.classList.add('-translate-x-full', 'w-0', 'opacity-0');
+                sidebar.classList.remove('w-72', 'opacity-100');
+            }
+            renderUI();
+            setupEventListeners();
+            lucide.createIcons();
+        }
+
+        function setupEventListeners() {
+            document.getElementById('langToggle').addEventListener('click', () => {
+                currentLang = currentLang === 'en' ? 'zh' : 'en';
+                renderUI();
+            });
+
+            document.getElementById('themeToggle').addEventListener('click', () => {
+                isDarkMode = !isDarkMode;
+                document.documentElement.classList.toggle('dark', isDarkMode);
+                renderUI();
+            });
+
+            document.getElementById('menuBtn').addEventListener('click', toggleSidebar);
+            document.getElementById('sidebarOverlay').addEventListener('click', toggleSidebar);
+
+            window.addEventListener('scroll', () => {
+                const btn = document.getElementById('backToTop');
+                if (window.pageYOffset > 300) {
+                    btn.classList.add('opacity-100', 'translate-y-0');
+                    btn.classList.remove('opacity-0', 'translate-y-10', 'pointer-events-none');
+                } else {
+                    btn.classList.remove('opacity-100', 'translate-y-0');
+                    btn.classList.add('opacity-0', 'translate-y-10', 'pointer-events-none');
+                }
+            });
+
+            document.getElementById('backToTop').addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            
+            isSidebarOpen = !isSidebarOpen;
+
+            if (isSidebarOpen) {
+                sidebar.classList.remove('-translate-x-full', 'w-0', 'opacity-0');
+                sidebar.classList.add('w-72', 'opacity-100');
+                if (window.innerWidth < 1024) {
+                    overlay.classList.remove('hidden');
+                }
+            } else {
+                sidebar.classList.add('-translate-x-full', 'w-0', 'opacity-0');
+                sidebar.classList.remove('w-72', 'opacity-100');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function renderUI() {
+            const t = content[currentLang];
+            
+            // COMBINED TITLE LOGIC
+            document.getElementById('brandingText').textContent = t.branding;
+            document.getElementById('headerTitle').textContent = t.title;
+            
+            document.getElementById('langBtnText').textContent = currentLang === 'en' ? '中文' : 'EN';
+            document.getElementById('navHeader').textContent = t.labels.navHeader;
+            
+            // FOOTER UPDATES
+            document.getElementById('footerBranding').textContent = t.branding + " " + t.title;
+            document.getElementById('footerSubtitle').innerHTML = `${t.subtitle}<br><span class="opacity-70 font-medium">${t.prof}</span>`;
+            document.getElementById('versionText').textContent = t.footer.version;
+            document.getElementById('copyrightText').textContent = t.footer.copyright;
+            document.getElementById('membersLabel').textContent = t.footer.members;
+            
+            const themeIcon = document.getElementById('themeIcon');
+            themeIcon.setAttribute('data-lucide', isDarkMode ? 'sun' : 'moon');
+            themeIcon.classList.toggle('text-yellow-400', isDarkMode);
+            
+            const navLinks = document.getElementById('navLinks');
+            navLinks.innerHTML = t.nav.map(item => `
+                <button onclick="changeSection('${item.id}')" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-all ${activeSectionId === item.id ? 'bg-toyota text-white font-bold shadow-md' : 'hover:bg-gray-100 dark:hover:bg-gray-800'}">
+                    <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+                    <span class="text-sm">${item.label}</span>
+                </button>
+            `).join('');
+            
+            const membersList = document.getElementById('membersList');
+            membersList.innerHTML = t.footer.memberNames.map((m, i) => `
+                <span class="whitespace-nowrap flex items-center">
+                    ${m}${i < t.footer.memberNames.length - 1 ? '<span class="ml-3 text-gray-300 dark:text-gray-700 text-[10px]">|</span>' : ''}
+                </span>
+            `).join('');
+            
+            renderActiveSection();
+            lucide.createIcons();
+        }
+
+        function changeSection(id) {
+            activeSectionId = id;
+            if (window.innerWidth < 1024) toggleSidebar();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderUI();
+        }
+
+        function renderActiveSection() {
+            const t = content[currentLang];
+            const section = t.sections[activeSectionId];
+            const container = document.getElementById('sectionContent');
+            container.classList.remove('animate-fade-in-up');
+            void container.offsetWidth; 
+            container.classList.add('animate-fade-in-up');
+
+            let html = `
+                <header class="border-b-2 border-toyota pb-4 inline-block mb-8">
+                    <h1 class="text-3xl md:text-4xl font-bold">${section.title}</h1>
+                </header>
+                <p class="text-lg leading-relaxed mb-8 opacity-90">${section.desc}</p>
+            `;
+
+            switch(activeSectionId) {
+                case 'org':
+                    html += `
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            ${section.items.map(item => `
+                                <div class="p-6 rounded-xl border-t-4 border-toyota shadow-sm bg-white dark:bg-gray-800">
+                                    <h3 class="font-bold text-xl mb-3">${item.title}</h3>
+                                    <p class="text-sm leading-relaxed opacity-70">${item.text}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="mt-8 p-4 bg-toyota/10 border border-toyota/20 rounded-lg text-toyota dark:text-red-400 font-semibold">
+                            ${section.impact}
+                        </div>
+                    `;
+                    break;
+                case 'value':
+                    html += `
+                        <div class="mb-12 overflow-x-auto">
+                            <div class="min-w-[700px] bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700">
+                                <h3 class="text-center font-bold text-xl mb-6 tracking-widest uppercase">${t.labels.diagTitle}</h3>
+                                <div class="flex gap-2">
+                                    <div class="flex-1 space-y-2">
+                                        <div class="space-y-1">
+                                            <div class="bg-indigo-900 text-white p-2 text-center text-[10px] font-bold rounded uppercase tracking-wide">${t.labels.infra}</div>
+                                            <div class="bg-emerald-700 text-white p-2 text-center text-[10px] font-bold rounded uppercase tracking-wide">${t.labels.hrm}</div>
+                                            <div class="bg-orange-600 text-white p-2 text-center text-[10px] font-bold rounded uppercase tracking-wide">${t.labels.tech}</div>
+                                            <div class="bg-blue-600 text-white p-2 text-center text-[10px] font-bold rounded uppercase tracking-wide">${t.labels.procure}</div>
+                                        </div>
+                                        <div class="grid grid-cols-5 gap-1 h-32">
+                                            <div class="bg-red-800 text-white p-2 flex items-center justify-center text-center text-[9px] font-bold rounded uppercase">${t.labels.inbound}</div>
+                                            <div class="bg-orange-700 text-white p-2 flex items-center justify-center text-center text-[9px] font-bold rounded uppercase">${t.labels.ops}</div>
+                                            <div class="bg-green-700 text-white p-2 flex items-center justify-center text-center text-[9px] font-bold rounded uppercase">${t.labels.outbound}</div>
+                                            <div class="bg-blue-800 text-white p-2 flex items-center justify-center text-center text-[9px] font-bold rounded uppercase">${t.labels.mkt}</div>
+                                            <div class="bg-purple-900 text-white p-2 flex items-center justify-center text-center text-[9px] font-bold rounded uppercase">${t.labels.service}</div>
+                                        </div>
+                                    </div>
+                                    <div class="w-12 bg-toyota flex items-center justify-center rounded-r-lg relative overflow-hidden">
+                                        <div class="absolute inset-0 bg-toyota" style="clip-path: polygon(0 0, 100% 50%, 0 100%);"></div>
+                                        <span class="z-10 text-white font-black text-xs vertical-text uppercase transform -rotate-90 origin-center whitespace-nowrap">${t.labels.diagMargin}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            ${section.activities.map(act => `
+                                <div class="flex flex-col md:flex-row gap-4 p-5 rounded-lg border-l-4 border-black dark:border-white shadow-sm hover:shadow-md transition-shadow bg-white dark:bg-gray-800">
+                                    <div class="md:w-1/3 font-bold text-toyota text-lg">${act.step}</div>
+                                    <div class="md:w-2/3 opacity-80">${act.detail}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    break;
+                case 'resources':
+                    html += `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                            ${section.cards.map(card => `
+                                <div class="flip-card group w-full h-64 [perspective:1000px] cursor-pointer">
+                                    <div class="flip-card-inner relative w-full h-full shadow-lg rounded-xl">
+                                        <div class="flip-card-front absolute inset-0 w-full h-full rounded-xl p-6 flex flex-col justify-center items-center text-center border-t-4 border-toyota bg-white dark:bg-gray-800">
+                                            <span class="text-xs font-bold uppercase tracking-wider text-toyota mb-2">${card.type}</span>
+                                            <h3 class="text-xl font-bold">${card.front}</h3>
+                                            <div class="mt-4 text-toyota opacity-50 animate-bounce"><i data-lucide="chevron-right" class="rotate-90"></i></div>
+                                        </div>
+                                        <div class="flip-card-back absolute inset-0 w-full h-full rounded-xl p-6 flex items-center justify-center text-center bg-toyota text-white">
+                                            <p class="text-sm md:text-base leading-relaxed font-medium">${card.back}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    break;
+                case 'vrin':
+                    html += `
+                        <div class="space-y-12">
+                            ${section.items.map(item => `
+                                <div class="relative overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-xl">
+                                    <div class="bg-toyota text-white px-6 py-4 flex items-center justify-between">
+                                        <h3 class="text-xl font-bold tracking-tight">${item.title}</h3>
+                                        <i data-lucide="shield" class="opacity-70 w-5 h-5"></i>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-gray-200 dark:divide-gray-700">
+                                        <div class="p-5 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors">
+                                            <div class="flex items-center gap-2 mb-2">
+                                                <i data-lucide="check-circle-2" class="w-4 h-4 text-toyota"></i>
+                                                <span class="text-xs font-black uppercase tracking-widest text-toyota">${t.labels.vrinV}</span>
+                                            </div>
+                                            <p class="text-sm font-medium leading-relaxed">${item.v}</p>
+                                        </div>
+                                        <div class="p-5 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors">
+                                            <div class="flex items-center gap-2 mb-2">
+                                                <i data-lucide="check-circle-2" class="w-4 h-4 text-toyota"></i>
+                                                <span class="text-xs font-black uppercase tracking-widest text-toyota">${t.labels.vrinR}</span>
+                                            </div>
+                                            <p class="text-sm font-medium leading-relaxed">${item.r}</p>
+                                        </div>
+                                        <div class="p-5 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors">
+                                            <div class="flex items-center gap-2 mb-2">
+                                                <i data-lucide="check-circle-2" class="w-4 h-4 text-toyota"></i>
+                                                <span class="text-xs font-black uppercase tracking-widest text-toyota">${t.labels.vrinI}</span>
+                                            </div>
+                                            <p class="text-sm font-medium leading-relaxed">${item.i}</p>
+                                        </div>
+                                        <div class="p-5 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors">
+                                            <div class="flex items-center gap-2 mb-2">
+                                                <i data-lucide="check-circle-2" class="w-4 h-4 text-toyota"></i>
+                                                <span class="text-xs font-black uppercase tracking-widest text-toyota">${t.labels.vrinN}</span>
+                                            </div>
+                                            <p class="text-sm font-medium leading-relaxed">${item.n}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    break;
+                case 'core':
+                    html += `
+                        <div class="space-y-10">
+                            <div>
+                                <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+                                    <i data-lucide="car-front" class="text-toyota"></i> ${t.labels.coreInternal}
+                                </h2>
+                                <ul class="space-y-3">
+                                    ${section.competencies.map(comp => `
+                                        <li class="text-lg p-3 rounded bg-black/5 dark:bg-white/5 border-l-4 border-toyota/50">${comp}</li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+                                    <i data-lucide="network" class="text-toyota"></i> ${t.labels.corePartners}
+                                </h2>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    ${section.partners.map(p => `
+                                        <div class="p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm bg-white dark:bg-gray-800">
+                                            <h3 class="font-bold text-xl mb-3 text-toyota">${p.name}</h3>
+                                            <p class="text-sm leading-relaxed opacity-70">${p.role}</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'dynamic':
+                    html += `
+                        <div class="space-y-6">
+                            ${section.points.map(p => `
+                                <div class="p-6 rounded-lg border-l-4 border-toyota bg-white dark:bg-gray-800 shadow-sm">
+                                    <h3 class="text-xl font-bold mb-2">${p.title}</h3>
+                                    <p class="opacity-70 leading-relaxed">${p.text}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    break;
+                case 'ref':
+                    html += `
+                        <div class="space-y-4">
+                            ${section.list.map(item => `
+                                <a ${item.url !== '#' ? `href="${item.url}" target="_blank"` : ''} class="block p-5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm hover:shadow-md hover:border-toyota transition-all group ${item.url === '#' ? 'cursor-default' : ''}">
+                                    <div class="flex items-start justify-between gap-4">
+                                        <div>
+                                            <h3 class="text-lg font-bold text-gray-900 dark:text-gray-100 group-hover:text-toyota transition-colors">${item.title}</h3>
+                                            <p class="text-sm opacity-70 mt-2">${item.author} &bull; ${item.date}</p>
+                                        </div>
+                                        ${item.url !== '#' ? `<i data-lucide="external-link" class="w-5 h-5 opacity-40 group-hover:opacity-100 group-hover:text-toyota shrink-0 transition-all mt-1"></i>` : ''}
+                                    </div>
+                                </a>
+                            `).join('')}
+                        </div>
+                    `;
+                    break;
+            }
+            container.innerHTML = html;
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toyota SMMC-EMI SPA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            toyotaRed: '#eb0a1e'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Smooth scrolling behavior for the whole page */
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900 transition-colors duration-300 font-sans antialiased dark:bg-gray-900 dark:text-gray-100">
+
+  <!-- Root container where our SPA content will be injected -->
+  <div id="app"></div>
+
+  <script>
+    // --- DATA & TRANSLATIONS ---
+    const data = {
+      en: {
+        nav: {
+          s1: "1. Recent News",
+          s2: "2. Company History",
+          s3: "3. Vision, Mission & Values",
+          s4: "4. Organizational Structure",
+          s5: "5. Product Portfolios",
+          s6: "6. Financial Performance",
+          s7: "7. References"
+        },
+        header: "SMMC-EMI: Toyota Overview & Financial Performance",
+        footer: {
+          version: "SPA Version 1.0.0",
+          copyright: "© 2026 SMMC-EMI Term Project. All Rights Reserved.",
+          membersTitle: "Group 6 Members (NCNU IB)",
+          advisor: "Advisor: Prof. Shih-Ming Lo",
+          members: "Meggie, Corrine, Kimo, Cindy, Ruyi, Ann"
+        },
+        sections: {
+          news: {
+            title: "1. Two Recent News",
+            items: [
+              { title: "Toyota to Sell U.S.-Made Tundra and Highlander in Japan", content: "Starting April 2026, Toyota will officially sell the U.S.-made Tundra (full-size pickup, ¥12M) and Highlander (mid-size SUV, ¥8.6M) in Japan. Benefiting from the US-Japan trade agreement, these vehicles skip specific safety tests. This targets diverse outdoor lifestyles and aims to improve US-Japan trade balances. Rollout begins in Tokyo, expanding nationwide by summer." },
+              { title: "Toyota Announces $1 Billion Investment in Kentucky and Indiana Plants", content: "Toyota is investing $1 billion to upgrade US production lines ($800M in Kentucky, $200M in Indiana). This is part of a $10B/5-year plan announced last Nov. Kentucky will prep a second EV line and expand Camry/RAV4 capacity, while Indiana focuses on the Grand Highlander." }
+            ]
+          },
+          history: {
+            title: "2. Company History",
+            events: [
+              { year: "1937", desc: "Founded (transitioned from textiles to automobiles)" },
+              { year: "1950", desc: "Management crisis (layoffs & restructuring)" },
+              { year: "1966", desc: "Launched Corolla (key to massive popularity)" },
+              { year: "1980s", desc: "Successfully entered the US market" },
+              { year: "1997", desc: "Prius launched (world's first mass-produced hybrid)" },
+              { year: "2015+", desc: "Transformation phase (EVs, Hydrogen energy)" },
+              { year: "2020-2023", desc: "Pandemic & supply chain challenges" }
+            ]
+          },
+          vision: {
+            title: "3. Vision, Mission, and Values",
+            visionText: '"To make the best products on earth, and to leave the world better than we found it."',
+            visionPoints: ["Transition to a Mobility Company", "Develop Autonomous & Software-Defined Vehicles (SDV)", "Target Carbon Neutrality by 2050", "Build sustainable societies via innovative tech (e.g., Woven City)"],
+            missionText: '"To produce happiness for all and create mobility for all."',
+            missionPoints: ["Provide safe, sustainable, and inclusive mobility solutions", "Make mobility a source of happiness", "Ensure freedom of movement for all (elderly, disabled)", "Multi-pathway electrification (HEV/PHEV/BEV/FCEV) to lower emissions"],
+            valuesTitle: "Core Values (The Toyota Way)",
+            values: ["Respect for People: Value employees and stakeholders", "Kaizen: Continuous improvement, eliminating waste", "Customer First: Emphasize safety and quality", "Genchi Genbutsu: Make decisions based on facts at the source", "Challenge: Pursue innovation and sustainability", "Teamwork: Cross-departmental collaboration"]
+          },
+          org: {
+            title: "4. Organizational Structure & Management",
+            desc: "Toyota uses a hybrid organizational structure, integrating functional, divisional, and matrix elements. This aligns tightly with strategic business model innovations, effectively managing innovation, manufacturing, and regional market demands.",
+            details: [
+              { label: "Structure Type", value: "Hybrid (Functional + Divisional + Matrix)" },
+              { label: "Employees", value: "Over 370,000 globally" },
+              { label: "Key Execs (Current)", value: "Koji Sato (President & CEO), Yoichi Miyazaki (CFO)" }
+            ],
+            news: "Upcoming Restructuring (April 2026): Koji Sato will transition to Vice Chairman/Chief Industry Officer, focusing on industry strategy and JMA leadership. Kenta Kon will be promoted to President & CEO, focusing on internal operations, profitability, and organizational transformation."
+          },
+          portfolio: {
+            title: "5. Product Portfolios",
+            table: [
+              { type: "ICE (Non-Electrified)", share: "53.1%", role: "Cash Cow", goal: "Improve thermal efficiency, transition to e-fuels. E.g., Corolla, Camry, Hilux." },
+              { type: "HEV", share: "40.2%", role: "Core Pillar", goal: "Mass adoption, profit maximization without charging anxiety. E.g., Prius, RAV4 Hybrid." },
+              { type: "PHEV", share: "1.7%", role: "Core Pillar", goal: "Transitional technology offering EV driving for daily use." },
+              { type: "BEV", share: "1.8%", role: "Future Growth", goal: "Expand bZ family, introduce solid-state batteries. E.g., bZ4X." },
+              { type: "FCEV", share: "0.0%", role: "Long-term Vision", goal: "Commercial transport (trucks, buses) & energy infrastructure. E.g., Mirai, Sora." }
+            ]
+          },
+          finance: {
+            title: "6. Financial Performance (2018-2023)",
+            tableHeaders: ["Year", "Net Sales (M JPY)", "Operating Income (M JPY)", "Net Income (M JPY)", "EPS (JPY)", "Vehicle Sales (Thousands)"],
+            data: [
+              ["2023", "37,154,298", "2,725,025", "2,451,318", "179.47", "8,822"],
+              ["2022", "31,379,507", "2,995,697", "2,850,110", "205.23", "8,230"],
+              ["2021", "27,214,594", "2,197,748", "2,245,261", "803.23", "7,646"],
+              ["2020", "29,929,992", "2,442,869", "2,076,183", "735.61", "8,958"],
+              ["2019", "30,225,681", "2,467,545", "1,882,873", "650.55", "8,977"],
+              ["2018", "29,379,510", "2,399,862", "2,493,983", "842.00", "8,964"]
+            ]
+          },
+          references: {
+            title: "7. References",
+            links: [
+              "Financial results for FY ending March 31, 2026 (Toyota Motor Corporation, 2025)",
+              "Toyota Official Website (https://toyota.jp)",
+              "Integrated Report 2025 (Toyota Motor Corporation, 2025)",
+              "Toyota to sell U.S.-made Tundra and Highlander in Japan (Global Newsroom, Nov 2024)",
+              "Toyota announces $1 billion investment in Kentucky and Indiana plants (Feb 2024)",
+              "Toyota Organizational Structure (Business Model Analyst, 2025)",
+              "TOYOTA Top-level Organizational Restructuring (ETtoday, Feb 2026)"
+            ]
+          }
+        }
+      },
+      zh: {
+        nav: {
+          s1: "1. 近期新聞",
+          s2: "2. 公司歷史",
+          s3: "3. 願景、使命與核心價值",
+          s4: "4. 組織結構與管理團隊",
+          s5: "5. 產品組合",
+          s6: "6. 財務表現",
+          s7: "7. 參考文獻"
+        },
+        header: "SMMC-EMI: 豐田概況與財務表現",
+        footer: {
+          version: "SPA 版本 1.0.0",
+          copyright: "© 2026 SMMC-EMI 期末專案. 版權所有.",
+          membersTitle: "第六組成員 (暨大國企系)",
+          advisor: "指導教授: 駱世民教授, 博士",
+          members: "Meggie(李采妤), Corrine(江禹萱), Kimo(劉斯圓), Cindy(游聿慈), Ruyi(許茹詒), Ann(劉子熏)"
+        },
+        sections: {
+          news: {
+            title: "1. 近期新聞",
+            items: [
+              { title: "豐田將開始在日本銷售兩款美國製車型", content: "豐田宣布將於2026年4月起，正式在日本市場販售由豐田美國工廠製造的Tundra (定價1,200萬日圓) 與Highlander (定價860萬日圓)。受惠於美日貿易協定，這些美製車輛可免除日本特定的安全測試直接上市。此決策旨在滿足多樣化戶外生活需求，並改善美日貿易平衡。4月先於東京首發，夏季擴展至全國。" },
+              { title: "豐田宣布投資10億美元於肯塔基州與印第安納州工廠", content: "豐田宣布投入10億美元升級美國生產線 (8億用於肯塔基州，2億用於印第安納州)。此為未來五年100億美元對美投資計畫的重要一環。肯塔基廠將整備第二款純電動車產線並擴增Camry與RAV4產能；印第安納廠將專注提升Grand Highlander產量。" }
+            ]
+          },
+          history: {
+            title: "2. 公司歷史",
+            events: [
+              { year: "1937", desc: "成立 (從紡織轉型為汽車製造)" },
+              { year: "1950", desc: "經歷經營危機 (裁員與重組)" },
+              { year: "1966", desc: "推出 Corolla (爆紅關鍵)" },
+              { year: "1980s", desc: "成功進軍美國市場" },
+              { year: "1997", desc: "推出 Prius (全球第一款量產油電車)" },
+              { year: "2015後", desc: "積極轉型 (電動車、氫能)" },
+              { year: "2020-2023", desc: "面臨疫情與供應鏈挑戰" }
+            ]
+          },
+          vision: {
+            title: "3. 願景、使命與核心價值",
+            visionText: '"製造世界上最好的產品，並讓世界比我們發現時更美好。"',
+            visionPoints: ["轉型為「移動服務公司」 (Mobility Company)", "發展自動駕駛與軟體定義車 (SDV)", "目標2050年達成碳中和", "透過創新技術 (如Woven City) 打造永續社會"],
+            missionText: '"為所有人創造幸福，為所有人創造移動的自由。"',
+            missionPoints: ["提供安全、永續且包容的移動解決方案", "讓「移動」成為提升生活品質的來源", "確保所有人 (高齡者、身障者等) 享有移動自由", "採多元電動化策略降低碳排"],
+            valuesTitle: "核心價值 (The Toyota Way)",
+            values: ["尊重 (Respect for People): 重視員工與利害關係人", "改善 (Kaizen): 持續優化、消除浪費", "顧客至上 (Customer First): 重視安全與品質", "現地現物 (Genchi Genbutsu): 以事實做決策", "挑戰 (Challenge): 追求創新與永續目標", "團隊合作 (Teamwork): 跨部門協作提升績效"]
+          },
+          org: {
+            title: "4. 組織結構與管理團隊",
+            desc: "豐田採用混合組織結構，融合了職能、部門和矩陣模型的元素，與其策略緊密結合商業模式創新。有助於有效管理創新、製造和區域市場需求。",
+            details: [
+              { label: "結構類型", value: "混合型 (職能型+部門型+矩陣型)" },
+              { label: "員工人數", value: "全球超過 370,000 名" },
+              { label: "主要管理人員(現任)", value: "佐藤浩二 (總裁兼執行長)、宮崎洋一 (財務長)" }
+            ],
+            news: "高層改組 (2026年4月起): 佐藤恆治將轉任副會長兼新設之「首席產業長」，負責產業戰略佈局。近建太將升任為社長暨執行長，專注內部營運、組織轉型與獲利能力。"
+          },
+          portfolio: {
+            title: "5. 產品組合",
+            table: [
+              { type: "ICE (燃油車)", share: "53.1%", role: "現金牛", goal: "提升熱效率，過渡至碳中和燃料。例: Corolla, Camry, Hilux。" },
+              { type: "HEV (油電車)", share: "40.2%", role: "核心支柱", goal: "普及化，主要獲利來源，無里程焦慮。例: Prius, RAV4 Hybrid。" },
+              { type: "PHEV (插電油電)", share: "1.7%", role: "核心支柱", goal: "提供日常純電行駛的過渡技術。" },
+              { type: "BEV (純電動車)", share: "1.8%", role: "未來成長", goal: "擴張bZ家族，導入次世代固態電池。例: bZ4X。" },
+              { type: "FCEV (氫燃料車)", share: "0.0%", role: "長期願景", goal: "專注商用運輸 (卡車、巴士) 及能源基礎建設。例: Mirai, Sora。" }
+            ]
+          },
+          finance: {
+            title: "6. 財務表現 (2018-2023)",
+            tableHeaders: ["會計年度", "營業收入 (百萬日圓)", "營業利益 (百萬日圓)", "母公司淨利 (百萬日圓)", "每股盈餘 (日圓)", "車輛銷售 (千輛)"],
+            data: [
+              ["2023", "37,154,298", "2,725,025", "2,451,318", "179.47", "8,822"],
+              ["2022", "31,379,507", "2,995,697", "2,850,110", "205.23", "8,230"],
+              ["2021", "27,214,594", "2,197,748", "2,245,261", "803.23", "7,646"],
+              ["2020", "29,929,992", "2,442,869", "2,076,183", "735.61", "8,958"],
+              ["2019", "30,225,681", "2,467,545", "1,882,873", "650.55", "8,977"],
+              ["2018", "29,379,510", "2,399,862", "2,493,983", "842.00", "8,964"]
+            ]
+          },
+          references: {
+            title: "7. 參考文獻",
+            links: [
+              "Toyota Motor Corporation. (2025). Financial results for the second quarter...",
+              "Toyota Motor Corporation Official Website.",
+              "Toyota Motor Corporation. (2025). Integrated report 2025.",
+              "Toyota to sell U.S.-made Tundra and Highlander in Japan (2024, Nov 15).",
+              "Toyota announces $1 billion investment in Kentucky and Indiana plants (2024, Feb 6).",
+              "Pereira, D. (2025). Toyota organizational structure.",
+              "7Car 小七車觀點.(2026, Feb 15). TOYOTA啟動「高層組織架構改組」!"
+            ]
+          }
+        }
+      }
+    };
+
+    // --- STATE MANAGEMENT ---
+    let lang = 'en';
+    let darkMode = false;
+    let menuOpen = false;
+
+    // --- ICONS (SVG Strings to avoid external dependencies) ---
+    const icons = {
+      menu: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>`,
+      x: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`,
+      moon: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`,
+      sun: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`,
+      globe: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>`,
+      chevronRight: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>`
+    };
+
+    // --- ACTIONS ---
+    window.toggleLanguage = () => {
+      lang = lang === 'en' ? 'zh' : 'en';
+      render();
+    };
+
+    window.toggleTheme = () => {
+      darkMode = !darkMode;
+      if (darkMode) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      render();
+    };
+
+    window.toggleMenu = () => {
+      menuOpen = !menuOpen;
+      render();
+    };
+
+    window.scrollToSection = (id) => {
+      menuOpen = false;
+      render();
+      setTimeout(() => {
+        const element = document.getElementById(id);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 10);
+    };
+
+    // --- MAIN RENDER FUNCTION ---
+    function render() {
+      const t = data[lang];
+      const sec = t.sections;
+
+      const htmlContent = `
+        <!-- HEADER -->
+        <header class="fixed top-0 w-full z-50 transition-colors duration-300 ${darkMode ? 'bg-black/90 border-b border-gray-800' : 'bg-white/90 backdrop-blur-md shadow-sm border-b border-toyotaRed'}">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+              
+              <!-- Header Left: Menu -->
+              <div class="flex items-center">
+                <button onclick="toggleMenu()" class="p-2 rounded-md transition ${darkMode ? 'hover:bg-gray-800 text-white' : 'hover:bg-gray-200 text-gray-800'}" aria-label="Menu">
+                  ${menuOpen ? icons.x : icons.menu}
+                </button>
+              </div>
+
+              <!-- Header Center: Title / Brand -->
+              <div class="hidden md:flex flex-col items-center">
+                 <h1 class="text-xl font-bold tracking-wider uppercase">
+                    <span class="text-toyotaRed">TOYOTA</span> ${lang === 'en' ? 'SMMC-EMI Project' : 'SMMC-EMI 專案'}
+                 </h1>
+              </div>
+
+              <!-- Header Right: Toggles -->
+              <div class="flex items-center space-x-2">
+                <button onclick="toggleLanguage()" class="flex items-center space-x-1 p-2 rounded-md transition ${darkMode ? 'hover:bg-gray-800 text-gray-200' : 'hover:bg-gray-200 text-gray-800'}" title="Toggle Language">
+                  ${icons.globe}
+                  <span class="text-sm font-medium">${lang === 'en' ? 'EN' : '中'}</span>
+                </button>
+                
+                <button onclick="toggleTheme()" class="p-2 rounded-md transition ${darkMode ? 'hover:bg-gray-800 text-yellow-400' : 'hover:bg-gray-200 text-gray-800'}" title="Toggle Dark/Light Mode">
+                  ${darkMode ? icons.sun : icons.moon}
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- OFF-CANVAS MENU -->
+        <div class="fixed inset-0 z-40 transition-opacity duration-300 ${menuOpen ? 'opacity-100 visible' : 'opacity-0 invisible'}">
+          <div class="absolute inset-0 bg-black/50" onclick="toggleMenu()"></div>
+          <div class="absolute left-0 top-0 w-72 h-full shadow-2xl transition-transform duration-300 transform ${menuOpen ? 'translate-x-0' : '-translate-x-full'} ${darkMode ? 'bg-gray-900 border-r border-gray-800' : 'bg-white'}">
+            <div class="p-6 mt-16">
+              <h2 class="text-sm font-bold uppercase tracking-wider mb-6 ${darkMode ? 'text-gray-400' : 'text-gray-500'}">Navigation</h2>
+              <nav class="space-y-4">
+                ${Object.entries(t.nav).map(([key, label], i) => `
+                  <button onclick="scrollToSection('sec-${i+1}')" class="block w-full text-left font-medium transition-colors hover:text-toyotaRed ${darkMode ? 'text-gray-200' : 'text-gray-800'}">
+                    ${label}
+                  </button>
+                `).join('')}
+              </nav>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <main class="pt-24 pb-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+          
+          <!-- Title -->
+          <div class="text-center mb-12">
+            <h1 class="text-3xl md:text-5xl font-black mb-4 tracking-tight">${t.header}</h1>
+            <div class="w-24 h-1 bg-toyotaRed mx-auto rounded-full"></div>
+          </div>
+
+          <!-- SECTION 1: News -->
+          <section id="sec-1" class="p-8 rounded-2xl shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}">
+            <h2 class="text-2xl font-bold mb-6 text-toyotaRed border-b border-gray-200 dark:border-gray-700 pb-2">${sec.news.title}</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              ${sec.news.items.map(item => `
+                <div class="p-6 rounded-xl ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}">
+                  <h3 class="text-lg font-bold mb-3">${item.title}</h3>
+                  <p class="text-sm leading-relaxed ${darkMode ? 'text-gray-300' : 'text-gray-600'}">${item.content}</p>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- SECTION 2: History -->
+          <section id="sec-2" class="p-8 rounded-2xl shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}">
+            <h2 class="text-2xl font-bold mb-6 text-toyotaRed border-b border-gray-200 dark:border-gray-700 pb-2">${sec.history.title}</h2>
+            <div class="space-y-4">
+              ${sec.history.events.map((event, idx) => `
+                <div class="flex items-start">
+                  <div class="flex-shrink-0 w-24 font-bold text-toyotaRed">${event.year}</div>
+                  <div class="flex-grow border-l-2 border-gray-200 dark:border-gray-700 pl-4 pb-4 ${idx === sec.history.events.length - 1 ? 'border-transparent' : ''}">
+                    ${event.desc}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- SECTION 3: Vision & Mission -->
+          <section id="sec-3" class="p-8 rounded-2xl shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}">
+            <h2 class="text-2xl font-bold mb-6 text-toyotaRed border-b border-gray-200 dark:border-gray-700 pb-2">${sec.vision.title}</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+              <div>
+                <h3 class="text-xl font-bold mb-3">Vision</h3>
+                <blockquote class="italic border-l-4 border-toyotaRed pl-4 mb-4 font-semibold">${sec.vision.visionText}</blockquote>
+                <ul class="list-disc list-inside space-y-2 text-sm text-gray-600 dark:text-gray-400">
+                  ${sec.vision.visionPoints.map(p => `<li>${p}</li>`).join('')}
+                </ul>
+              </div>
+              <div>
+                <h3 class="text-xl font-bold mb-3">Mission</h3>
+                <blockquote class="italic border-l-4 border-toyotaRed pl-4 mb-4 font-semibold">${sec.vision.missionText}</blockquote>
+                <ul class="list-disc list-inside space-y-2 text-sm text-gray-600 dark:text-gray-400">
+                  ${sec.vision.missionPoints.map(p => `<li>${p}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+
+            <div class="p-6 rounded-xl ${darkMode ? 'bg-gray-900' : 'bg-gray-50'}">
+              <h3 class="text-lg font-bold mb-4">${sec.vision.valuesTitle}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${sec.vision.values.map(v => `
+                  <div class="flex items-center space-x-2">
+                    <span class="text-toyotaRed">${icons.chevronRight}</span>
+                    <span class="text-sm font-medium">${v}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </section>
+
+          <!-- SECTION 4: Org Structure -->
+          <section id="sec-4" class="p-8 rounded-2xl shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}">
+            <h2 class="text-2xl font-bold mb-6 text-toyotaRed border-b border-gray-200 dark:border-gray-700 pb-2">${sec.org.title}</h2>
+            <p class="mb-6 leading-relaxed text-gray-600 dark:text-gray-300">${sec.org.desc}</p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+              ${sec.org.details.map(d => `
+                <div class="p-4 rounded-lg border ${darkMode ? 'border-gray-700 bg-gray-900' : 'border-gray-200 bg-white'}">
+                  <div class="text-xs text-gray-500 uppercase font-bold mb-1">${d.label}</div>
+                  <div class="font-semibold">${d.value}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="p-4 rounded-lg border-l-4 border-toyotaRed ${darkMode ? 'bg-red-900/20' : 'bg-red-50'}">
+              <p class="text-sm font-medium">${sec.org.news}</p>
+            </div>
+          </section>
+
+          <!-- SECTION 5: Portfolios -->
+          <section id="sec-5" class="p-8 rounded-2xl shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}">
+            <h2 class="text-2xl font-bold mb-6 text-toyotaRed border-b border-gray-200 dark:border-gray-700 pb-2">${sec.portfolio.title}</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="${darkMode ? 'bg-gray-900' : 'bg-gray-100'}">
+                    <th class="p-3 font-bold">Type</th>
+                    <th class="p-3 font-bold">% Share</th>
+                    <th class="p-3 font-bold">Role</th>
+                    <th class="p-3 font-bold min-w-[300px]">Goal / Examples</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${sec.portfolio.table.map(row => `
+                    <tr class="border-b ${darkMode ? 'border-gray-700 hover:bg-gray-700/50' : 'border-gray-200 hover:bg-gray-50'} transition">
+                      <td class="p-3 font-bold whitespace-nowrap">${row.type}</td>
+                      <td class="p-3 font-medium text-toyotaRed">${row.share}</td>
+                      <td class="p-3">${row.role}</td>
+                      <td class="p-3 text-sm">${row.goal}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- SECTION 6: Financials -->
+          <section id="sec-6" class="p-8 rounded-2xl shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}">
+            <h2 class="text-2xl font-bold mb-6 text-toyotaRed border-b border-gray-200 dark:border-gray-700 pb-2">${sec.finance.title}</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="text-xs uppercase ${darkMode ? 'bg-gray-900 text-gray-400' : 'bg-gray-100 text-gray-600'}">
+                    ${sec.finance.tableHeaders.map(h => `<th class="p-3">${h}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${sec.finance.data.map(row => `
+                    <tr class="border-b ${darkMode ? 'border-gray-700 hover:bg-gray-700/50' : 'border-gray-200 hover:bg-gray-50'} transition">
+                      ${row.map((cell, j) => `<td class="p-3 ${j === 0 ? 'font-bold' : ''}">${cell}</td>`).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- SECTION 7: References -->
+          <section id="sec-7" class="p-8 rounded-2xl shadow-sm border ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}">
+            <h2 class="text-2xl font-bold mb-6 text-toyotaRed border-b border-gray-200 dark:border-gray-700 pb-2">${sec.references.title}</h2>
+            <ul class="list-none space-y-2 text-sm text-gray-600 dark:text-gray-400">
+               ${sec.references.links.map(link => `
+                  <li class="flex items-start">
+                    <span class="mr-2 text-toyotaRed">•</span>
+                    <span>${link}</span>
+                  </li>
+               `).join('')}
+            </ul>
+          </section>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="mt-12 py-8 border-t ${darkMode ? 'bg-black border-gray-800 text-gray-400' : 'bg-white border-gray-200 text-gray-500'}">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0">
+            
+            <!-- Footer Left -->
+            <div class="text-sm">
+              <p class="font-semibold text-gray-800 dark:text-gray-200">${t.footer.version}</p>
+              <p>${t.footer.copyright}</p>
+            </div>
+
+            <!-- Footer Right -->
+            <div class="text-sm md:text-right">
+              <p class="font-bold text-toyotaRed">${t.footer.membersTitle}</p>
+              <p class="font-medium text-gray-800 dark:text-gray-200 mt-1">${t.footer.members}</p>
+              <p class="text-xs mt-1">${t.footer.advisor}</p>
+            </div>
+
+          </div>
+        </footer>
+      `;
+
+      // Inject the generated HTML into the root div
+      document.getElementById('app').innerHTML = htmlContent;
+    }
+
+    // Initialize the app on page load
+    render();
+  </script>
+</body>
+</html>

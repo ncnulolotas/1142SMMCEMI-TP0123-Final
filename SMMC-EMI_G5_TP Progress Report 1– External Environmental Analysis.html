@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>奇鋐科技股份有限公司(Asia Vital Components)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        avc: '#002060', // 奇鋐深藍
+                        primary: '#2563eb',
+                        'primary-dark': '#1e40af',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700;900&display=swap');
+        
+        html, body { height: 100%; margin: 0; padding: 0; overflow: hidden; font-family: 'Noto Sans TC', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Tabs Content */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s; }
+
+        /* Custom List */
+        .custom-list li { position: relative; padding-left: 1.75rem; margin-bottom: 1.25rem; }
+        .custom-list li::before { content: "•"; position: absolute; left: 0; top: -0.2rem; color: #3b82f6; font-size: 1.5rem; line-height: 1; }
+
+        /* Glass Card */
+        .glass-card { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.4); box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07); }
+        .dark .glass-card { background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(255, 255, 255, 0.1); }
+
+        /* Flip Cards */
+        .flip-card { background-color: transparent; perspective: 1000px; height: 320px; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; cursor: pointer; }
+        .flip-card:hover .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 1.5rem; display: flex; flex-direction: column; padding: 2rem; }
+        .flip-card-front { background: white; justify-content: center; align-items: center; border: 1px solid #e2e8f0; }
+        .dark .flip-card-front { background: #1e293b; border: 1px solid #334155; }
+        .flip-card-back { color: white; transform: rotateY(180deg); text-align: left; justify-content: flex-start; }
+
+        .tab-active-ch3 { background-color: var(--primary); color: white !important; border-radius: 9999px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+
+        /* Blobs */
+        .bg-blob { position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(37, 99, 235, 0.1) 0%, rgba(255, 255, 255, 0) 70%); border-radius: 50%; z-index: 0; filter: blur(40px); pointer-events: none; }
+        .dark .bg-blob { background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, rgba(30, 41, 59, 0) 70%); }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes spin-slow { 100% { transform: rotate(360deg); } }
+
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .anim-fade-in { animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .anim-slide-up { animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .anim-zoom-in { animation: zoomIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-spin-slow { animation: spin-slow 1s linear infinite; }
+        .animate-spin-slower { animation: spin-slow 1.2s linear infinite; }
+        .animate-spin-fast { animation: spin-slow 0.9s linear infinite; }
+
+        /* Flip Logic (Vanilla) */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); }
+        .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        
+        .canvas-grid { display: grid; gap: 1rem; grid-template-columns: repeat(10, 1fr); grid-auto-rows: minmax(150px, auto); }
+        @media (max-width: 1024px) { .canvas-grid { grid-template-columns: repeat(1, 1fr); display: flex; flex-direction: column; } .canvas-grid > div { min-height: 200px; } }
+
+        /* Smooth Transitions */
+        .transition-ch5 { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 300ms; }
+    </style>
+</head>
+<body class="font-sans antialiased text-gray-900 bg-gray-50 dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300">
+
+    <div class="flex h-screen overflow-hidden w-full bg-gray-50 dark:bg-gray-900">
+        
+        <!-- Sidebar -->
+        <aside id="sidebar" class="flex-shrink-0 w-72 flex flex-col border-r bg-white border-gray-200 dark:bg-gray-800 dark:border-gray-700 h-full z-40 transition-all duration-300 ease-in-out overflow-hidden shadow-lg">
+            <div class="h-20 flex items-center justify-between px-6 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
+                <span class="font-bold text-gray-500 dark:text-gray-400 tracking-widest text-sm">SMMC-EMI_G5_TP1</span>
+                <!-- Sidebar 關閉按鈕 X -->
+                <button onclick="toggleMenu()" class="p-1.5 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 transition-colors focus:outline-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="flex-1 overflow-y-auto py-4 w-72">
+                <div id="menu-title" class="px-5 mb-3 text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">目錄</div>
+                <nav id="nav-container" class="space-y-1 px-3"></nav>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col h-full min-w-0 overflow-hidden relative transition-all duration-300 ease-in-out">
+            
+            <!-- Header -->
+            <header class="h-20 flex-shrink-0 flex items-center justify-between px-4 lg:px-8 border-b z-30 transition-colors duration-300 bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-800 shadow-sm">
+                <div class="flex items-center flex-1 min-w-0">
+                    <button onclick="toggleMenu()" class="mr-3 p-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 block text-gray-600 dark:text-gray-300 transition-colors outline-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                    </button>
+                    
+                    <div class="flex flex-col sm:flex-row sm:items-center min-w-0 items-center justify-center w-full md:w-auto">
+                        <div class="bg-avc text-white px-4 py-1.5 font-black tracking-widest text-lg rounded-sm mr-4 shadow-md border border-blue-900 flex-shrink-0 hidden sm:block">AVC</div>
+                        <div class="text-center sm:text-left">
+                            <h1 id="site-title" class="text-lg sm:text-xl lg:text-2xl font-black text-gray-900 dark:text-white truncate tracking-tight"></h1>
+                            <p id="stock-code" class="text-xs sm:text-sm text-gray-500 dark:text-gray-400 font-bold tracking-wide mt-0.5"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-2 sm:gap-4 flex-shrink-0 ml-2">
+                    <a id="link-btn" href="#" target="_blank" rel="noreferrer" class="flex items-center gap-2 px-3 sm:px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-full font-bold transition-colors text-sm shadow-sm border border-gray-200 dark:border-gray-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+                        <span id="link-text" class="hidden sm:block">官網連結</span>
+                    </a>
+                    <button onclick="toggleLang()" class="flex items-center gap-2 px-3 py-2 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/40 dark:hover:bg-blue-800/60 text-blue-700 dark:text-blue-300 rounded-full font-bold transition-colors text-sm border border-blue-200 dark:border-blue-800 shadow-sm w-[80px] justify-center">
+                        <span id="lang-btn-text">EN</span>
+                    </button>
+                    <button onclick="toggleTheme()" class="p-2.5 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 transition-colors shadow-sm border border-gray-200 dark:border-gray-700" id="theme-btn"></button>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div id="main-scroll" class="flex-1 overflow-y-auto scroll-smooth relative z-10 flex flex-col justify-between">
+                <div class="max-w-[1500px] w-full mx-auto px-4 sm:px-6 py-10 lg:px-12 flex-grow">
+                    
+                    <div class="mb-10 flex flex-col items-center relative z-20">
+                        <div class="inline-block px-4 py-1.5 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 font-bold text-sm tracking-widest mb-4" id="chapter-label">CHAPTER</div>
+                        <h2 id="chapter-title" class="text-3xl lg:text-4xl font-black text-gray-900 dark:text-white tracking-tight text-center"></h2>
+                        <div class="w-24 h-1.5 bg-blue-600 dark:bg-blue-500 mx-auto mt-6 rounded-full"></div>
+                    </div>
+                    
+                    <div id="chapter-content" class="min-h-[50vh] relative z-10"></div>
+
+                    <div class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-800 flex justify-between items-center pb-8 relative z-20">
+                        <button onclick="prevChapter()" id="btn-prev" class="flex items-center px-6 py-3 rounded-full font-bold transition-all bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 shadow-sm hover:shadow-md border border-gray-200 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" class="mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                            <span id="text-prev">上一章</span>
+                        </button>
+                        <button onclick="nextChapter()" id="btn-next" class="flex items-center px-6 py-3 rounded-full font-bold transition-all bg-blue-600 text-white shadow-md hover:bg-blue-700 hover:shadow-lg">
+                            <span id="text-next">下一章</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" class="ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Footer (組員介紹) -->
+                <footer class="border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 w-full py-6 mt-auto shrink-0 relative z-20">
+                    <div class="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-12 text-center text-sm md:text-base text-gray-500 dark:text-gray-400 font-bold tracking-wide" id="footer-team">
+                        <!-- Content injected via JS -->
+                    </div>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- SVG Icons Definition ---
+        const ic = {
+            factory: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/></svg>`,
+            gem: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>`,
+            cpu: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M15 2v2"/><path d="M15 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M9 2v2"/><path d="M9 20v2"/></svg>`,
+            chevronDown: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="m6 9 6 6 6-6"/></svg>`,
+            zap: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+            server: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>`,
+            droplets: `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7 2.9 7 2.9s-2.15 3.23-2.29 6.16c-.14 2.93 1.15 5.24 2.29 7.24Z"/><path d="M14 19c0-1.66-1.34-3-3-3s-3 1.34-3 3 1.34 3 3 3 3-1.34 3-3Z"/><path d="M18.8 14.5c.92.93 1.2 2.25 1.2 3.5 0 2.21-1.79 4-4 4s-4-1.79-4-4c0-1.25.28-2.57 1.2-3.5l2.8-2.5 2.8 2.5Z"/></svg>`,
+            arrowRight: `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
+            activity: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`,
+            wind: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>`,
+            globe: `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+            monitor: `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>`,
+            fan: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 0 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 0-7.002 8.618l1.45-5.412Z"/><path d="M12 12v.01"/></svg>`,
+            crosshair: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></svg>`,
+            layers: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>`,
+            shieldAlert: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2-1 4-2 7-2 2.5 0 4.5 1 6.5 2a1 1 0 0 1 1 1z"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>`,
+            sword: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/></svg>`,
+            doorOpen: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"/></svg>`,
+            refresh: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
+            shoppingCart: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>`,
+            truck: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>`,
+            trendingUp: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`,
+            dollarSign: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+            mapPin: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
+            listTodo: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>`,
+            link: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`
+        };
+
+        // --- Configuration for Ch5 Interactive Nodes ---
+        const ch5NodeConfig = {
+            immersion: { cx: 115, cy: 264, textOffsetY: -45, icon: 'cpu', colorTheme: 'purple' },
+            liquid: { cx: 296, cy: 87, textOffsetY: 55, icon: 'droplets', colorTheme: 'blue' },
+            air: { cx: 562, cy: 75, textOffsetY: -45, icon: 'wind', colorTheme: 'slate' }
+        };
+
+        // --- Deeply Integrated Translation Dictionary ---
+        const dict = {
+            zh: {
+                siteTitle: "奇鋐科技股份有限公司(Asia Vital Components)",
+                stockCode: "股票代號: 3017",
+                nav: ["一、總體環境分析", "二、產業價值鏈", "三、競爭者分析", "四、五力分析", "五、產業生命週期", "六、商業模式九宮格", "七、產業4P", "八、參考資料"],
+                menu: "目錄", prev: "上一章", next: "下一章", linkText: "官網連結", langToggle: "EN",
+                clickTip: "🖱️ 點擊卡片翻轉查看詳細說明 (Click to flip)", clickTipShort: "點擊翻轉",
+                footerTeam: "第五組: 康庭維, 鐘宥靜, 劉妍希, 曾仁璋, 盧穎萱, 林映學",
+                siteUrl: "https://www.avc.co/zh-tw/",
+                
+                ch1: {
+                    intro: "奇鋐科技的重要性在於它已從傳統散熱零組件供應商，升級為 AI 基礎建設中不可或缺的關鍵角色：隨著 NVIDIA 等高效能晶片功耗大幅提升（700W→1200W+），散熱不再是配角，而是「算力能不能被釋放」的限制條件。沒有高效散熱，就沒有真正可用的 AI 運算能力。<br><br>在產業結構中的角色，奇鋐具備高度垂直整合能力（散熱模組＋機構＋系統），這代表它不只是賣單一零件，而是提供「整機熱解決方案」。這種能力讓它在與雲端服務供應商（CSP）合作時，可以直接參與系統設計，而不是被動接單，提升其議價能力、毛利率上升（液冷達30%+）和技術門檻，使其在 AI、液冷與供應鏈重組三大趨勢交會下，成為影響產業效率與成長速度的關鍵企業。",
+                    oppTitle: "外部環境機會 (Opportunities)",
+                    oppDesc: "<div class='space-y-4 text-justify'><p><b>1. AI 高功耗需求帶動液冷技術:</b>奇鋐認為 AI 伺服器與 AI PC 的創新發展是推動散熱產業需求持續增長的最大動力。此外，隨著晶片熱設計功耗（TDP）逐漸提高，加上各國政府對資料中心電能使用效率（PUE）的要求日益嚴格，傳統氣冷散熱已難以滿足需求，帶動了水冷式及浸沒式散熱技術的快速普及，為具備完整解決方案的奇鋐帶來龐大市場商機。</p><p><b>2. 淨零碳排趨勢促使技術轉型：</b> 隨著伺服器處理器功耗不斷上升，市場需要更具備能源效率的散熱方式。這促使奇鋐積極開發液冷（水冷）散熱解決方案，以實踐淨零碳排目標，帶來龐大的高階產品商機。</p></div>",
+                    thrTitle: "外部環境威脅 (Threats) 與經營風險",
+                    thrDesc: "<div class='space-y-4 text-justify'><p><b>1. 地緣政治動盪:</b> 在 2022 年至 2023 年間，美中爭端、地緣政治風險，以及國際主要央行（如美國聯準會）為抑制高通膨而採取的升息策略，抑制民間消費動能，也推升了企業借貸成本</p><p><b>2. 供應鏈與成本波動風險：</b> 散熱產品極度依賴銅材、鋁材等基礎金屬，這些原物料價格深受 LME（倫敦金屬交易所）市場報價波動的影響。</p></div>",
+                    pestelTitle: "PESTEL 分析", pTab1: "經濟 (Economic)", pTab2: "技術 (Technological)", pTab3: "環境 (Environmental)",
+                    pCon1: "2026 年，隨著 AI 應用快速擴張，全球 AI 資本支出持續攀升，帶動資料中心建設與液冷散熱市場高速成長，使奇鋐科技受惠於 AI 伺服器需求爆發，營收與獲利進入明顯上升軌道；然而，此成長同時高度依賴資本支出循環，也使公司面臨景氣反轉、投資放緩與資本市場估值修正的潛在風險。",
+                    pCon2: "AI與高效能運算的快速發展正推動散熱產業出現關鍵性的技術世代交替。隨著AI伺服器與 5G 設備算力大幅提升，晶片的熱設計功耗（TDP）急遽攀升，使傳統氣冷散熱逐漸逼近物理極限，進而迫使產業加速轉向 3D VC（均熱板）、水冷板乃至未來的浸沒式液冷等高階技術。在此趨勢下，奇鋐科技為掌握技術升級紅利，持續加大研發投入（113年度研發費用高達新台幣41億元，佔營收6%），並結合熱流模擬與異材質金屬整合能力，強化其在高算力、高客製化AI散熱市場中的技術領先地位。",
+                    pCon3: "隨著全球對極端氣候與淨零碳排的重視提升，ESG已從企業自願行動轉變為具強制力的政策要求，特別是各國對資料中心電能使用效率（PUE）的法規日益嚴格。 AI 資料中心耗能大幅增加，散熱效率已直接影響能源消耗與碳排放，使「散熱問題」轉變為企業是否能符合法規的關鍵門檻。因此，液冷技術因能有效降低溫度與能耗，逐漸成為高效能運算環境中的主流甚至必要解決方案。在此趨勢下，奇鋐科技不僅在內部落實 ISO14064 溫室氣體盤查並承諾 SBTi 減碳目標，在外部產品策略上亦以高效散熱降低能耗為核心，將綠色設計轉化為競爭優勢，使其產品同時具備性能價值與ESG永續價值。"
+                },
+                ch2: {
+                    title: "奇鋐科技 產業價值鏈", desc: "點擊互動節點，探索從原物料到終端應用，並解析各大戰區的競爭風暴。",
+                    up: "上游供應鏈", up1Title: "基礎原物料與加工品", up1Desc: "包含銅材、鋁材、塑膠粒，以及熱導管 (Heat Pipe)、均溫板 (VC) 的基礎金屬材料。材料價格波動（如國際銅鋁價）直接影響毛利率。",
+                    up2Title: "電子零組件", up2Desc: "包含馬達驅動IC、控制晶片、PCB板、電子線材等。這些零件是驅動散熱風扇與液冷系統控制單元的關鍵核心。",
+                    up3Title: "關鍵合作夥伴: 富世達", up3Mod1: "領先的伺服器滑軌技術", up3Mod2: "研發液冷快接頭 (UQD)，補足系統整合關鍵拼圖",
+                    midTitle: "中游：奇鋐系統級散熱解決方案", midBtnAir: "氣冷散熱模組", midBtnLiq: "系統級液冷方案", midDescTitle: "一站式的解決方案",
+                    midAirSub: "氣冷散熱模組與機殼", midAirDesc: "包含 3D VC（3D均熱板）、熱導管、散熱風扇。同時具備伺服器機殼、伺服器機櫃（Rack）的製造能力，能將氣冷散熱元件與機構件完美整合。",
+                    midLiqSub: "液冷散熱模組佈局", midLiqDesc: "在 AI 伺服器領域，積極佈局水冷板（Cold Plate）、微通道水冷板（MCCP）、冷卻液分配單元（CDU）及分水管（Manifold）。提供從散熱元件到整機組裝的完整服務。",
+                    server: { cdu: "CDU", cduSub: "Cooling Distribution", power: "Power Unit", synergy: "Synergy" },
+                    down: "下游: 終端客戶與應用",
+                    downstreamData: [
+                        { id: 'csp', icon: 'globe', color: 'text-cyan-500', title: '需求與規格主導者（CSP）', subtitle: '雲端服務供應商', content: '包含美系四大雲端巨頭（Microsoft、Google、AWS、Meta）。奇鋐在美系CSP的液冷元件市占率極高，是決定資料中心建置規格與散熱技術走向的關鍵主導者。' },
+                        { id: 'chip', icon: 'cpu', color: 'text-green-500', title: '技術驅動核心（晶片商）', subtitle: '晶片設計與AI巨頭', content: '包含 NVIDIA、AMD、Intel 等。例如在 NVIDIA GB200 伺服器架構中，奇鋐是液冷冷板的主力供應商之一，積極通過相關技術驗證，晶片的高發熱量是驅動技術升級的核心。' },
+                        { id: 'odm', icon: 'factory', color: 'text-orange-500', title: '系統整合與出貨樞紐（ODM）', subtitle: '伺服器代工廠', content: '包含廣達、緯穎、鴻海、英業達等。奇鋐將散熱模組與機殼交由這些代工廠進行伺服器整機組裝。他們是將散熱零件組裝成最終伺服器產品並出貨的關鍵樞紐。' },
+                        { id: 'pc', icon: 'monitor', color: 'text-blue-500', title: '成熟應用市場（PC/通訊品牌）', subtitle: '通訊與PC/NB品牌廠', content: '包含傳統的桌機、筆電品牌客戶（如Lenovo、Dell、HP、ASUS），以及全球大型電信設備商。雖然成長性不如AI伺服器，但仍是提供穩定營收的基礎盤。' }
+                    ],
+                    radarTitle: "競爭雷達戰情室",
+                    radarTabs: [
+                        { id: 'system', icon: 'zap', title: '液冷與系統級散熱競爭', desc: '散熱解決方案的直接競爭者', color: 'text-rose-500 dark:text-rose-400', bg: 'bg-rose-100 dark:bg-rose-500/10', border: 'border-rose-300 dark:border-rose-500/40' },
+                        { id: 'components', icon: 'wind', title: '標準化零組件價格競爭', desc: '成熟市場的價格導向競爭', color: 'text-blue-500 dark:text-blue-400', bg: 'bg-blue-100 dark:bg-blue-500/10', border: 'border-blue-300 dark:border-blue-500/40' },
+                        { id: 'chassis', icon: 'layers', title: '機殼與整機控制權競爭', desc: '掌握整機設計來主導價值分配', color: 'text-purple-500 dark:text-purple-400', bg: 'bg-purple-100 dark:bg-purple-500/10', border: 'border-purple-300 dark:border-purple-500/40' },
+                        { id: 'threats', icon: 'shieldAlert', title: '潛在跨界威脅', desc: '跨界與供應鏈反向整合', color: 'text-red-600 dark:text-red-500', bg: 'bg-red-50 dark:bg-red-900/20', border: 'border-red-300 dark:border-red-800' }
+                    ],
+                    radarPanesData: {
+                        system: [
+                            { title: "雙鴻 (3324)", desc: "奇鋐國內最大的直接競爭對手。同樣積極佈局水冷板、CDU與分水管，雙方在 NVIDIA 與 CSP 的訂單份額上競爭極為激烈。" },
+                            { title: "台達電 (2308)", desc: "具備「電源管理 + 散熱」整合的強大實力，在伺服器高階風扇與大型液冷系統上是強勁對手。" },
+                            { title: "國際大廠 (Vertiv, Cooler Master)", desc: "Vertiv 在資料中心基礎設施與散熱系統具有全球級的統包優勢。" }
+                        ],
+                        components: { title: "散熱風扇領域", tags: ["建準 (2421)", "力致 (3483)", "元山 (6275)", "尼得科超眾 (6230)"], desc: "氣冷時代與基礎元件的主力對手群。雖然單一零件競爭激烈，但奇鋐透過系統級的整合與液冷轉型來拉開技術差距。海外對手包含 AAVID, Nidec 等。" },
+                        chassis: { title: "伺服器機殼與機構領域", tags: ["勤誠 (8210)", "和碩 / 鎧勝", "安鈦克", "旭品"], desc: "伺服器機殼大廠（如勤誠）專注於機構件設計。奇鋐在此領域的優勢在於將機殼與散熱模組（風扇、水冷板）進行高度整合，提供代工廠 L10~L11 級別的組裝服務，藉此掌握更高的產品附加價值。" },
+                        threats: {
+                            warningTitle: "高度威脅警告", warningDesc: "市場正發生跨界與供應鏈反向整合，可能大幅削弱單一散熱模組廠的議價與控制權。",
+                            items: [
+                                { icon: "cpu", title: "半導體封裝散熱延伸：健策 (3653)", desc: "原為晶圓廠緊密合作的均熱片大廠。隨著 AI晶片發熱飆升，正積極開發<strong class='text-red-600 dark:text-red-200'>微通道液冷散熱排 (MLCP)</strong>。這種從「晶片級」向上包辦的跨界廠是強力對手。", theme: "red" },
+                                { icon: "factory", title: "代工廠 (ODM) 自建散熱產能", desc: "伺服器代工廠（如鴻海、廣達）為了掌握利潤與關鍵零組件，可能擴大內部研發團隊，甚至扶植自有供應鏈，減少對外部獨立散熱廠的依賴。", theme: "orange" },
+                                { icon: "activity", title: "電源與系統大廠跨界", desc: "機櫃功耗破百千瓦後，傳統巨頭（如 Schneider Electric 施耐德電機）可能透過技術合作，直接向 CSP 客戶提供整廠液冷基礎設施解決方案。", theme: "yellow" }
+                            ]
+                        }
+                    }
+                },
+                ch3: {
+                    title: "散熱產業競爭分析 - 奇鋐戰略版", nav1: "競爭者分佈", nav2: "AMC 動態競爭模型", nav3: "競爭矩陣",
+                    sec1: {
+                        twTitle: "台灣競爭對手", twSub: "Taiwan Market", glTitle: "國際市場玩家", glSub: "Global Players",
+                        cards: {
+                            auras: { name: "雙鴻 (Auras)", tag: "主要威脅來源", stratTitle: "策略分析", desc: "液冷技術領跑者。擁有 Cold Plate、浸沒式技術及 Manifold 生產能力。目前在 GB200 訂單份額與奇鋐處於激烈競爭狀態。", barTitle: "技術重疊度", barVal: "90%" },
+                            delta: { name: "台達電 (Delta)", tag: "系統級競合對手", stratTitle: "策略分析", desc: "具備機櫃 (Rack) 整體電力與熱能管理能力。透過能源效率整合散熱模組。在資料中心建設早期階段具有極高議價權。", barTitle: "系統集成度", barVal: "95%" },
+                            sunon: { name: "建準 (Sunon)", tag: "核心組件競爭者", stratTitle: "策略分析", desc: "風扇馬達技術領先者。隨著氣冷模組複雜化，建準正朝模組端跨足。在單一風扇組件效能上對奇鋐構成挑戰。", barTitle: "風扇技術力", barVal: "92%" },
+                            vertiv: { name: "Vertiv", tag: "Global Leader", advTitle: "核心優勢", desc: "掌握全球 CSP 客戶通路。提供機房級 CDU 與液冷分配。奇鋐為其組件供應商，但同時雙方在 CDU 品牌端有競爭關係。", list: ["通路優勢極強", "標準制定者"] },
+                            cm: { name: "Cooler Master", tag: "High-End DIY", advTitle: "核心優勢", desc: "深耕電競與高端零售市場。3D VC 技術實力堅強。正在積極爭取雲端服務商 (CSP) 的定製化伺服器散熱專案。", list: ["工業設計能力", "3D VC 量產"] },
+                            sch: { name: "Schneider", tag: "Energy Solution", advTitle: "核心優勢", desc: "主攻 ESG 與綠色資料中心。利用施耐德與 APC 的品牌影響力，從能源效率優化切入冷卻系統市場。", list: ["ESG 品牌力", "軟體管理系統"] }
+                        }
+                    },
+                    sec2: {
+                        a: { title: "Awareness (關注)", desc: "對手中競爭對手動作的敏銳觀察與市場預警。", items: ["對手送樣 GB200 水冷板認證進度。", "東南亞供應鏈（越南/泰國）佈局競爭。", "CSP客戶對 PUE 指標變動的預期。"] },
+                        m: { title: "Motivation (動機)", desc: "發起競爭反擊或戰略擴張的內在驅動力。", items: ["保衛 AI 伺服器散熱模組的主導份額。", "水冷轉換期中，必須在第一波取得高良率利潤。", "提升垂直整合度以改善產品毛利。"] },
+                        c: { title: "Capability (能力)", desc: "支援戰略意圖的核心資源與技術實力。", items: ["領先同業的 3D VC 大規模量產經驗。", "Cold Plate 自製能力與散熱風扇產能整合。", "強大的研發現金流支援設備持續自動化升級。"] }
+                    },
+                    sec3: {
+                        title: "競爭動態象限矩陣", desc: "評估市場共同性 (M/C) 與資源相似性 (R/S)",
+                        labels: { xH: "市場共同性 High", xL: "市場共同性 Low", yH: "資源相似性 High", yL: "資源相似性 Low" },
+                        q1: { title: "激烈戰區", team: "奇鋐 vs 雙鴻", desc: "兩者技術路徑相似度極高" },
+                        q2: { title: "競合區域", team: "奇鋐 vs Vertiv / 台達", desc: "系統商與供應商的角色重疊" },
+                        q3: { title: "地緣防守", team: "中國本土廠商", desc: "受惠於本土國產替代政策" },
+                        q4: { title: "戰略差異", team: "Schneider / CoolMaster", desc: "各自鎖定特定利基市場" }
+                    }
+                },
+                ch4: {
+                    title: "奇鋐 Porter 五力分析", subtitle: "動態互動分析報告",
+                    nav1: "現有競爭者", nav2: "潛在進入者", nav3: "替代品", nav4: "消費者的議價能力", nav5: "供應商的議價能力",
+                    
+                    t1: "1. 現有競爭者的威脅：高", p1: "因為 AI 伺服器的需求增加、效能提升，液冷技術成為主流的散熱方案，目前奇鋐所處的散熱產業也因此快速成長。主要競爭對手包含台達電、泰碩、尼得科超眾、鴻準、曜越和雙鴻等。面對眾多強而有力的台廠，奇鋐透過子公司富世達切入快接頭供應，具備從風扇、機殼到液冷系統的一條龍整合能力，在與同業競爭時具有較佳的系統成本優勢。",
+                    th1: "廠商名稱", th2: "主要介紹與競爭優勢",
+                    tr1_1: "台達電 (2308)", tr1_2: "市值第一的散熱龍頭，能提供包含電源、散熱與機構件的資料中心全方位整合解決方案。",
+                    tr2_1: "雙鴻 (3324)", tr2_2: "在液冷領域深耕，積極轉型為提供水冷板、分歧管、冷卻液分配單元的系統供應商，是奇鋐在 AI 液冷市場最直接的對手。",
+                    tr3_1: "健策", tr3_2: "持續深耕特定的散熱次領域。", tr4_1: "建準", tr4_2: "持續深耕特定的散熱次領域。",
+
+                    t2: "2. 潛在進入者的威脅：低",
+                    l2_1: "整體散熱模組產業進入門檻高，AI 伺服器液冷領域涉及真空爐硬焊製程、冷卻液相容性及防漏監測，技術難以短期複製。",
+                    l2_2: "奇鋐擁有超過三十年的研發經歷與 ISO17025 認證實驗室，並已量產 NVIDIA GB300 水冷板與快接頭，形成強大技術護城河。",
+                    l2_3: "新進入者需面對龐大的資本支出及長達 1 至 2 年的客戶認證期，短期威脅有限。",
+
+                    t3: "3. 替代品的威脅：低",
+                    l3_1: "散熱為電子產品及資料中心的剛性需求，目前尚無可取代「移除熱量」功能的技術，威脅主要來自技術內部的換代。",
+                    l3_2: "散熱技術從氣冷轉向液冷，水在相同流量下移除熱量的能力遠超空氣，目前分為冷板、浸沒式等多種形式。",
+                    l3_3: "奇鋐已成功從氣冷轉型為液冷，在技術迭代中成功保持競爭地位。",
+
+                    t4: "4. 消費者的議價能力：低",
+                    l4_1: "主要客戶為 AWS、Google 等雲端服務供應商及 NVIDIA 等晶片原廠，雖然採購量大，但奇鋐具備獨特的垂直整合能力。",
+                    l4_2: "奇鋐能提供「一站式整合解決方案」，且子公司富世達的水冷快接頭已進入 GB300 認證名單，客戶轉換成本極高。",
+                    l4_3: "奇鋐拿下 NVIDIA NVLink 交換器托盤至少 50% 的份額，限制了買方的議價能力。",
+                    c4_title: "系統綁單效應", c4_desc: "在特定供應鏈中，供應商因技術或品質與主導系統深度綁定，導致客戶難以變更供應商，從從而獲得穩定且長期的訂單。",
+
+                    t5: "5. 供應商的議價能力：中",
+                    p5: "散熱模組製造需金屬材料及精密泵浦、閥件等零組件。奇鋐推動垂直整合，透過子公司自製快接頭並研發分歧管，強化對供應鏈的掌控。",
+                    c5_1_title: "銅、鋁等金屬材料", c5_1_desc: "供應商眾多，但價格受全球大宗物資價格波動影響較大，供應商議價能力相對較低。",
+                    c5_2_title: "液冷核心零組件", c5_2_desc: "涉及精密泵浦與閥件，技術門檻較高。奇鋐正積極透過子公司研發自製，以提升毛利率與減少依賴。",
+                    sum5: "總結：奇鋐對大宗金屬材料的供應商議價能力尚可，但對部分高技術門檻的液冷精密零組件供應商仍存在一定的依賴，使得供應商整體議價能力維持在中等水準。"
+                },
+                ch5: {
+                    mainTitle: "5.1 成長期判斷之三大核心依據", chartTitle: "散熱模組技術演進與生命週期", chartDesc: "點擊曲線上節點，查看不同技術路線的發展階段",
+                    xAxis: "時間", yAxis: "市場規模 / 需求成長", phases: ["導入期", "成長期", "成熟期", "衰退期"],
+                    nodes: {
+                        immersion: { title: '浸沒式與微流體冷卻', phase: '導入期', desc: '技術剛進入市場，目前滲透率極低，屬於未來先驅散熱技術。奇鋐已開始研發佈局，但尚未成為主要營收來源。' },
+                        liquid: { title: '液冷模組 (奇鋐核心)', phase: '成長期', desc: '受惠於 AI 伺服器與資料中心高功耗需求，需求年增明顯。廠商積極擴產（如越南廠），且產品單價與附加價值高，毛利率維持高水準，為奇鋐目前最強勁的成長主軸。' },
+                        air: { title: '傳統氣冷 (風冷)', phase: '高度成熟期', desc: '市場滲透率極高，技術已高度標準化。面臨較高的價格競爭與較低的成長空間，主要依賴規模經濟維持穩定獲利，無法支撐未來爆發性成長。' }
+                    },
+                    pillarsSubtitle: "透過需求面、供給面與財務結構，印證奇鋐目前正處於產業高速發展階段",
+                    pillars: [
+                        { title: "需求面：高階算力推升解熱極限", desc: "AI 伺服器與資料中心運算密度大幅提升，傳統風冷面臨解熱極限。這使得液冷（水冷板、分配單元等）與高階散熱模組的需求快速湧現，推升奇鋐在 AI 供應鏈的關鍵地位。", icon: "trendingUp", color: "blue" },
+                        { title: "供給面：跨國產能積極擴張", desc: "奇鋐近期持續大動作擴充產能，包含中國與越南新廠陸續到位。若產業已步入成熟期，企業通常著重成本優化與降價競爭；而奇鋐積極建廠的節奏，反映出未來龐大的未滿足訂單需求。", icon: "factory", color: "emerald" },
+                        { title: "財務面：技術溢價帶動結構優化", desc: "新一代液冷產品的單價（ASP）與附加價值遠高於傳統風冷。根據法人與財報數據顯示，奇鋐毛利率有望維持高檔，代表「技術溢價」依然存在，產業正處於技術升級與價值擴張的黃金階段。", icon: "dollarSign", color: "amber" }
+                    ],
+                    newsSectionTitle: "近期市場動態",
+                    news: [
+                        { tag: "Financial Report", date: "2026.04.10", title: "公告：奇鋐 2026 年 3 月合併營收 180.17 億元，年增 111%", summary: "受惠於 AI 伺服器與液冷散熱模組出貨暢旺，奇鋐（3017）最新公告 2026 年 3 月合併營收高達 180.17 億元，較去年同期大幅增長超過一倍。單月營收繳出亮眼成績單，展現其在散熱市場的強大營運動能與市佔優勢。", btn: "閱讀全文", link: "https://tw.stock.yahoo.com/news/%E5%85%AC%E5%91%8A-%E5%A5%87%E9%8B%90-2026%E5%B9%B43%E6%9C%88%E5%90%88%E4%BD%B5%E7%87%9F%E6%94%B6180-17%E5%84%84%E5%85%83-%E5%B9%B4%E5%A2%9E111-090235177.html", img: "https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?auto=format&fit=crop&w=800" },
+                        { tag: "Supply Chain", date: "2026.04.20", title: "奇鋐訂單升溫/啟動擴產，中/越南新產能Q2到位", summary: "奇鋐科技因應AI訂單成長啟動擴產，水冷板等核心產品產能大幅提升。外資同步上修財測，預估毛利率與EPS表現續強。受惠液冷滲透率上升帶動需求，但快速擴產亦帶來資本支出與營運調整壓力。", btn: "閱讀全文", link: "https://www.ttv.com.tw/finance/view/042026161042A376645F91DE465B9327E2C4BBCDCD600AB9/587", img: "https://storage.uanalyze.com.tw/article/12/covers/20241223103839219.jpg" }
+                    ]
+                },
+                ch6: {
+                    c1: "關鍵合作夥伴", d1: "1. 輝達 NVIDIA<br>2. Meta<br>3. 伺服器OEM/ODM大廠<br>4. 富世達(6805)<br>5.古河電工<br>6. 台達電與光寶科",
+                    c2: "關鍵活動", d2: "1. 研發氣/液冷模組<br>2. 機殼與系統組裝<br>3. 優化單相式液冷技術與TIM<br>4. 開發噴流衝擊冷卻技術",
+                    c3: "價值主張", d3: "1. 強大研發與協同設計能力<br>2. 資本廣大<br>3. 高品質量產能力與垂直整合<br>4. 一站式整機熱解決方案",
+                    c4: "客戶關係", d4: "1. 深度共同創造設計<br>2. 長期技術策略聯盟<br>3. 高度客製化服務",
+                    c5: "目標客群", d5: "1. 伺服器 ODM / OEM 廠<br>2. CSP（微軟, Google, AWS, Meta）<br>3. 晶片設計與AI巨頭<br>4. 通訊與PC/NB品牌廠",
+                    c6: "關鍵資源", d6: "1. 專利技術與液冷升級<br>2. 雄厚財務資本<br>3. 產品垂直整合與量產基地(越南)",
+                    c7: "通路", d7: "以 B2B 直接銷售為主，專注於服務全球大型資料中心、伺服器品牌商及PC/NB代工廠",
+                    c8: "成本結構", d8: "1. 直接成本: 銅/鋁及零組件(74%)<br>2. 固定成本: 越/中廠區資本支出折舊<br>3. 價值成本: 液冷技術R&D投入<br>4. 自動化維持高良率的工程成本",
+                    c9: "收益流", d9: "1. 散熱產品 (54%)<br>2. 機箱 (14%)<br>3. 系統及周邊部件 (21%)<br>4. 轉軸/富世達 (11%)"
+                },
+                ch7: { 
+                    title: "產業4P (Position, Priority, Posture, Profit potential)", 
+                    intro: "基於以上總體環境與產業分析，歸納奇鋐科技股份有限公司(Asia Vital Components, AVC)的4P如下：",
+                    items: [
+                        { id: 'p1', title: "1. Position (定位與地位)", subtitle: "從「關鍵組件廠」邁向「AI 全方位液冷平台商」", icon: "mapPin", 
+                          desc: `<ul class="custom-list space-y-3">
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">高階中游系統級整合領導者 / 一站式解決方案供應商：</span>奇鋐在產業價值鏈突破傳統供應鏈思維，憑藉 3D VC 與水冷板的垂直整合能力，確立其在「氣冷轉液冷」過渡期中不可或缺的標竿地位。</li>
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">寡占市場：</span>在 AI 伺服器液冷散熱的市場上，與雙鴻在訂單上呈現雙雄爭霸，具備高度市占率。</li>
+                                 </ul>` 
+                        },
+                        { id: 'p2', title: "2. Priority (未來幾年的最優先行動)", icon: "listTodo", 
+                          desc: `<ul class="custom-list space-y-3">
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">加速液冷技術研發與驗證：</span>將 Cold Plate（水冷板）與液冷分配器（Manifold）的設計優化與客戶端驗證視為最優先事項，以因應 AI 晶片 TDP 大幅提升至 1000W+ 的挑戰。</li>
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">3D VC 的效能極致化與產能擴張：</span>在 G5 平台初期，優先確保 3D VC 的穩定供貨與品質，作為公司目前高附加價值的核心營收動能。</li>
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">縮短樣品交付週期：</span>強化與系統商（如:SMMC）的共同開發，透過快速迭代掌握首批 AI 伺服器放量的市場先機。</li>
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">全球化生產佈局優化：</span>呼應地緣政治下「區域化供應」的需求，在維持台灣研發核心的同時，強化全球產線彈性，以降低供應鏈風險。</li>
+                                 </ul>` 
+                        },
+                        { id: 'p3', title: "3. Posture (所採取的競爭態勢)", icon: "sword", 
+                          desc: `<ul class="custom-list space-y-3">
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">技術引領的「攻擊型」姿態：</span>在 3D VC 與先進液冷領域採取強勢研發投入，建立極高的技術門檻，使競爭對手難以跨越。</li>
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">客戶導向的「協同開發」姿態：</span>密切緊隨 NVIDIA 與系統廠的技術路線圖，採取「共同研發、先行卡位」的姿態，確保其設計成為產業標準規範的一部分。</li>
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">垂直整合與成本防禦：</span>透過內部零件（如:風扇、散熱片、水冷管路）的高自製率，在維持高效能的同時，建立起對手難以企及的成本競爭優勢。</li>
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">強大的財務承受力與產能擴張力：</span>擁有龐大資本，具有投入商品研發的穩定現金流，同時具備資本投入自動化產線的研發。</li>
+                                 </ul>` 
+                        },
+                        { id: 'p4', title: "4. Profit potential (創造與可持續利益 / 獲利潛力)", icon: "dollarSign", 
+                          desc: `<ul class="custom-list space-y-3">
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">高獲利成長爆發力：</span>散熱產業核心技術原先從成熟期的傳統氣冷，轉向正處於目前正處於快速成長期的 AI 液冷市場，具備高潛力。</li>
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">高成長動能與高毛利：</span>奇鋐從 2021 年到 2025 年的營收一直穩定提升，受惠於 2025 年 AI 散熱在全球的需求大增，公司營收一舉突破千億，公司規模擴大但毛利率並未因此下降，證明奇鋐科技產品技術具有高度進入壁壘，產品本身的競爭力高，使得公司掌握強大的產品議價能力。</li>
+                                 </ul>` 
+                        }
+                    ]
+                },
+                ch8: {
+                    title: "參考資料彙整",
+                    links: [
+                        { t: "奇鋐官方網站 - 股東會相關資訊", u: "https://www.avc.co/zh-tw/%E6%8A%95%E8%B3%87%E4%BA%BA%E5%B0%88%E5%8D%80/%E8%82%A1%E6%9D%B1%E6%9C%83%E7%9B%B8%E9%97%9C%E8%B3%87%E8%A8%8A" },
+                        { t: "公開資訊觀測站 - 奇鋐 (3017)", u: "https://mopsov.twse.com.tw/mops/web/t57sb01_q5" },
+                        { t: "櫃買中心產業價值鏈資訊平台 - 奇鋐", u: "https://ic.tpex.org.tw/introduce.php?ic=F000&stk_code=3017" },
+                        { t: "鉅亨網：奇鋐相關新聞報導", u: "https://gfemobile.cnyes.com/news/id/6390486" },
+                        { t: "CMoney：奇鋐 (3017) 個股筆記與分析", u: "https://www.cmoney.tw/notes/note-detail.aspx?nid=301703&utm_source=aigc-subpage&utm_medium=reference&utm_campaign=aigc-note.cmoney.tw&utm_content=answer-4940547" },
+                        { t: "UC913：奇鋐 (3017) 股票資訊", u: "https://uc913.com/stock-3017/" },
+                        { t: "永豐金證券：液冷打破界線，台達電、雙鴻、奇鋐產業熱話", u: "https://www.sinotrade.com.tw/richclub/hotstock/%E6%B6%B2%E5%86%B7%E6%89%93%E7%A0%B4%E7%99%BD%E5%8D%80%E8%88%87%E7%81%B0%E5%8D%80%E7%95%8C%E7%B7%9A-%E5%8F%B0%E9%81%94%E9%9B%BB-2308--%E9%9B%99%E9%B4%BB-3324--%E5%A5%87%E9%8B%90-3017--%E4%B8%89%E5%A4%A7%E5%9F%BA%E5%BB%BA%E9%9C%B8%E4%B8%BB%E5%85%A8%E9%9D%A2%E6%BB%B2%E9%80%8F-AI-%E8%B3%87%E6%96%99%E4%B8%AD%E5%BF%83-%E7%94%A2%E6%A5%AD%E7%86%B1%E8%A9%B1-6964b77480fc0a261b354593" },
+                        { t: "永豐金證券：奇鋐個股動態", u: "https://www.sinotrade.com.tw/richclub/hotstock/-6964b77480fc0a261b354593" },
+                        { t: "經濟日報：奇鋐最新財經新聞", u: "https://money.udn.com/money/story/5612/9207628" },
+                        { t: "K-Media：奇鋐相關報導 (7449)", u: "https://www.k-media.com.tw/archives/7449" },
+                        { t: "MoneyDJ 理財網：奇鋐新聞", u: "https://wwwuat.moneydj.com/KMDJ/news/newsviewer.aspx?a=7b7f1722-56bc-418d-8883-3ae83c961b79" },
+                        { t: "旺得富理財網：奇鋐新聞報導", u: "https://wantrich.chinatimes.com/news/20260323900301-420101" },
+                        { t: "K-Media：奇鋐相關報導 (5669)", u: "https://www.k-media.com.tw/archives/5669" },
+                        { t: "股感 StockFeel：奇鋐 (3017) 財務分析", u: "https://www.stockfeel.com.tw/financial/?stock=3017" },
+                        { t: "富果部落格：富世達 (6805) 產業分析", u: "https://blog.fugle.tw/post/fositek-analysis" },
+                        { t: "MoneyDJ 專題：AI熱到破表，迎液冷時代", u: "https://store.moneydj.com/focus/Article/AI熱到破表%EF%BC%8C2026迎液冷時代-639020979090163274" },
+                        { t: "群康智庫：液冷與浸沒式散熱技術解析", u: "https://www.cky.com.tw/insights/liquid-cooling-immersion" },
+                        { t: "Yahoo 奇摩股市：奇鋐營收公告", u: "https://tw.stock.yahoo.com/news/%E5%85%AC%E5%91%8A-%E5%A5%87%E9%8B%90-2026%E5%B9%B43%E6%9C%88%E5%90%88%E4%BD%B5%E7%87%9F%E6%94%B6180-17%E5%84%84%E5%85%83-%E5%B9%B4%E5%A2%9E111-090235177.html" },
+                        { t: "台視財經：奇鋐產業動態", u: "https://www.ttv.com.tw/finance/view/042026161042A376645F91DE465B9327E2C4BBCDCD600AB9/587" },
+                        { t: "聯合新聞網：奇鋐相關報導", u: "https://udn.com/news/story/7240/9376909" },
+                        { t: "中華徵信所：企業專訪與分析", u: "https://www.credit.com.tw/CreditEpaper/Epaper/Interview.aspx?unit=587" },
+                        { t: "富果部落格：奇鋐 (3017) 法說會重點整理", u: "https://blog.fugle.tw/post/earnings-call-3017-2025-05-20" },
+                        { t: "工商時報：奇鋐相關新聞", u: "https://www.ctee.com.tw/news/20260416700058-439901" },
+                        { t: "工研院 IEK：產業情報網焦點新聞", u: "https://ieknet.iek.org.tw/ieknews/news_open.aspx?nsl_id=317d141bb474428e8b680fc04bce0fac" }
+                    ]
+                }
+            },
+            en: {
+                siteTitle: "Asia Vital Components Co., Ltd. (AVC)",
+                stockCode: "Stock Code: 3017",
+                nav: ["1. Macro Environment", "2. Industry Value Chain", "3. Competitor Analysis", "4. Porter's Five Forces", "5. Industry Life Cycle", "6. Business Model Canvas", "7. Industry 4Ps", "8. References"],
+                menu: "MENU", prev: "Previous", next: "Next", linkText: "Official Site", langToggle: "中文",
+                clickTip: "🖱️ Click card to flip for details", clickTipShort: "Click to flip",
+                footerTeam: "Group 5: 康庭維, 鐘宥靜, 劉妍希, 曾仁璋, 盧穎萱, 林映學",
+                siteUrl: "https://www.avc.co/en-us/",
+                
+                ch1: {
+                    intro: "The significance of AVC lies in its upgrade from a traditional thermal component supplier to an indispensable key player in AI infrastructure: As the power consumption of high-performance chips like NVIDIA's surges (700W→1200W+), cooling is no longer a supporting role, but the restricting condition for 'whether computing power can be released'. Without highly efficient cooling, there is no truly usable AI computing capability.<br><br>AVC possesses a high degree of vertical integration capability (thermal module + mechanism + system), which means it does not merely sell single components, but provides a 'total machine thermal solution'. This allows AVC to participate directly in system design when collaborating with CSPs, enhancing its bargaining power, gross margins, and technological barriers.",
+                    oppTitle: "External Opportunities",
+                    oppDesc: "<div class='space-y-4 text-justify'><p><b>1. AI High Power Demand Drives Liquid Cooling:</b> AVC believes the innovation in AI servers and AI PCs is the primary driver for sustained growth in thermal demand. As chip TDP rises and global PUE regulations tighten, traditional air cooling is no longer sufficient, accelerating liquid and immersion cooling adoption and bringing massive opportunities for AVC's total solutions.</p><p><b>2. Net-Zero Trend Prompts Tech Transition:</b> As server processor power consumption rises, the market demands more energy-efficient cooling methods. This prompts AVC to actively develop liquid cooling solutions to achieve net-zero targets, creating massive high-end product opportunities.</p></div>",
+                    thrTitle: "External Threats & Risks",
+                    thrDesc: "<div class='space-y-4 text-justify'><p><b>1. Geopolitical Turbulence:</b> Between 2022 and 2023, US-China disputes, geopolitical risks, and interest rate hikes by major central banks to curb inflation suppressed private consumption and increased corporate borrowing costs.</p><p><b>2. Supply Chain & Cost Volatility Risk:</b> Thermal products rely heavily on base metals like copper and aluminum, making material prices highly susceptible to LME (London Metal Exchange) market fluctuations.</p></div>",
+                    pestelTitle: "PESTEL Analysis", pTab1: "Economic", pTab2: "Technological", pTab3: "Environmental",
+                    pCon1: "In 2026, with the rapid expansion of AI applications, global AI CAPEX continues to climb, driving high-speed growth in data center construction and the liquid cooling market. This allows AVC to benefit from the explosive demand for AI servers, entering a clear upward trajectory in revenue and profit; however, this growth is highly dependent on the capital expenditure cycle, exposing the company to potential risks of economic downturns, investment slowdowns, and capital market valuation corrections.",
+                    pCon2: "The rapid development of AI and high-performance computing (HPC) is driving a critical technological generational shift in the thermal industry. As the computing power of AI servers and 5G equipment surges, the Thermal Design Power (TDP) of chips climbs sharply, pushing traditional air cooling to its physical limits and forcing the industry to accelerate the shift to high-end technologies like 3D VC (Vapor Chambers), cold plates, and future immersion cooling. Under this trend, to capture the dividends of technological upgrades, AVC continues to increase its R&D investment (R&D expenses in 2024 reached NT$4.1 billion, accounting for 6% of revenue). By combining thermal simulation and heterogeneous metal integration capabilities, AVC strengthens its technological leadership in the high-computing, highly customized AI thermal market.",
+                    pCon3: "As global focus on extreme climate and net-zero carbon emissions increases, ESG has shifted from voluntary corporate action to mandatory policy requirements, especially with increasingly strict regulations on Power Usage Effectiveness (PUE) for data centers globally. The energy consumption of AI data centers has increased significantly, and cooling efficiency directly affects energy consumption and carbon emissions, transforming the 'cooling issue' into a critical threshold for companies to comply with regulations. Therefore, liquid cooling technology is gradually becoming the mainstream and even a necessary solution in high-performance computing environments due to its ability to effectively reduce temperature and energy consumption. Under this trend, AVC not only implements internal ISO 14064 greenhouse gas inventories and commits to SBTi carbon reduction targets, but also focuses its external product strategy on reducing energy consumption through highly efficient cooling, transforming green design into a competitive advantage and giving its products both performance and ESG sustainability value."
+                },
+                ch2: {
+                    title: "AVC Industry Value Chain", desc: "Click interactive nodes to explore the competition storm from raw materials to end applications.",
+                    up: "Upstream Supply Chain", up1Title: "Base Materials & Processed", up1Desc: "Copper, aluminum, plastics, heat pipes, VC metals. Price fluctuations directly impact margins.",
+                    up2Title: "Electronic Components", up2Desc: "Motor driver ICs, control chips, PCBs, wires for fan and liquid control.",
+                    up3Title: "Key Partner: Fositek", up3Mod1: "Leading Server Rail Tech", up3Mod2: "R&D Liquid Quick Disconnects (UQD)",
+                    midTitle: "Midstream: AVC System-Level Thermal Solutions", midBtnAir: "Air Cooling", midBtnLiq: "Liquid Cooling", midDescTitle: "One-Stop Solutions",
+                    midAirSub: "Air Cooling & Chassis", midAirDesc: "Includes 3D VC (3D Vapor Chambers), heat pipes, and cooling fans. Simultaneously possesses the manufacturing capability for server chassis and server racks, enabling perfect integration of air-cooling components and mechanical parts.",
+                    midLiqSub: "Liquid Cooling Layout", midLiqDesc: "Actively deploying Cold Plates, MCCP, CDU, and Manifolds in the AI server domain. Providing complete services from components to full assembly.",
+                    server: { cdu: "CDU", cduSub: "Cooling Distribution", power: "Power Unit", synergy: "Synergy" },
+                    down: "Downstream: End Customers & Applications",
+                    downstreamData: [
+                        { id: 'csp', icon: 'globe', color: 'text-cyan-500', title: 'Demand Drivers (CSPs)', subtitle: 'Cloud Service Providers', content: 'US Big 4 (Microsoft, Google, AWS, Meta). AVC holds a massive market share in US CSP liquid cooling components.' },
+                        { id: 'chip', icon: 'cpu', color: 'text-green-500', title: 'Tech Core (Chipmakers)', subtitle: 'Chip Design Giants', content: 'NVIDIA, AMD, Intel. AVC is a primary supplier for GB200 cold plates and drives tech upgrades.' },
+                        { id: 'odm', icon: 'factory', color: 'text-orange-500', title: 'System Integrators (ODM)', subtitle: 'Server Foundries', content: 'Quanta, Wiwynn, Foxconn. AVC delivers thermal modules and chassis to these ODMs for full assembly.' },
+                        { id: 'pc', icon: 'monitor', color: 'text-blue-500', title: 'Mature Markets (PC/Telecom)', subtitle: 'PC & Telecom Brands', content: 'Lenovo, Dell, HP, ASUS, Huawei, Ericsson. Stable revenue base outside AI servers.' }
+                    ],
+                    radarTitle: "Competitor Radar Room",
+                    radarTabs: [
+                        { id: 'system', icon: 'zap', title: 'Liquid & System Cooling', desc: 'Direct competitors', color: 'text-rose-500 dark:text-rose-400', bg: 'bg-rose-100 dark:bg-rose-500/10', border: 'border-rose-300 dark:border-rose-500/40' },
+                        { id: 'components', icon: 'wind', title: 'Standard Components', desc: 'Price-driven mature market', color: 'text-blue-500 dark:text-blue-400', bg: 'bg-blue-100 dark:bg-blue-500/10', border: 'border-blue-300 dark:border-blue-500/40' },
+                        { id: 'chassis', icon: 'layers', title: 'Chassis & Assembly', desc: 'Mastering full design', color: 'text-purple-500 dark:text-purple-400', bg: 'bg-purple-100 dark:bg-purple-500/10', border: 'border-purple-300 dark:border-purple-500/40' },
+                        { id: 'threats', icon: 'shieldAlert', title: 'Potential Threats', desc: 'Reverse integration', color: 'text-red-600 dark:text-red-500', bg: 'bg-red-50 dark:bg-red-900/20', border: 'border-red-300 dark:border-red-800' }
+                    ],
+                    radarPanesData: {
+                        system: [
+                            { title: "Auras (3324)", desc: "AVC's largest domestic direct competitor. Aggressively deploying cold plates, CDUs, and manifolds. Intense competition over NVIDIA and CSP order shares." },
+                            { title: "Delta (2308)", desc: "Strong integration capabilities in 'Power Management + Thermal'. A formidable rival in high-end server fans and large liquid cooling systems." },
+                            { title: "Global Brands (Vertiv, Cooler Master)", desc: "Vertiv holds a global turnkey advantage in data center infrastructure and cooling systems." }
+                        ],
+                        components: { title: "Cooling Fan Domain", tags: ["Sunon", "Forcecon", "Yen Sun", "Nidec Chaun-Choung"], desc: "Main rivals in the air-cooling era. While component competition is fierce, AVC widens the tech gap through system-level integration and liquid cooling transition. Overseas rivals include AAVID, Nidec." },
+                        chassis: { title: "Server Chassis & Mechanics", tags: ["Chenbro", "Pegatron", "Antec", "Super Flower"], desc: "Major chassis makers focus on mechanical design. AVC's advantage lies in highly integrating chassis with cooling modules, offering L10~L11 assembly services to ODMs, capturing higher product value." },
+                        threats: {
+                            warningTitle: "High Threat Alert", warningDesc: "Cross-boundary and reverse supply chain integration is occurring, potentially weakening the bargaining power and control of standalone cooling module makers.",
+                            items: [
+                                { icon: "cpu", title: "Semiconductor Packaging Extension: Jentech", desc: "Originally a heat spreader maker working closely with foundries. With AI chip heat surging, actively developing <strong class='text-red-600 dark:text-red-200'>Microchannel Liquid Cooling Plates (MLCP)</strong>. Strong rival from the 'chip level'.", theme: "red" },
+                                { icon: "factory", title: "ODMs Building In-house Cooling", desc: "Server ODMs (e.g., Foxconn, Quanta) may expand internal R&D or support their own supply chains to control profits and key components, reducing reliance on independent cooling makers.", theme: "orange" },
+                                { icon: "activity", title: "Power & System Giants Crossing Over", desc: "As rack power exceeds 100kW, traditional giants (e.g., Schneider Electric) may use tech partnerships to directly provide full-plant liquid cooling infrastructure to CSPs.", theme: "yellow" }
+                            ]
+                        }
+                    }
+                },
+                ch3: {
+                    title: "Thermal Industry Competitor Analysis", nav1: "Competitor Distribution", nav2: "AMC Dynamics Model", nav3: "Competitive Matrix",
+                    sec1: {
+                        twTitle: "Taiwan Market", twSub: "Domestic Rivals", glTitle: "Global Players", glSub: "International",
+                        cards: {
+                            auras: { name: "Auras (3324)", tag: "Main Threat", stratTitle: "Strategy", desc: "Liquid cooling pioneer. Has capacities for Cold Plates, Immersion, and Manifolds. Fierce competition with AVC for GB200 orders.", barTitle: "Tech Overlap", barVal: "90%" },
+                            delta: { name: "Delta (2308)", tag: "System Competitor", stratTitle: "Strategy", desc: "Possesses rack-level power and thermal management. Integrates cooling via energy efficiency. High bargaining power in early DC construction.", barTitle: "System Integration", barVal: "95%" },
+                            sunon: { name: "Sunon", tag: "Component Rival", stratTitle: "Strategy", desc: "Fan motor tech leader. Expanding into modules as air cooling gets complex. Challenges AVC in single fan component performance.", barTitle: "Fan Tech Cap", barVal: "92%" },
+                            vertiv: { name: "Vertiv", tag: "Global Leader", advTitle: "Core Adv", desc: "Controls global CSP channels. Offers room-level CDUs and liquid distribution. AVC supplies components, but competes in CDU branding.", list: ["Channel Dominance", "Standard Setter"] },
+                            cm: { name: "Cooler Master", tag: "High-End DIY", advTitle: "Core Adv", desc: "Deeply rooted in e-sports/retail. Strong 3D VC tech. Actively competing for custom server cooling projects from CSPs.", list: ["Industrial Design", "3D VC Mass Prod"] },
+                            sch: { name: "Schneider", tag: "Energy Solution", advTitle: "Core Adv", desc: "Focuses on ESG and green DCs. Leverages Schneider & APC brand power to enter cooling market via energy optimization.", list: ["ESG Brand Power", "Software Management"] }
+                        }
+                    },
+                    sec2: {
+                        a: { title: "Awareness", desc: "Keen observation of competitors' actions and market early warnings.", items: ["Competitor's GB200 cold plate certification progress.", "Supply chain layout in Southeast Asia (VN/TH).", "CSP clients' expectations on PUE index changes."] },
+                        m: { title: "Motivation", desc: "Internal drivers to initiate counterattacks or strategic expansion.", items: ["Defending dominant share in AI server cooling modules.", "Must secure high-yield profits in the first wave of liquid cooling transition.", "Enhance vertical integration to improve product gross margins."] },
+                        c: { title: "Capability", desc: "Core resources and tech strength supporting strategic intent.", items: ["Industry-leading mass production experience of 3D VC.", "Integration of in-house Cold Plate tech and fan capacity.", "Strong R&D cash flow supporting continuous automated equipment upgrades."] }
+                    },
+                    sec3: {
+                        title: "Competitive Dynamics Quadrant Matrix", desc: "Evaluating Market Commonality (M/C) and Resource Similarity (R/S)",
+                        labels: { xH: "Market Commonality High", xL: "Market Commonality Low", yH: "Resource Similarity High", yL: "Resource Similarity Low" },
+                        q1: { title: "Fierce Warzone", team: "AVC vs Auras", desc: "Highly similar tech paths" },
+                        q2: { title: "Co-opetition", team: "AVC vs Vertiv / Delta", desc: "Overlapping system and supplier roles" },
+                        q3: { title: "Geopolitical Def", team: "Chinese Domestic Firms", desc: "Benefiting from local substitution policies" },
+                        q4: { title: "Strategic Diff", team: "Schneider / Cooler Master", desc: "Targeting specific niche markets" }
+                    }
+                },
+                ch4: {
+                    title: "Porter's Five Forces", subtitle: "Dynamic Interactive Report",
+                    nav1: "Existing Competitors", nav2: "Potential Entrants", nav3: "Substitutes", nav4: "Buyer Power", nav5: "Supplier Power",
+                    
+                    t1: "1. Threat of Existing Competitors: HIGH", p1: "As the demand and performance of AI servers increase, liquid cooling technology has become the mainstream thermal solution, driving rapid growth in AVC's thermal industry. Major competitors include Delta Electronics, Taisol, Nidec Chaun-Choung, Foxconn Technology, Thermaltake, and Auras. Facing numerous strong Taiwanese manufacturers, AVC entered the quick disconnect (UQD) supply through its subsidiary Fositek, possessing one-stop integration capabilities from fans and chassis to liquid cooling systems, giving it a superior system cost advantage against peers.",
+                    th1: "Company", th2: "Overview & Advantage",
+                    tr1_1: "Delta (2308)", tr1_2: "Top market cap leader providing comprehensive data center solutions including power, cooling, and mechanics.",
+                    tr2_1: "Auras (3324)", tr2_2: "Deeply entrenched in liquid cooling, transitioning to a system provider (Cold Plates, CDUs), directly challenging AVC in AI.",
+                    tr3_1: "Jentech", tr3_2: "Specializes in specific thermal sub-sectors.", tr4_1: "Sunon", tr4_2: "Specializes in specific thermal sub-sectors.",
+
+                    t2: "2. Threat of New Entrants: LOW",
+                    l2_1: "High entry barriers: AI liquid cooling involves vacuum brazing, coolant compatibility, and leak monitoring, hard to replicate quickly.",
+                    l2_2: "AVC's 30+ years R&D, ISO17025 labs, and mass production of NVIDIA GB300 cold plates and quick disconnects (UQD) build a strong moat.",
+                    l2_3: "New entrants face massive CAPEX and 1-2 year customer validation cycles.",
+
+                    t3: "3. Threat of Substitutes: LOW",
+                    l3_1: "Cooling is a rigid demand; no technology can replace 'heat removal'. Threats are intra-industry (tech generational shifts).",
+                    l3_2: "Thermal technology shifts from air to liquid cooling. Water's ability to remove heat at the same flow rate far exceeds that of air, currently taking forms such as cold plates and immersion.",
+                    l3_3: "AVC successfully transitioned from air to liquid, maintaining its competitive edge.",
+
+                    t4: "4. Bargaining Power of Buyers: LOW",
+                    l4_1: "Main clients are CSPs (AWS, Google) and Chipmakers (NVIDIA). Despite high volume, AVC's vertical integration limits their power.",
+                    l4_2: "AVC provides 'One-Stop Solutions'. Fositek's UQD is certified for GB300, making switching costs extremely high.",
+                    l4_3: "Securing 50%+ of NVIDIA NVLink switch trays further restrains buyer bargaining power.",
+                    c4_title: "System Lock-in Effect", c4_desc: "Suppliers deeply integrated into a dominant system due to tech/quality make it hard for clients to switch, securing stable, long-term orders.",
+
+                    t5: "5. Bargaining Power of Suppliers: MEDIUM",
+                    p5: "Thermal module manufacturing requires metal materials and components like precision pumps and valves. AVC promotes vertical integration, manufacturing quick disconnects in-house and developing manifolds through subsidiaries to strengthen supply chain control.",
+                    c5_1_title: "Metals (Copper/Aluminum)", c5_1_desc: "Many suppliers, but prices fluctuate with global commodities. Supplier power is relatively low.",
+                    c5_2_title: "Liquid Cooling Core Parts", c5_2_desc: "Precision pumps/valves have high barriers. AVC actively develops them in-house to boost margins and reduce reliance.",
+                    sum5: "Summary: AVC manages metal suppliers well, but relies somewhat on high-tech liquid component suppliers, keeping overall supplier power at a medium level."
+                },
+                ch5: {
+                    mainTitle: "5.1 Three Core Bases for Growth Stage", chartTitle: "Thermal Tech Evolution & Life Cycle", chartDesc: "Click nodes on the curve to view development phases",
+                    xAxis: "Time", yAxis: "Market Size / Demand Growth", phases: ["Introduction", "Growth", "Maturity", "Decline"],
+                    nodes: {
+                        immersion: { title: 'Immersion & Microfluidic', phase: 'Introduction', desc: 'Just entering the market with extremely low penetration. It is a pioneering future tech. AVC has begun R&D layout but it is not yet a primary revenue source.' },
+                        liquid: { title: 'Liquid Cooling (AVC Core)', phase: 'Growth', desc: 'Driven by high power demands of AI servers, demand is surging YoY. Manufacturers are expanding capacity actively. High unit prices and margins make it AVC\'s strongest growth engine.' },
+                        air: { title: 'Traditional Air Cooling', phase: 'High Maturity', desc: 'Extremely high market penetration with highly standardized tech. Faces fierce price competition and low growth room. Relies mainly on economies of scale and cannot support future explosive growth.' }
+                    },
+                    pillarsSubtitle: "Validating AVC's high-speed growth phase through demand, supply, and financial structures",
+                    pillars: [
+                        { title: "Demand Side: HPC pushes thermal limits", desc: "The computing density of AI servers and data centers has increased significantly, pushing traditional air cooling to its thermal limits. This has caused a rapid surge in demand for liquid cooling (cold plates, CDUs, etc.) and high-end thermal modules, elevating AVC's key status in the AI supply chain.", icon: "trendingUp", color: "blue" },
+                        { title: "Supply Side: Aggressive global expansion", desc: "AVC has recently continued to aggressively expand capacity, with new plants in China and Vietnam successively coming online. If the industry had entered a mature stage, companies would typically focus on cost optimization and price competition; AVC's aggressive pace of building plants reflects massive unmet future order demands.", icon: "factory", color: "emerald" },
+                        { title: "Financial Side: Tech premium boosts margins", desc: "The Average Selling Price (ASP) and added value of next-generation liquid cooling products are far higher than traditional air cooling. According to institutional and financial data, AVC's gross margin is expected to remain high, indicating that the 'tech premium' still exists and the industry is in a golden stage of technological upgrade and value expansion.", icon: "dollarSign", color: "amber" }
+                    ],
+                    newsSectionTitle: "Recent Market Dynamics",
+                    news: [
+                        { tag: "Financial Report", date: "2026.04.10", title: "Announcement: AVC Mar 2026 Revenue hits NT$18.01B, +111% YoY", summary: "Benefiting from strong shipments of AI servers and liquid cooling modules, AVC (3017) reported March 2026 consolidated revenue of NT$18.01 billion, more than doubling YoY. This stellar monthly performance demonstrates its strong operational momentum and market share advantage in the thermal market.", btn: "Read More", link: "https://tw.stock.yahoo.com/news/%E5%85%AC%E5%91%8A-%E5%A5%87%E9%8B%90-2026%E5%B9%B43%E6%9C%88%E5%90%88%E4%BD%B5%E7%87%9F%E6%94%B6180-17%E5%84%84%E5%85%83-%E5%B9%B4%E5%A2%9E111-090235177.html", img: "https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?auto=format&fit=crop&w=800" },
+                        { tag: "Supply Chain", date: "2026.04.20", title: "AVC Orders Heat Up / Capacity Expansion Initiated, CN/VN New Capacity Ready in Q2", summary: "AVC initiates capacity expansion in response to growing AI orders, significantly boosting capacity for core products like cold plates. Foreign institutional investors simultaneously raised financial forecasts, estimating continued strength in gross margin and EPS. Benefiting from rising liquid cooling penetration, but rapid expansion also brings CAPEX and operational adjustment pressures.", btn: "Read More", link: "https://www.ttv.com.tw/finance/view/042026161042A376645F91DE465B9327E2C4BBCDCD600AB9/587", img: "https://storage.uanalyze.com.tw/article/12/covers/20241223103839219.jpg" }
+                    ]
+                },
+                ch6: {
+                    c1: "Key Partners", d1: "1. NVIDIA<br>2. Meta<br>3. Server OEM/ODMs<br>4. Fositek (6805)<br>5. Furukawa Electric<br>6. Delta Electronics & Lite-On",
+                    c2: "Key Activities", d2: "1. Air/Liquid Cooling Module R&D<br>2. Chassis & System Assembly<br>3. Optimize Single-phase Liquid Cooling & TIM<br>4. Develop Jet Impingement Cooling Tech",
+                    c3: "Value Propositions", d3: "1. Strong R&D & Co-design Capability<br>2. Abundant Capital<br>3. High-Quality Mass Production & Vertical Integration<br>4. One-Stop Total Thermal Solutions",
+                    c4: "Customer Relationships", d4: "1. Deep Co-Creation Design<br>2. Long-term Tech Strategic Alliance<br>3. Highly Customized Services",
+                    c5: "Customer Segments", d5: "1. Server ODM / OEMs<br>2. CSPs (Microsoft, Google, AWS, Meta)<br>3. IC Design & AI Giants<br>4. Telecom & PC/NB Brands",
+                    c6: "Key Resources", d6: "1. Patents & Liquid Cooling Upgrades<br>2. Strong Financial Capital<br>3. Vertical Integration & Production Bases (Vietnam)",
+                    c7: "Channels", d7: "Primarily B2B direct sales, focusing on global large data centers, server brands, and PC/NB foundries.",
+                    c8: "Cost Structure", d8: "1. Direct Cost: Copper/Aluminum & Components (74%)<br>2. Fixed Cost: CAPEX Depreciation in VN/CN<br>3. Value Cost: Liquid Cooling R&D Investment<br>4. Engineering Cost for Automation & High Yield",
+                    c9: "Revenue Streams", d9: "1. Thermal Products (54%)<br>2. Chassis (14%)<br>3. System & Peripheral Parts (21%)<br>4. Hinges / Fositek (11%)"
+                },
+                ch7: { 
+                    title: "Industry 4Ps (Position, Priority, Posture, Profit potential)", 
+                    intro: "Based on the macro environment and industry analysis above, the 4Ps of Asia Vital Components (AVC) are summarized as follows:",
+                    items: [
+                        { id: 'p1', title: "1. Position", subtitle: "From 'Key Component Maker' to 'AI Liquid Cooling Platform'", icon: "mapPin", 
+                          desc: `<ul class="custom-list space-y-3">
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">High-end System Integration Leader / One-Stop Provider:</span> AVC breaks traditional supply chain thinking. With its vertical integration of 3D VC and cold plates, it establishes an indispensable benchmark position in the transition from air to liquid cooling.</li>
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">Oligopoly Market:</span> In the AI server liquid cooling market, it shows a duopoly with Auras in orders, holding a high market share.</li>
+                                 </ul>` 
+                        },
+                        { id: 'p2', title: "2. Priority", icon: "listTodo", 
+                          desc: `<ul class="custom-list space-y-3">
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">Accelerate Liquid Cooling R&D:</span> Prioritize the design optimization and client validation of Cold Plates and Manifolds to meet the challenge of AI chip TDPs surging to 1000W+.</li>
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">Maximize 3D VC Performance & Capacity:</span> In the early stage of the G5 platform, prioritize stable supply and quality of 3D VC as the core high-value revenue driver.</li>
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">Shorten Sample Delivery Cycles:</span> Strengthen co-development with system makers (e.g., SMMC) to seize the market opportunity of early AI server volume production.</li>
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">Optimize Global Production Layout:</span> Responding to geopolitical demands for "regional supply," enhance global production flexibility to reduce supply chain risks while maintaining Taiwan as the R&D core.</li>
+                                 </ul>` 
+                        },
+                        { id: 'p3', title: "3. Posture", icon: "sword", 
+                          desc: `<ul class="custom-list space-y-3">
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">Tech-Leading "Aggressive" Posture:</span> Adopt aggressive R&D investment in 3D VC and advanced liquid cooling to build high tech barriers that are hard for competitors to cross.</li>
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">Customer-Oriented "Co-development":</span> Closely follow the tech roadmaps of NVIDIA and system makers, adopting a "co-R&D, early positioning" stance to ensure its designs become industry standards.</li>
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">Vertical Integration & Cost Defense:</span> Achieve high in-house production rates for internal parts (e.g., fans, heatsinks) to maintain high performance while building cost advantages competitors cannot match.</li>
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">Strong Financial Resilience:</span> Possess massive capital and stable cash flow for R&D, along with the ability to invest in automated production lines.</li>
+                                 </ul>` 
+                        },
+                        { id: 'p4', title: "4. Profit potential", icon: "dollarSign", 
+                          desc: `<ul class="custom-list space-y-3">
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">Explosive Profit Growth Potential:</span> The core tech of the thermal industry is shifting from mature traditional air cooling to the rapidly growing AI liquid cooling market, holding immense potential.</li>
+                                  <li><span class="font-bold text-blue-600 dark:text-blue-400">High Growth Momentum & Margins:</span> AVC's revenue grew steadily from 2021 to 2025. Benefiting from the massive global AI cooling demand in 2025, revenue surpassed NT$100 billion. Despite the scale expansion, gross margins did not drop, proving AVC's high entry barriers and strong pricing power.</li>
+                                 </ul>` 
+                        }
+                    ]
+                },
+                ch8: {
+                    title: "References Hub",
+                    links: [
+                        { t: "AVC Official Site - Shareholder Info", u: "https://www.avc.co/zh-tw/%E6%8A%95%E8%B3%87%E4%BA%BA%E5%B0%88%E5%8D%80/%E8%82%A1%E6%9D%B1%E6%9C%83%E7%9B%B8%E9%97%9C%E8%B3%87%E8%A8%8A" },
+                        { t: "MOPS Taiwan - AVC (3017)", u: "https://mopsov.twse.com.tw/mops/web/t57sb01_q5" },
+                        { t: "TPEx Industry Value Chain - AVC", u: "https://ic.tpex.org.tw/introduce.php?ic=F000&stk_code=3017" },
+                        { t: "Anue News: AVC Related Reports", u: "https://gfemobile.cnyes.com/news/id/6390486" },
+                        { t: "CMoney: AVC (3017) Stock Notes", u: "https://www.cmoney.tw/notes/note-detail.aspx?nid=301703&utm_source=aigc-subpage&utm_medium=reference&utm_campaign=aigc-note.cmoney.tw&utm_content=answer-4940547" },
+                        { t: "UC913: AVC (3017) Stock Info", u: "https://uc913.com/stock-3017/" },
+                        { t: "SinoTrade: Liquid Cooling Breaks Boundaries - Delta, Auras, AVC", u: "https://www.sinotrade.com.tw/richclub/hotstock/%E6%B6%B2%E5%86%B7%E6%89%93%E7%A0%B4%E7%99%BD%E5%8D%80%E8%88%87%E7%81%B0%E5%8D%80%E7%95%8C%E7%B7%9A-%E5%8F%B0%E9%81%94%E9%9B%BB-2308--%E9%9B%99%E9%B4%BB-3324--%E5%A5%87%E9%8B%90-3017--%E4%B8%89%E5%A4%A7%E5%9F%BA%E5%BB%BA%E9%9C%B8%E4%B8%BB%E5%85%A8%E9%9D%A2%E6%BB%B2%E9%80%8F-AI-%E8%B3%87%E6%96%99%E4%B8%AD%E5%BF%83-%E7%94%A2%E6%A5%AD%E7%86%B1%E8%A9%B1-6964b77480fc0a261b354593" },
+                        { t: "SinoTrade: AVC Stock Dynamics", u: "https://www.sinotrade.com.tw/richclub/hotstock/-6964b77480fc0a261b354593" },
+                        { t: "Economic Daily News: AVC Latest News", u: "https://money.udn.com/money/story/5612/9207628" },
+                        { t: "K-Media: AVC Coverage (7449)", u: "https://www.k-media.com.tw/archives/7449" },
+                        { t: "MoneyDJ: AVC Financial News", u: "https://wwwuat.moneydj.com/KMDJ/news/newsviewer.aspx?a=7b7f1722-56bc-418d-8883-3ae83c961b79" },
+                        { t: "WantRich: AVC News Reports", u: "https://wantrich.chinatimes.com/news/20260323900301-420101" },
+                        { t: "K-Media: AVC Coverage (5669)", u: "https://www.k-media.com.tw/archives/5669" },
+                        { t: "StockFeel: AVC (3017) Financial Analysis", u: "https://www.stockfeel.com.tw/financial/?stock=3017" },
+                        { t: "Fugle Blog: Fositek (6805) Industry Analysis", u: "https://blog.fugle.tw/post/fositek-analysis" },
+                        { t: "MoneyDJ Focus: AI Heats Up, Enter the Liquid Cooling Era", u: "https://store.moneydj.com/focus/Article/AI熱到破表%EF%BC%8C2026迎液冷時代-639020979090163274" },
+                        { t: "CKY Insights: Liquid & Immersion Cooling Tech", u: "https://www.cky.com.tw/insights/liquid-cooling-immersion" },
+                        { t: "Yahoo Finance: AVC Revenue Announcement", u: "https://tw.stock.yahoo.com/news/%E5%85%AC%E5%91%8A-%E5%A5%87%E9%8B%90-2026%E5%B9%B43%E6%9C%88%E5%90%88%E4%BD%B5%E7%87%9F%E6%94%B6180-17%E5%84%84%E5%85%83-%E5%B9%B4%E5%A2%9E111-090235177.html" },
+                        { t: "TTV Finance: AVC Industry Dynamics", u: "https://www.ttv.com.tw/finance/view/042026161042A376645F91DE465B9327E2C4BBCDCD600AB9/587" },
+                        { t: "UDN News: AVC Related Reports", u: "https://udn.com/news/story/7240/9376909" },
+                        { t: "China Credit Information: Enterprise Interview & Analysis", u: "https://www.credit.com.tw/CreditEpaper/Epaper/Interview.aspx?unit=587" },
+                        { t: "Fugle Blog: AVC (3017) Earnings Call Highlights", u: "https://blog.fugle.tw/post/earnings-call-3017-2025-05-20" },
+                        { t: "Commercial Times: AVC Related News", u: "https://www.ctee.com.tw/news/20260416700058-439901" },
+                        { t: "ITRI IEK: Industry Intelligence Headlines", u: "https://ieknet.iek.org.tw/ieknews/news_open.aspx?nsl_id=317d141bb474428e8b680fc04bce0fac" }
+                    ]
+                }
+            }
+        };
+
+        // --- Global State ---
+        let state = {
+            lang: 'zh', theme: 'light', chapter: 0, menuOpen: true, // Reset to Ch1
+            ch2: { coolingMode: 'liquid', fositekOpen: false, downstream: null, activeRadarTab: 'system' },
+            ch3: { activeTab: 'competitors' }, ch4: { activeTab: 'competitors' }, ch5: { activeNodeId: 'liquid' },
+            ch7: { activeId: null }
+        };
+
+        // --- Event Listeners ---
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.innerWidth < 1024) { state.menuOpen = false; document.getElementById('sidebar').classList.add('-ml-72'); }
+            initTheme(); renderApp();
+        });
+
+        // --- Global Functions ---
+        function toggleLang() { state.lang = state.lang === 'zh' ? 'en' : 'zh'; renderApp(); }
+        function toggleTheme() { state.theme = state.theme === 'light' ? 'dark' : 'light'; initTheme(); }
+        function initTheme() {
+            const root = document.documentElement; const btn = document.getElementById('theme-btn');
+            if (state.theme === 'dark') {
+                root.classList.add('dark'); btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+            } else {
+                root.classList.remove('dark'); btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
+            }
+        }
+        function toggleMenu() {
+            state.menuOpen = !state.menuOpen; const sidebar = document.getElementById('sidebar');
+            if (state.menuOpen) sidebar.classList.remove('-ml-72'); else sidebar.classList.add('-ml-72');
+        }
+        function setChapter(index) { state.chapter = index; renderApp(); document.getElementById('main-scroll').scrollTo({ top: 0, behavior: 'smooth' }); }
+        function nextChapter() { if (state.chapter < 7) setChapter(state.chapter + 1); }
+        function prevChapter() { if (state.chapter > 0) setChapter(state.chapter - 1); }
+
+        /* Interaction Modifiers */
+        window.setCoolingMode = function(mode) { state.ch2.coolingMode = mode; renderApp(); };
+        window.toggleFositek = function() {
+            state.ch2.fositekOpen = !state.ch2.fositekOpen;
+            const isOpen = state.ch2.fositekOpen; const btn = document.getElementById('fositek-btn'); const chevron = document.getElementById('fositek-chevron'); const content = document.getElementById('fositek-content');
+            if (!btn || !chevron || !content) return;
+            if (isOpen) {
+                btn.className = "w-full text-left p-4 rounded-2xl flex justify-between items-center group transition-all duration-300 border-2 bg-cyan-50 dark:bg-cyan-900/40 border-cyan-400 dark:border-cyan-500 shadow-[0_0_20px_rgba(6,182,212,0.1)] dark:shadow-[0_0_20px_rgba(6,182,212,0.2)]";
+                chevron.className = "w-8 h-8 rounded-full bg-cyan-100 dark:bg-cyan-950 border border-cyan-200 dark:border-cyan-800 flex items-center justify-center text-cyan-600 dark:text-cyan-400 transition-transform duration-300 rotate-180";
+                content.className = "overflow-hidden transition-all duration-300 ease-in-out max-h-40 opacity-100 mt-3";
+            } else {
+                btn.className = "w-full text-left p-4 rounded-2xl flex justify-between items-center group transition-all duration-300 border-2 bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 hover:border-cyan-400 dark:hover:border-cyan-600";
+                chevron.className = "w-8 h-8 rounded-full bg-cyan-100 dark:bg-cyan-950 border border-cyan-200 dark:border-cyan-800 flex items-center justify-center text-cyan-600 dark:text-cyan-400 transition-transform duration-300";
+                content.className = "overflow-hidden transition-all duration-300 ease-in-out max-h-0 opacity-0";
+            }
+        };
+        window.toggleDownstream = function(id) {
+            state.ch2.downstream = state.ch2.downstream === id ? null : id;
+            ['csp', 'chip', 'odm', 'pc'].forEach(itemId => {
+                const isOpen = state.ch2.downstream === itemId; const btn = document.getElementById(`ds-btn-${itemId}`); const chevron = document.getElementById(`ds-chevron-${itemId}`); const content = document.getElementById(`ds-content-${itemId}`);
+                if (!btn || !chevron || !content) return;
+                if (isOpen) {
+                    btn.className = "w-full text-left p-4 rounded-xl flex items-center gap-4 transition-all duration-300 border-2 bg-gray-100 dark:bg-gray-800 border-gray-300 dark:border-gray-600 shadow-md";
+                    chevron.className = "transition-transform duration-300 rotate-180 text-gray-900 dark:text-white";
+                    content.className = "overflow-hidden transition-all duration-300 ease-in-out max-h-60 opacity-100 mt-2";
+                } else {
+                    btn.className = "w-full text-left p-4 rounded-xl flex items-center gap-4 transition-all duration-300 border-2 bg-white dark:bg-gray-900/50 border-gray-100 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-600";
+                    chevron.className = "transition-transform duration-300 text-gray-400 dark:text-gray-500";
+                    content.className = "overflow-hidden transition-all duration-300 ease-in-out max-h-0 opacity-0";
+                }
+            });
+        };
+        window.renderRadarTabs = function() {
+            const d = dict[state.lang].ch2; const s = state.ch2;
+            return d.radarTabs.map(tab => {
+                const isActive = s.activeRadarTab === tab.id;
+                let activeClasses = isActive ? `${tab.bg} ${tab.border} opacity-100 shadow-md scale-[1.02]` : 'bg-white dark:bg-gray-900/50 border-gray-200 dark:border-gray-800 opacity-70 hover:opacity-100 hover:bg-gray-50 dark:hover:bg-gray-800';
+                if (tab.id === 'threats') {
+                    if (isActive) activeClasses += ' border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.5)]';
+                    else activeClasses += ' border-red-200 dark:border-red-900/50 hover:border-red-400 dark:hover:border-red-600 hover:bg-red-50 dark:hover:bg-red-900/30';
+                }
+                const iconColor = isActive ? tab.color : 'text-gray-400 dark:text-gray-500 group-hover:text-gray-600 dark:group-hover:text-gray-300';
+                const titleColor = isActive ? 'text-gray-900 dark:text-white' : 'text-gray-600 dark:text-gray-400 group-hover:text-gray-900 dark:group-hover:text-white';
+                const descColor = isActive ? 'text-gray-700 dark:text-gray-300' : 'text-gray-500 dark:text-gray-500';
+                return `<button onclick="switchRadarTab('${tab.id}')" class="text-left p-5 rounded-2xl border-2 transition-all duration-300 flex items-start gap-4 group ${activeClasses}">
+                        <div class="p-3 rounded-full bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-gray-800 shrink-0 transition-colors ${iconColor}">
+                            <div class="w-5 h-5 ${tab.id === 'threats' && isActive ? 'animate-pulse' : ''}">${ic[tab.icon]}</div></div>
+                        <div class="flex-1"><h4 class="font-bold text-lg mb-1 transition-colors ${titleColor}">${tab.title}</h4>
+                            <p class="text-sm leading-relaxed transition-colors ${descColor}">${tab.desc}</p></div></button>`;
+            }).join('');
+        };
+        window.switchRadarTab = function(tabId) {
+            state.ch2.activeRadarTab = tabId; const tabsContainer = document.getElementById('radar-tabs-container');
+            if (tabsContainer) tabsContainer.innerHTML = window.renderRadarTabs();
+            ['system', 'components', 'chassis', 'threats'].forEach(id => {
+                const el = document.getElementById(`radar-pane-${id}`);
+                if (el) { if (id === tabId) { el.classList.remove('hidden'); void el.offsetWidth; el.classList.add('animate-fade-in'); } else { el.classList.add('hidden'); el.classList.remove('animate-fade-in'); } }
+            });
+        };
+        window.switchCh3Tab = function(sectionId) {
+            state.ch3.activeTab = sectionId;
+            ['competitors', 'amc', 'matrix'].forEach(id => { const el = document.getElementById('section-' + id); if (el) { el.classList.add('hidden'); el.classList.remove('anim-fade-in', 'anim-slide-up', 'anim-zoom-in'); } });
+            const targetEl = document.getElementById('section-' + sectionId);
+            if (targetEl) { targetEl.classList.remove('hidden'); if(sectionId === 'competitors') targetEl.classList.add('anim-fade-in'); if(sectionId === 'amc') targetEl.classList.add('anim-slide-up'); if(sectionId === 'matrix') targetEl.classList.add('anim-zoom-in'); }
+            document.querySelectorAll('.tab-btn-ch3').forEach(btn => { btn.classList.remove('tab-active-ch3', 'bg-blue-600', 'text-white'); btn.classList.add('text-gray-800', 'dark:text-gray-200'); });
+            const activeBtn = document.getElementById('btn-' + sectionId);
+            if(activeBtn) { activeBtn.classList.add('tab-active-ch3'); activeBtn.classList.remove('text-gray-800', 'dark:text-gray-200'); }
+        };
+        window.switchCh4Tab = function(sectionId) {
+            state.ch4.activeTab = sectionId;
+            ['competitors', 'entrants', 'substitutes', 'consumers', 'suppliers'].forEach(id => { const content = document.getElementById('ch4-sec-' + id); if (content) content.classList.remove('active'); });
+            document.querySelectorAll('.tab-btn-ch4').forEach(btn => { btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md', 'active'); btn.classList.add('text-gray-600', 'dark:text-gray-400', 'hover:text-gray-900', 'dark:hover:text-gray-200', 'hover:bg-gray-200', 'dark:hover:bg-gray-700'); });
+            const targetContent = document.getElementById('ch4-sec-' + sectionId); if (targetContent) targetContent.classList.add('active');
+            const activeBtn = document.getElementById('ch4-btn-' + sectionId); if (activeBtn) { activeBtn.classList.remove('text-gray-600', 'dark:text-gray-400', 'hover:text-gray-900', 'dark:hover:text-gray-200', 'hover:bg-gray-200', 'dark:hover:bg-gray-700'); activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow-md', 'active'); }
+        };
+        window.setCh5Node = function(id) { state.ch5.activeNodeId = id; renderCh5Interactive(); };
+        function renderCh5Interactive() {
+            const container = document.getElementById('ch5-nodes-container'); const panel = document.getElementById('ch5-info-panel');
+            if (!container || !panel) return;
+            const d = dict[state.lang].ch5; const activeId = state.ch5.activeNodeId;
+            let nodesHtml = '';
+            Object.keys(ch5NodeConfig).forEach(id => {
+                const config = ch5NodeConfig[id]; const data = d.nodes[id]; const isActive = id === activeId;
+                const circleRadius = isActive ? "18" : "12";
+                const circleStroke = isActive ? "stroke-gray-900 dark:stroke-white stroke-[5px]" : "stroke-gray-400 dark:stroke-gray-500 stroke-[3px]";
+                const textStyle = isActive ? `fill-${config.colorTheme}-600 dark:fill-${config.colorTheme}-400` : "fill-gray-500 dark:fill-gray-400";
+                const innerCircle = isActive ? `<circle r="7" class="fill-gray-900 dark:fill-white transition-ch5"></circle>` : '';
+                nodesHtml += `
+                    <g transform="translate(${config.cx}, ${config.cy})" class="cursor-pointer group" onclick="setCh5Node('${id}')">
+                        <circle r="40" fill="transparent" />
+                        <circle r="${circleRadius}" class="fill-white dark:fill-gray-800 transition-ch5 group-hover:stroke-gray-500 dark:group-hover:stroke-gray-400 ${circleStroke}"></circle>
+                        ${innerCircle}
+                        <text x="0" y="${config.textOffsetY}" text-anchor="middle" class="text-lg md:text-xl font-extrabold stroke-white dark:stroke-gray-900 stroke-[6px]" stroke-linejoin="round">${data.title}</text>
+                        <text x="0" y="${config.textOffsetY}" text-anchor="middle" class="text-lg md:text-xl font-extrabold transition-ch5 tracking-wide ${textStyle}">${data.title}</text>
+                    </g>`;
+            });
+            container.innerHTML = nodesHtml;
+            const activeData = d.nodes[activeId]; const activeConfig = ch5NodeConfig[activeId]; const cTheme = activeConfig.colorTheme;
+            panel.className = `mt-8 p-6 md:p-8 rounded-2xl border-l-[6px] transition-ch5 shadow-md border-${cTheme}-500 bg-${cTheme}-50 dark:bg-${cTheme}-900/20`;
+            panel.innerHTML = `<div class="flex flex-col md:flex-row md:items-center gap-4 mb-4"><div class="w-12 h-12 shrink-0 p-2.5 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-${cTheme}-100 dark:border-${cTheme}-800 text-${cTheme}-600 dark:text-${cTheme}-400">${ic[activeConfig.icon]}</div><div class="flex flex-col sm:flex-row sm:items-center gap-3"><h3 class="text-2xl font-black text-${cTheme}-800 dark:text-${cTheme}-300">${activeData.title}</h3><span class="text-sm font-bold px-3 py-1 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-full shadow-sm border border-gray-200 dark:border-gray-700 w-fit">${activeData.phase}</span></div></div><p class="text-gray-700 dark:text-gray-300 leading-relaxed text-lg text-justify">${activeData.desc}</p>`;
+        }
+
+        /* Ch7 Accordion Interaction */
+        window.toggleCh7Accordion = function(id) {
+            state.ch7.activeId = state.ch7.activeId === id ? null : id;
+            ['p1', 'p2', 'p3', 'p4'].forEach(itemId => {
+                const isOpen = state.ch7.activeId === itemId;
+                const btn = document.getElementById(`ch7-btn-${itemId}`); const chevron = document.getElementById(`ch7-chevron-${itemId}`); const content = document.getElementById(`ch7-content-${itemId}`);
+                if (!btn || !chevron || !content) return;
+                
+                if (isOpen) {
+                    btn.className = "w-full text-left px-6 py-5 rounded-2xl flex items-center gap-4 transition-all duration-300 border-2 bg-blue-50 dark:bg-blue-900/30 border-blue-400 dark:border-blue-500 shadow-md";
+                    chevron.className = "transition-transform duration-300 rotate-180 text-blue-600 dark:text-blue-400";
+                    content.className = "overflow-hidden transition-all duration-300 ease-in-out max-h-[1000px] opacity-100 mt-3";
+                } else {
+                    btn.className = "w-full text-left px-6 py-5 rounded-2xl flex items-center gap-4 transition-all duration-300 border-2 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 shadow-sm hover:shadow";
+                    chevron.className = "transition-transform duration-300 text-gray-400 dark:text-gray-500";
+                    content.className = "overflow-hidden transition-all duration-300 ease-in-out max-h-0 opacity-0";
+                }
+            });
+        };
+
+        window.toggleFlip = function(element) {
+            const targetCard = element.querySelector('.transform-style-3d'); const isFlipped = targetCard.classList.contains('rotate-y-180'); const container = element.closest('.flip-container-group');
+            if (container) { container.querySelectorAll('.transform-style-3d').forEach(card => card.classList.remove('rotate-y-180')); }
+            if (!isFlipped) targetCard.classList.add('rotate-y-180');
+        };
+        window.switchTab = function(tabId, group, btnElement) {
+            document.querySelectorAll(`.tab-btn-${group}`).forEach(btn => { btn.classList.remove('bg-blue-600', 'text-white', 'shadow-md'); btn.classList.add('bg-white', 'dark:bg-gray-800', 'text-gray-600', 'dark:text-gray-300'); });
+            btnElement.classList.remove('bg-white', 'dark:bg-gray-800', 'text-gray-600', 'dark:text-gray-300'); btnElement.classList.add('bg-blue-600', 'text-white', 'shadow-md');
+            document.querySelectorAll(`.tab-content-${group}`).forEach(content => content.classList.remove('active')); document.getElementById(tabId).classList.add('active');
+        };
+
+        // --- Core Rendering ---
+        function renderApp() {
+            const t = dict[state.lang];
+            
+            // Site Titles & Link
+            document.getElementById('site-title').innerText = t.siteTitle;
+            document.getElementById('stock-code').innerText = t.stockCode;
+            document.getElementById('menu-title').innerText = t.menu;
+            document.getElementById('lang-btn-text').innerText = t.langToggle;
+            document.getElementById('footer-team').innerText = t.footerTeam;
+            
+            const linkTextEl = document.getElementById('link-text');
+            if(linkTextEl) linkTextEl.innerText = t.linkText;
+            const linkBtnEl = document.getElementById('link-btn');
+            if(linkBtnEl) linkBtnEl.href = t.siteUrl;
+
+            document.getElementById('chapter-label').innerText = `CHAPTER 0${state.chapter + 1}`;
+            document.getElementById('chapter-title').innerText = t.nav[state.chapter].substring(2); 
+            
+            const navContainer = document.getElementById('nav-container');
+            navContainer.innerHTML = t.nav.map((title, index) => {
+                const isActive = state.chapter === index;
+                const activeClasses = isActive ? 'bg-blue-600 text-white shadow-md font-bold' : 'hover:bg-blue-50 dark:hover:bg-gray-700/50 hover:text-blue-600 dark:hover:text-blue-300 text-gray-700 dark:text-gray-300 font-medium';
+                return `<button onclick="setChapter(${index})" class="w-full text-left px-4 py-3.5 rounded-xl transition-all duration-200 flex items-center mb-1 ${activeClasses}">
+                        <span class="mr-3 transition-opacity ${isActive ? 'opacity-100' : 'opacity-0'}"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+                        <span class="truncate text-sm tracking-wide">${title}</span></button>`;
+            }).join('');
+
+            document.getElementById('chapter-content').innerHTML = getChapterHTML(t, state.chapter);
+            if (state.chapter === 4) { renderCh5Interactive(); }
+
+            document.getElementById('text-prev').innerText = t.prev;
+            document.getElementById('text-next').innerText = t.next;
+            
+            const btnPrev = document.getElementById('btn-prev'); const btnNext = document.getElementById('btn-next');
+            if (state.chapter === 0) btnPrev.classList.add('opacity-0', 'pointer-events-none'); else btnPrev.classList.remove('opacity-0', 'pointer-events-none');
+            if (state.chapter === 7) btnNext.classList.add('opacity-0', 'pointer-events-none'); else btnNext.classList.remove('opacity-0', 'pointer-events-none');
+        }
+
+        // --- HTML Content Generators ---
+        function getChapterHTML(t, ch) {
+            
+            if (ch === 0) {
+                const d = t.ch1;
+                return `
+                <div class="animate-fade-in space-y-10">
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 text-lg leading-loose text-gray-700 dark:text-gray-300 text-justify">
+                        ${d.intro}
+                    </div>
+                    <div class="flip-container-group grid md:grid-cols-2 gap-8">
+                        <div class="relative w-full h-[22rem] perspective-1000 cursor-pointer group" onclick="toggleFlip(this)">
+                            <div class="w-full h-full transform-style-3d relative">
+                                <div class="absolute w-full h-full backface-hidden bg-gradient-to-br from-green-50 to-emerald-100 dark:from-green-900/40 dark:to-emerald-800/40 shadow-sm rounded-3xl p-8 flex flex-col justify-center items-center text-center border border-green-200 dark:border-green-800 hover:shadow-lg transition">
+                                    <div class="bg-green-100 dark:bg-green-800 text-green-600 dark:text-green-300 rounded-full p-4 mb-4"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+                                    <h3 class="text-2xl font-black text-green-700 dark:text-green-400 tracking-wide">${d.oppTitle}</h3>
+                                    <p class="mt-6 text-sm text-green-600/80 dark:text-green-400/80 bg-green-200/50 dark:bg-green-800/50 px-4 py-1.5 rounded-full font-bold">${t.clickTipShort}</p>
+                                </div>
+                                <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-white dark:bg-gray-800 shadow-xl rounded-3xl p-8 overflow-y-auto border-2 border-green-400 dark:border-green-600 flex items-start pt-10">
+                                    <div class="text-[15px] text-gray-800 dark:text-gray-200 leading-relaxed w-full">${d.oppDesc}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="relative w-full h-[22rem] perspective-1000 cursor-pointer group" onclick="toggleFlip(this)">
+                            <div class="w-full h-full transform-style-3d relative">
+                                <div class="absolute w-full h-full backface-hidden bg-gradient-to-br from-red-50 to-rose-100 dark:from-red-900/40 dark:to-rose-800/40 shadow-sm rounded-3xl p-8 flex flex-col justify-center items-center text-center border border-red-200 dark:border-red-800 hover:shadow-lg transition">
+                                    <div class="bg-red-100 dark:bg-red-800 text-red-600 dark:text-red-300 rounded-full p-4 mb-4"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.54 15H17a2 2 0 0 0-2 2v4.54"/><path d="M7 3.34V5a3 3 0 0 0 3 3v0a2 2 0 0 1 2 2v0c0 1.1.9 2 2 2h3.17"/><path d="M11 21.95V18a2 2 0 0 0-2-2v0a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05"/><circle cx="12" cy="12" r="10"/></svg></div>
+                                    <h3 class="text-2xl font-black text-red-700 dark:text-red-400 tracking-wide">${d.thrTitle}</h3>
+                                    <p class="mt-6 text-sm text-red-600/80 dark:text-red-400/80 bg-red-200/50 dark:bg-red-800/50 px-4 py-1.5 rounded-full font-bold">${t.clickTipShort}</p>
+                                </div>
+                                <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-white dark:bg-gray-800 shadow-xl rounded-3xl p-8 overflow-y-auto border-2 border-red-400 dark:border-red-600 flex items-start pt-10">
+                                    <div class="text-[15px] text-gray-800 dark:text-gray-200 leading-relaxed w-full">${d.thrDesc}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden flex flex-col md:flex-row">
+                        <div class="md:w-1/3 bg-gray-50 dark:bg-gray-900/50 p-6 border-r border-gray-100 dark:border-gray-700 flex flex-col gap-3">
+                            <h3 class="text-xl font-black text-gray-900 dark:text-white mb-4 pl-2 border-l-4 border-blue-500">${d.pestelTitle}</h3>
+                            <button onclick="switchTab('pestel-eco', 'pestel', this)" class="tab-btn-pestel bg-blue-600 text-white shadow-md text-left px-5 py-4 rounded-xl font-bold transition-all w-full">${d.pTab1}</button>
+                            <button onclick="switchTab('pestel-tech', 'pestel', this)" class="tab-btn-pestel bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-left px-5 py-4 rounded-xl font-bold transition-all w-full border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700">${d.pTab2}</button>
+                            <button onclick="switchTab('pestel-env', 'pestel', this)" class="tab-btn-pestel bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 text-left px-5 py-4 rounded-xl font-bold transition-all w-full border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700">${d.pTab3}</button>
+                        </div>
+                        <div class="md:w-2/3 p-8 md:p-10 min-h-[300px]">
+                            <div id="pestel-eco" class="tab-content tab-content-pestel active text-lg text-gray-700 dark:text-gray-300 leading-loose text-justify w-full">${d.pCon1}</div>
+                            <div id="pestel-tech" class="tab-content tab-content-pestel text-lg text-gray-700 dark:text-gray-300 leading-loose text-justify w-full">${d.pCon2}</div>
+                            <div id="pestel-env" class="tab-content tab-content-pestel text-lg text-gray-700 dark:text-gray-300 leading-loose text-justify w-full">${d.pCon3}</div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            if (ch === 1) {
+                const s = state.ch2;
+                const d = t.ch2;
+                let serverBlades = '';
+                for(let i=1; i<=4; i++) {
+                    serverBlades += `
+                        <div class="flex-1 bg-gray-900 border border-gray-700 dark:bg-gray-950 dark:border-gray-800 rounded flex items-center justify-between px-4 relative overflow-hidden group">
+                            <div class="flex gap-1 z-10 relative"><div class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div><div class="w-1.5 h-1.5 rounded-full bg-gray-600"></div></div>
+                            ${s.coolingMode === 'liquid' ? `<div class="absolute inset-0 flex items-center justify-center opacity-80 z-0"><div class="w-3/4 h-1/3 bg-cyan-900/50 border border-cyan-500/50 rounded flex items-center justify-center shadow-[0_0_10px_rgba(6,182,212,0.3)]"><div class="w-full h-[2px] bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></div></div></div>` : `<div class="absolute inset-0 flex items-center justify-center gap-8 opacity-80 z-0"><div class="w-6 h-6 text-orange-500 animate-spin-slow">${ic.fan}</div><div class="w-6 h-6 text-orange-500 animate-spin-slower">${ic.fan}</div><div class="w-6 h-6 text-orange-500 animate-spin-fast">${ic.fan}</div></div>`}
+                        </div>`;
+                }
+
+                let downstreamHTML = d.downstreamData.map(item => `
+                    <div class="relative">
+                        <button id="ds-btn-${item.id}" onclick="toggleDownstream('${item.id}')" class="w-full text-left p-4 rounded-xl flex items-center gap-4 transition-all duration-300 border-2 ${s.downstream === item.id ? 'bg-gray-100 dark:bg-gray-800 border-gray-300 dark:border-gray-600 shadow-md' : 'bg-white dark:bg-gray-900/50 border-gray-100 dark:border-gray-800 hover:border-gray-300 dark:hover:border-gray-600'}">
+                            <div class="w-8 h-8 ${item.color} shrink-0">${ic[item.icon]}</div><div class="flex-1"><h4 class="text-gray-900 dark:text-white font-bold text-sm lg:text-base leading-snug">${item.title}</h4></div><div id="ds-chevron-${item.id}" class="transition-transform duration-300 ${s.downstream === item.id ? 'rotate-180 text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500'}"><div class="w-5 h-5">${ic.chevronDown}</div></div>
+                        </button>
+                        <div id="ds-content-${item.id}" class="overflow-hidden transition-all duration-300 ease-in-out ${s.downstream === item.id ? 'max-h-60 opacity-100 mt-2' : 'max-h-0 opacity-0'}"><div class="bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 p-4 rounded-xl"><div class="text-xs text-cyan-600 dark:text-cyan-400 font-bold mb-1 border-b border-gray-200 dark:border-gray-700 pb-1">${item.subtitle}</div><p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed mt-2">${item.content}</p></div></div>
+                    </div>`).join('');
+
+                const rp = d.radarPanesData;
+                const radPanes = {
+                    system: `<div class="h-full flex flex-col justify-center"><h3 class="text-2xl font-bold text-rose-500 dark:text-rose-400 mb-6 flex items-center gap-3"><div class="w-6 h-6">${ic.zap}</div> ${d.radarTabs[0].title}</h3><div class="space-y-4">${rp.system.map(item => `<div class="bg-gray-50 dark:bg-gray-950 border border-gray-200 dark:border-rose-900/60 p-5 rounded-2xl hover:border-rose-400 dark:hover:border-rose-500/50 transition-colors"><h4 class="text-xl font-bold text-gray-900 dark:text-white mb-2">${item.title}</h4><p class="text-gray-600 dark:text-gray-400 leading-relaxed">${item.desc}</p></div>`).join('')}</div></div>`,
+                    components: `<div class="h-full flex flex-col justify-center"><h3 class="text-2xl font-bold text-blue-600 dark:text-blue-400 mb-6 flex items-center gap-3"><div class="w-6 h-6">${ic.wind}</div> ${d.radarTabs[1].title}</h3><div class="bg-gray-50 dark:bg-gray-950/80 border border-gray-200 dark:border-blue-900/50 p-6 rounded-2xl"><h4 class="text-xl font-bold text-gray-900 dark:text-white mb-4 border-b border-gray-200 dark:border-gray-800 pb-3">${rp.components.title}</h4><div class="grid grid-cols-2 gap-4 mb-6">${rp.components.tags.map(tag => `<div class="bg-white dark:bg-gray-900 p-3 rounded-xl border border-gray-200 dark:border-gray-700 text-center text-gray-700 dark:text-gray-300 font-medium shadow-sm">${tag}</div>`).join('')}</div><p class="text-gray-500 dark:text-gray-400 text-sm leading-relaxed">${rp.components.desc}</p></div></div>`,
+                    chassis: `<div class="h-full flex flex-col justify-center"><h3 class="text-2xl font-bold text-purple-600 dark:text-purple-400 mb-6 flex items-center gap-3"><div class="w-6 h-6">${ic.layers}</div> ${d.radarTabs[2].title}</h3><div class="bg-gray-50 dark:bg-gray-950/80 border border-gray-200 dark:border-purple-900/50 p-6 rounded-2xl"><h4 class="text-xl font-bold text-gray-900 dark:text-white mb-4 border-b border-gray-200 dark:border-gray-800 pb-3">${rp.chassis.title}</h4><div class="flex flex-wrap gap-3 mb-6">${rp.chassis.tags.map(tag => `<span class="px-4 py-2 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-700 dark:text-gray-300 shadow-sm">${tag}</span>`).join('')}</div><p class="text-gray-600 dark:text-gray-400 leading-relaxed">${rp.chassis.desc}</p></div></div>`,
+                    threats: `<div class="h-full flex flex-col justify-center"><h3 class="text-2xl font-bold text-red-600 dark:text-red-500 mb-6 flex items-center gap-3"><div class="w-6 h-6 animate-pulse">${ic.shieldAlert}</div> ${d.radarTabs[3].title}</h3><div class="bg-red-50 dark:bg-red-900/20 border border-red-500 rounded-xl p-4 mb-6 flex items-start gap-3 shadow-[0_0_15px_rgba(239,68,68,0.15)]"><div class="text-red-600 dark:text-red-400 mt-0.5"><div class="w-5 h-5">${ic.shieldAlert}</div></div><div><h4 class="font-bold text-red-800 dark:text-red-300">${rp.threats.warningTitle}</h4><p class="text-sm text-red-700 dark:text-red-400 mt-1">${rp.threats.warningDesc}</p></div></div><div class="space-y-5">${rp.threats.items.map((item, idx) => { if(idx === 0) return `<div class="relative group"><div class="absolute -inset-1 bg-gradient-to-r from-red-500 to-orange-500 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-500"></div><div class="relative bg-white dark:bg-red-950/40 border-l-4 border-red-500 p-5 rounded-r-2xl border-y border-r border-gray-200 dark:border-red-900/50 shadow-md"><h4 class="text-lg font-bold text-red-600 dark:text-red-300 mb-2 flex items-center gap-2"><div class="w-4 h-4">${ic[item.icon]}</div> ${item.title}</h4><p class="text-sm text-gray-700 dark:text-red-100/70 leading-relaxed">${item.desc}</p></div></div>`; if(idx === 1) return `<div class="relative group"><div class="absolute -inset-1 bg-gradient-to-r from-orange-500 to-amber-500 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-500"></div><div class="relative bg-white dark:bg-orange-950/40 border-l-4 border-orange-500 p-5 rounded-r-2xl border-y border-r border-gray-200 dark:border-orange-900/50 shadow-md"><h4 class="text-lg font-bold text-orange-600 dark:text-orange-300 mb-2 flex items-center gap-2"><div class="w-4 h-4">${ic[item.icon]}</div> ${item.title}</h4><p class="text-sm text-gray-700 dark:text-orange-100/70 leading-relaxed">${item.desc}</p></div></div>`; return `<div class="bg-gray-50 dark:bg-gray-900 border-l-4 border-yellow-500 p-5 rounded-r-2xl border-y border-r border-gray-200 dark:border-gray-800 shadow-sm"><h4 class="text-base font-bold text-yellow-600 dark:text-yellow-400 mb-1 flex items-center gap-2"><div class="w-4 h-4">${ic[item.icon]}</div> ${item.title}</h4><p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">${item.desc}</p></div>`; }).join('')}</div></div>`
+                };
+
+                return `
+                <div class="animate-fade-in relative">
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-cyan-600/10 blur-[120px] rounded-full pointer-events-none hidden dark:block"></div>
+                    <header class="relative mb-12 text-center z-10"><p class="max-w-2xl mx-auto text-gray-500 dark:text-gray-400 text-base md:text-lg mt-4">${d.desc}</p></header>
+                    <div class="flex flex-col lg:flex-row gap-4 lg:gap-6 items-center lg:items-stretch justify-center relative z-10 mb-20">
+                        <div class="w-full lg:w-[320px] flex flex-col gap-4 relative z-20 bg-white dark:bg-gray-800/50 p-6 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                            <div class="flex items-center gap-2 mb-2"><div class="w-6 h-6 text-cyan-600 dark:text-cyan-500">${ic.factory}</div><h3 class="text-xl font-bold text-gray-900 dark:text-white">${d.up}</h3></div>
+                            <div class="bg-gray-50 dark:bg-gray-900/80 border border-gray-200 dark:border-gray-700 p-4 rounded-2xl hover:border-gray-400 transition-colors"><div class="flex items-center gap-3 mb-2"><div class="p-2 bg-white dark:bg-gray-800 rounded-lg text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700"><div class="w-5 h-5">${ic.gem}</div></div><h4 class="text-gray-900 dark:text-white font-bold">${d.up1Title}</h4></div><p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">${d.up1Desc}</p></div>
+                            <div class="bg-gray-50 dark:bg-gray-900/80 border border-gray-200 dark:border-gray-700 p-4 rounded-2xl hover:border-gray-400 transition-colors"><div class="flex items-center gap-3 mb-2"><div class="p-2 bg-white dark:bg-gray-800 rounded-lg text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700"><div class="w-5 h-5">${ic.cpu}</div></div><h4 class="text-gray-900 dark:text-white font-bold">${d.up2Title}</h4></div><p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">${d.up2Desc}</p></div>
+                            <div class="relative mt-2"><button id="fositek-btn" onclick="toggleFositek()" class="w-full text-left p-4 rounded-2xl flex justify-between items-center group transition-all duration-300 border-2 ${s.fositekOpen ? 'bg-cyan-50 dark:bg-cyan-900/40 border-cyan-400 dark:border-cyan-500 shadow-[0_0_20px_rgba(6,182,212,0.1)] dark:shadow-[0_0_20px_rgba(6,182,212,0.2)]' : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 hover:border-cyan-400 dark:hover:border-cyan-600'}"><h4 class="text-cyan-700 dark:text-cyan-300 font-bold text-lg">${d.up3Title}</h4><div id="fositek-chevron" class="w-8 h-8 rounded-full bg-cyan-100 dark:bg-cyan-950 border border-cyan-200 dark:border-cyan-800 flex items-center justify-center text-cyan-600 dark:text-cyan-400 transition-transform duration-300 ${s.fositekOpen ? 'rotate-180' : ''}"><div class="w-4 h-4">${ic.chevronDown}</div></div></button><div id="fositek-content" class="overflow-hidden transition-all duration-300 ease-in-out ${s.fositekOpen ? 'max-h-40 opacity-100 mt-3' : 'max-h-0 opacity-0'}"><div class="bg-gray-800 border border-cyan-500/50 p-4 rounded-xl shadow-xl"><h5 class="text-white font-bold mb-2 flex items-center gap-2"><div class="w-4 h-4 text-yellow-400">${ic.zap}</div> ${d.server.synergy}</h5><ul class="text-sm text-gray-300 space-y-2"><li class="flex gap-2 items-start"><div class="w-3.5 h-3.5 text-cyan-400 mt-0.5 shrink-0">${ic.server}</div> <span>${d.up3Mod1}</span></li><li class="flex gap-2 items-start"><div class="w-3.5 h-3.5 text-cyan-400 mt-0.5 shrink-0">${ic.droplets}</div> <span>${d.up3Mod2}</span></li></ul></div></div></div>
+                        </div>
+                        <div class="hidden lg:flex items-center justify-center text-gray-400 dark:text-gray-600"><div class="w-12 h-12 animate-[pulse_2s_ease-in-out_infinite]">${ic.arrowRight}</div></div>
+                        <div class="flex-[1.2] w-full flex flex-col items-center relative z-10 bg-white dark:bg-gray-800/50 p-6 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                            <div class="flex items-center justify-center gap-2 mb-6 w-full"><div class="w-6 h-6 text-cyan-600 dark:text-cyan-500">${ic.activity}</div><h3 class="text-xl font-bold text-gray-900 dark:text-white">${d.midTitle}</h3></div>
+                            <div class="flex bg-gray-100 dark:bg-gray-950 rounded-full p-1 border border-gray-200 dark:border-gray-700 mb-6 z-20 shadow-md">
+                                <button onclick="setCoolingMode('air')" class="flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold transition-all ${s.coolingMode === 'air' ? 'bg-orange-500 text-white shadow-[0_0_20px_rgba(249,115,22,0.4)]' : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white'}"><div class="w-4 h-4">${ic.wind}</div> ${d.midBtnAir}</button>
+                                <button onclick="setCoolingMode('liquid')" class="flex items-center gap-2 px-6 py-3 rounded-full text-sm font-bold transition-all ${s.coolingMode === 'liquid' ? 'bg-cyan-500 text-white shadow-[0_0_20px_rgba(6,182,212,0.4)]' : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white'}"><div class="w-4 h-4">${ic.droplets}</div> ${d.midBtnLiq}</button>
+                            </div>
+                            <div class="relative w-64 md:w-[320px] h-[350px] bg-gray-800 dark:bg-gray-900 border-x-4 border-t-4 border-gray-600 dark:border-gray-700 rounded-t-xl p-3 flex flex-col gap-3 shadow-2xl mb-6">
+                                <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-3/4 h-2 bg-gray-700 dark:bg-gray-800 rounded-t-lg"></div>
+                                <div class="absolute -left-3 top-4 bottom-16 w-3 rounded-l-md transition-all duration-700 ${s.coolingMode === 'liquid' ? 'bg-cyan-400 shadow-[0_0_15px_#22d3ee] border-r border-cyan-200' : 'bg-gray-700 dark:bg-gray-800 border-r border-gray-600 dark:border-gray-700'}"></div>
+                                <div class="absolute -right-3 top-4 bottom-16 w-3 rounded-r-md transition-all duration-700 ${s.coolingMode === 'liquid' ? 'bg-blue-500 shadow-[0_0_15px_#3b82f6] border-l border-blue-300' : 'bg-gray-700 dark:bg-gray-800 border-l border-gray-600 dark:border-gray-700'}"></div>
+                                ${serverBlades}
+                                <div class="h-20 mt-auto rounded-md border-2 transition-all duration-700 flex flex-col justify-center items-center ${s.coolingMode === 'liquid' ? 'border-cyan-400 bg-cyan-950 shadow-[0_0_20px_rgba(6,182,212,0.5)]' : 'border-gray-500 dark:border-gray-600 bg-gray-700 dark:bg-gray-800'}">
+                                   ${s.coolingMode === 'liquid' ? `<div class="text-cyan-300 font-bold tracking-wider text-lg">${d.server.cdu}</div><div class="text-[10px] text-cyan-400/80 mt-1">${d.server.cduSub}</div>` : `<div class="text-gray-300 dark:text-gray-400 font-bold">${d.server.power}</div>`}
+                                </div>
+                            </div>
+                            <div class="w-full bg-gray-50 dark:bg-gray-900/80 border border-gray-200 dark:border-gray-700 p-5 rounded-2xl min-h-[140px] flex flex-col justify-center transition-all duration-500">
+                                <p class="text-sm text-gray-600 dark:text-gray-300 mb-3 text-center">${d.midDescTitle}</p>
+                                ${s.coolingMode === 'liquid' ? `<div class="animate-fade-in"><h4 class="text-cyan-600 dark:text-cyan-400 font-bold mb-2 flex items-center justify-center gap-2"><div class="w-4 h-4">${ic.droplets}</div> ${d.midLiqSub}</h4><p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed text-center">${d.midLiqDesc}</p></div>` : `<div class="animate-fade-in"><h4 class="text-orange-600 dark:text-orange-400 font-bold mb-2 flex items-center justify-center gap-2"><div class="w-4 h-4">${ic.wind}</div> ${d.midAirSub}</h4><p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed text-center">${d.midAirDesc}</p></div>`}
+                            </div>
+                        </div>
+                        <div class="hidden lg:flex items-center justify-center text-gray-400 dark:text-gray-600"><div class="w-12 h-12 animate-[pulse_2s_ease-in-out_infinite] delay-500">${ic.arrowRight}</div></div>
+                        <div class="w-full lg:w-[360px] flex flex-col gap-4 relative z-20 bg-white dark:bg-gray-800/50 p-6 rounded-3xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                            <div class="flex items-center gap-2 mb-2"><div class="w-6 h-6 text-cyan-600 dark:text-cyan-500">${ic.globe}</div><h3 class="text-xl font-bold text-gray-900 dark:text-white">${d.down}</h3></div>
+                            <div class="flex flex-col gap-3 h-full justify-center">${downstreamHTML}</div>
+                        </div>
+                    </div>
+                    <div class="pt-16 border-t border-gray-200 dark:border-gray-800 relative z-10">
+                        <div class="flex items-center gap-3 mb-10 justify-center lg:justify-start">
+                            <div class="p-2 bg-orange-100 dark:bg-orange-500/20 rounded-lg"><div class="w-7 h-7 text-orange-600 dark:text-orange-500">${ic.crosshair}</div></div>
+                            <h2 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white tracking-wide">${d.radarTitle}</h2>
+                        </div>
+                        <div class="flex flex-col lg:flex-row gap-8">
+                            <div id="radar-tabs-container" class="w-full lg:w-[45%] flex flex-col gap-4 z-20">${window.renderRadarTabs()}</div>
+                            <div class="w-full lg:w-[55%] bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-3xl p-8 relative overflow-hidden min-h-[450px] shadow-lg z-20">
+                                <div class="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,0.05)_1px,transparent_1px)] dark:bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:40px_40px] opacity-100 dark:opacity-30"></div>
+                                <div class="relative z-10 h-full flex flex-col">
+                                    <div id="radar-pane-system" class="radar-content ${s.activeRadarTab === 'system' ? 'animate-fade-in' : 'hidden'}">${radPanes.system}</div>
+                                    <div id="radar-pane-components" class="radar-content ${s.activeRadarTab === 'components' ? 'animate-fade-in' : 'hidden'}">${radPanes.components}</div>
+                                    <div id="radar-pane-chassis" class="radar-content ${s.activeRadarTab === 'chassis' ? 'animate-fade-in' : 'hidden'}">${radPanes.chassis}</div>
+                                    <div id="radar-pane-threats" class="radar-content ${s.activeRadarTab === 'threats' ? 'animate-fade-in' : 'hidden'}">${radPanes.threats}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            if (ch === 2) {
+                const s = state.ch3;
+                const d = t.ch3;
+                const c = d.sec1.cards;
+                return `
+                <div class="relative overflow-hidden w-full rounded-[2.5rem] p-4 md:p-8 border border-gray-200 dark:border-gray-800 bg-white/50 dark:bg-gray-900/50">
+                    <div class="bg-blob top-0 left-0"></div><div class="bg-blob bottom-0 right-0"></div>
+                    <div class="max-w-6xl mx-auto relative z-10">
+                        <nav class="flex justify-center p-1.5 bg-gray-200/50 dark:bg-gray-800/50 backdrop-blur-md rounded-full w-fit mx-auto mb-12 shadow-inner">
+                            <button id="btn-competitors" onclick="switchCh3Tab('competitors')" class="tab-btn-ch3 px-8 py-2.5 text-sm font-bold transition-all ${s.activeTab === 'competitors' ? 'tab-active-ch3 text-white' : 'text-gray-800 dark:text-gray-200'}">${d.nav1}</button>
+                            <button id="btn-amc" onclick="switchCh3Tab('amc')" class="tab-btn-ch3 px-8 py-2.5 text-sm font-bold transition-all ${s.activeTab === 'amc' ? 'tab-active-ch3 text-white' : 'text-gray-800 dark:text-gray-200'}">${d.nav2}</button>
+                            <button id="btn-matrix" onclick="switchCh3Tab('matrix')" class="tab-btn-ch3 px-8 py-2.5 text-sm font-bold transition-all ${s.activeTab === 'matrix' ? 'tab-active-ch3 text-white' : 'text-gray-800 dark:text-gray-200'}">${d.nav3}</button>
+                        </nav>
+                        <div id="section-competitors" class="space-y-16 ${s.activeTab === 'competitors' ? 'anim-fade-in' : 'hidden'}">
+                            <div>
+                                <div class="flex items-center justify-between mb-8"><h2 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight">${d.sec1.twTitle} <span class="text-blue-500 text-lg ml-2 font-normal">${d.sec1.twSub}</span></h2><div class="h-px bg-gray-300 dark:bg-gray-700 flex-grow ml-6"></div></div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                    <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front shadow-xl"><div class="w-20 h-20 bg-gray-50 dark:bg-gray-900 rounded-full mb-4 flex items-center justify-center border border-gray-100 dark:border-gray-800"><span class="text-4xl font-black text-gray-300 dark:text-gray-700 uppercase">${c.auras.name.charAt(0)}</span></div><h3 class="text-2xl font-black text-gray-900 dark:text-white">${c.auras.name}</h3><div class="flex gap-1 my-3"><span class="text-yellow-400">★</span><span class="text-yellow-400">★</span><span class="text-yellow-400">★</span><span class="text-yellow-400">★</span></div><p class="text-xs text-gray-500 dark:text-gray-400 font-bold">${c.auras.tag}</p></div><div class="flip-card-back bg-gradient-to-br from-blue-600 to-blue-800 p-8"><h4 class="text-lg font-black mb-4 border-b border-white/20 pb-2">${c.auras.stratTitle}</h4><p class="text-sm mb-4 leading-relaxed">${c.auras.desc}</p><div class="mt-auto space-y-2"><div class="flex justify-between text-[10px] font-bold uppercase tracking-widest opacity-80"><span>${c.auras.barTitle}</span><span>${c.auras.barVal}</span></div><div class="w-full bg-white/20 h-1.5 rounded-full overflow-hidden"><div class="bg-white h-full" style="width: ${c.auras.barVal}"></div></div></div></div></div></div>
+                                    <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front shadow-xl"><div class="w-20 h-20 bg-gray-50 dark:bg-gray-900 rounded-full mb-4 flex items-center justify-center border border-gray-100 dark:border-gray-800"><span class="text-4xl font-black text-gray-300 dark:text-gray-700 uppercase">${c.delta.name.charAt(0)}</span></div><h3 class="text-2xl font-black text-gray-900 dark:text-white">${c.delta.name}</h3><div class="flex gap-1 my-3"><span class="text-yellow-400">★</span><span class="text-yellow-400">★</span><span class="text-yellow-400">★</span></div><p class="text-xs text-gray-500 dark:text-gray-400 font-bold">${c.delta.tag}</p></div><div class="flip-card-back bg-gradient-to-br from-emerald-600 to-emerald-800 p-8"><h4 class="text-lg font-black mb-4 border-b border-white/20 pb-2">${c.delta.stratTitle}</h4><p class="text-sm mb-4 leading-relaxed">${c.delta.desc}</p><div class="mt-auto space-y-2"><div class="flex justify-between text-[10px] font-bold uppercase tracking-widest opacity-80"><span>${c.delta.barTitle}</span><span>${c.delta.barVal}</span></div><div class="w-full bg-white/20 h-1.5 rounded-full overflow-hidden"><div class="bg-white h-full" style="width: ${c.delta.barVal}"></div></div></div></div></div></div>
+                                    <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front shadow-xl"><div class="w-20 h-20 bg-gray-50 dark:bg-gray-900 rounded-full mb-4 flex items-center justify-center border border-gray-100 dark:border-gray-800"><span class="text-4xl font-black text-gray-300 dark:text-gray-700 uppercase">${c.sunon.name.charAt(0)}</span></div><h3 class="text-2xl font-black text-gray-900 dark:text-white">${c.sunon.name}</h3><div class="flex gap-1 my-3"><span class="text-yellow-400">★</span><span class="text-yellow-400">★</span></div><p class="text-xs text-gray-500 dark:text-gray-400 font-bold">${c.sunon.tag}</p></div><div class="flip-card-back bg-gradient-to-br from-orange-500 to-orange-700 p-8"><h4 class="text-lg font-black mb-4 border-b border-white/20 pb-2">${c.sunon.stratTitle}</h4><p class="text-sm mb-4 leading-relaxed">${c.sunon.desc}</p><div class="mt-auto space-y-2"><div class="flex justify-between text-[10px] font-bold uppercase tracking-widest opacity-80"><span>${c.sunon.barTitle}</span><span>${c.sunon.barVal}</span></div><div class="w-full bg-white/20 h-1.5 rounded-full overflow-hidden"><div class="bg-white h-full" style="width: ${c.sunon.barVal}"></div></div></div></div></div></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-8"><h2 class="text-3xl font-black text-gray-900 dark:text-white tracking-tight">${d.sec1.glTitle} <span class="text-indigo-500 text-lg ml-2 font-normal">${d.sec1.glSub}</span></h2><div class="h-px bg-gray-300 dark:bg-gray-700 flex-grow ml-6"></div></div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                    <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front shadow-xl border-t-4 border-indigo-500"><h3 class="text-2xl font-black text-gray-900 dark:text-white mb-2">${c.vertiv.name}</h3><p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-2 py-1 rounded">${c.vertiv.tag}</p></div><div class="flip-card-back bg-indigo-800 p-8"><h4 class="text-lg font-black mb-4">${c.vertiv.advTitle}</h4><p class="text-sm leading-relaxed mb-4">${c.vertiv.desc}</p><ul class="text-[11px] space-y-1 opacity-80 list-disc list-inside"><li>${c.vertiv.list[0]}</li><li>${c.vertiv.list[1]}</li></ul></div></div></div>
+                                    <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front shadow-xl border-t-4 border-indigo-500"><h3 class="text-2xl font-black text-gray-900 dark:text-white mb-2">${c.cm.name}</h3><p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-2 py-1 rounded">${c.cm.tag}</p></div><div class="flip-card-back bg-indigo-800 p-8"><h4 class="text-lg font-black mb-4">${c.cm.advTitle}</h4><p class="text-sm leading-relaxed mb-4">${c.cm.desc}</p><ul class="text-[11px] space-y-1 opacity-80 list-disc list-inside"><li>${c.cm.list[0]}</li><li>${c.cm.list[1]}</li></ul></div></div></div>
+                                    <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front shadow-xl border-t-4 border-indigo-500"><h3 class="text-2xl font-black text-gray-900 dark:text-white mb-2">${c.sch.name}</h3><p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-2 py-1 rounded">${c.sch.tag}</p></div><div class="flip-card-back bg-indigo-800 p-8"><h4 class="text-lg font-black mb-4">${c.sch.advTitle}</h4><p class="text-sm leading-relaxed mb-4">${c.sch.desc}</p><ul class="text-[11px] space-y-1 opacity-80 list-disc list-inside"><li>${c.sch.list[0]}</li><li>${c.sch.list[1]}</li></ul></div></div></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="section-amc" class="${s.activeTab === 'amc' ? 'anim-slide-up' : 'hidden'}">
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                <div class="glass-card rounded-3xl p-10 relative overflow-hidden group"><div class="absolute -right-4 -top-4 w-24 h-24 bg-blue-500/10 rounded-full group-hover:scale-150 transition-transform duration-700"></div><div class="bg-blue-600 text-white w-12 h-12 rounded-2xl flex items-center justify-center font-black text-xl mb-6 shadow-lg shadow-blue-200 dark:shadow-blue-900/50">A</div><h3 class="text-2xl font-black text-gray-900 dark:text-white mb-4 tracking-tighter">${d.sec2.a.title}</h3><p class="text-sm text-gray-500 dark:text-gray-400 mb-6 leading-relaxed">${d.sec2.a.desc}</p>
+                                    <ul class="space-y-4 relative z-10">${d.sec2.a.items.map(item => `<li class="flex gap-3 text-sm text-gray-700 dark:text-gray-300"><span class="text-blue-600 font-bold">●</span><span>${item}</span></li>`).join('')}</ul>
+                                </div>
+                                <div class="glass-card rounded-3xl p-10 relative overflow-hidden group"><div class="absolute -right-4 -top-4 w-24 h-24 bg-red-500/10 rounded-full group-hover:scale-150 transition-transform duration-700"></div><div class="bg-red-600 text-white w-12 h-12 rounded-2xl flex items-center justify-center font-black text-xl mb-6 shadow-lg shadow-red-200 dark:shadow-red-900/50">M</div><h3 class="text-2xl font-black text-gray-900 dark:text-white mb-4 tracking-tighter">${d.sec2.m.title}</h3><p class="text-sm text-gray-500 dark:text-gray-400 mb-6 leading-relaxed">${d.sec2.m.desc}</p>
+                                    <ul class="space-y-4 relative z-10">${d.sec2.m.items.map(item => `<li class="flex gap-3 text-sm text-gray-700 dark:text-gray-300"><span class="text-red-600 font-bold">●</span><span>${item}</span></li>`).join('')}</ul>
+                                </div>
+                                <div class="glass-card rounded-3xl p-10 relative overflow-hidden group"><div class="absolute -right-4 -top-4 w-24 h-24 bg-emerald-500/10 rounded-full group-hover:scale-150 transition-transform duration-700"></div><div class="bg-emerald-600 text-white w-12 h-12 rounded-2xl flex items-center justify-center font-black text-xl mb-6 shadow-lg shadow-emerald-200 dark:shadow-emerald-900/50">C</div><h3 class="text-2xl font-black text-gray-900 dark:text-white mb-4 tracking-tighter">${d.sec2.c.title}</h3><p class="text-sm text-gray-500 dark:text-gray-400 mb-6 leading-relaxed">${d.sec2.c.desc}</p>
+                                    <ul class="space-y-4 relative z-10">${d.sec2.c.items.map(item => `<li class="flex gap-3 text-sm text-gray-700 dark:text-gray-300"><span class="text-emerald-600 font-bold">●</span><span>${item}</span></li>`).join('')}</ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="section-matrix" class="${s.activeTab === 'matrix' ? 'anim-zoom-in' : 'hidden'}">
+                            <div class="glass-card rounded-[3rem] p-6 md:py-16 md:px-28 max-w-5xl mx-auto shadow-2xl relative">
+                                <div class="text-center mb-16"><h3 class="text-3xl font-black text-gray-900 dark:text-white mb-2">${d.sec3.title}</h3><p class="text-gray-500 dark:text-gray-400">${d.sec3.desc}</p></div>
+                                
+                                <div class="hidden md:flex absolute left-4 md:left-6 top-0 bottom-0 items-center justify-center w-12 z-10"><div class="-rotate-90 whitespace-nowrap text-sm font-bold text-gray-500 dark:text-gray-400 uppercase bg-gray-50 dark:bg-gray-800 px-5 py-2 rounded-full shadow border border-gray-200 dark:border-gray-700 tracking-wider">${d.sec3.labels.yH}</div></div>
+                                <div class="hidden md:flex absolute right-4 md:right-6 top-0 bottom-0 items-center justify-center w-12 z-10"><div class="rotate-90 whitespace-nowrap text-sm font-bold text-gray-500 dark:text-gray-400 uppercase bg-gray-50 dark:bg-gray-800 px-5 py-2 rounded-full shadow border border-gray-200 dark:border-gray-700 tracking-wider">${d.sec3.labels.yL}</div></div>
+                                
+                                <div class="relative grid grid-cols-1 sm:grid-cols-2 gap-6 md:h-[450px]">
+                                    <div class="hidden md:flex absolute -top-14 left-1/2 -translate-x-1/2 text-sm font-bold text-gray-500 dark:text-gray-300 bg-gray-50 dark:bg-gray-800 px-5 py-2 rounded-full uppercase tracking-wider z-10 shadow border border-gray-200 dark:border-gray-700">${d.sec3.labels.xH}</div>
+                                    <div class="hidden md:flex absolute -bottom-14 left-1/2 -translate-x-1/2 text-sm font-bold text-gray-500 dark:text-gray-300 bg-gray-50 dark:bg-gray-800 px-5 py-2 rounded-full uppercase tracking-wider z-10 shadow border border-gray-200 dark:border-gray-700">${d.sec3.labels.xL}</div>
+                                    
+                                    <div class="bg-red-50/80 dark:bg-red-900/20 border-2 border-dashed border-red-200 dark:border-red-800 rounded-3xl p-6 flex flex-col items-center justify-center text-center group min-h-[200px]"><div class="text-red-500 font-black mb-3">${d.sec3.q1.title}</div><div class="bg-red-600 text-white font-bold px-6 py-3 rounded-2xl shadow-lg shadow-red-200 dark:shadow-red-900/50 transition-transform group-hover:scale-110">${d.sec3.q1.team}</div><p class="text-[10px] md:text-xs text-red-500 dark:text-red-300 mt-4 font-bold">${d.sec3.q1.desc}</p></div>
+                                    <div class="bg-blue-50/80 dark:bg-blue-900/20 border-2 border-dashed border-blue-200 dark:border-blue-800 rounded-3xl p-6 flex flex-col items-center justify-center text-center group min-h-[200px]"><div class="text-blue-500 font-black mb-3">${d.sec3.q2.title}</div><div class="bg-blue-600 text-white font-bold px-6 py-3 rounded-2xl shadow-lg shadow-blue-200 dark:shadow-blue-900/50 transition-transform group-hover:scale-110 mb-2">${d.sec3.q2.team}</div><p class="text-[10px] md:text-xs text-blue-500 dark:text-blue-300 mt-2 font-bold">${d.sec3.q2.desc}</p></div>
+                                    <div class="bg-gray-100/80 dark:bg-gray-800/80 border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-3xl p-6 flex flex-col items-center justify-center text-center group min-h-[200px]"><div class="text-gray-500 dark:text-gray-400 font-black mb-3">${d.sec3.q3.title}</div><div class="bg-gray-800 text-white font-bold px-6 py-3 rounded-2xl transition-transform group-hover:scale-110">${d.sec3.q3.team}</div><p class="text-[10px] md:text-xs text-gray-500 dark:text-gray-400 mt-4 font-bold">${d.sec3.q3.desc}</p></div>
+                                    <div class="bg-purple-50/80 dark:bg-purple-900/20 border-2 border-dashed border-purple-200 dark:border-purple-800 rounded-3xl p-6 flex flex-col items-center justify-center text-center group min-h-[200px]"><div class="text-purple-500 font-black mb-3">${d.sec3.q4.title}</div><div class="bg-purple-600 text-white font-bold px-6 py-3 rounded-2xl shadow-lg shadow-purple-200 dark:shadow-purple-900/50 transition-transform group-hover:scale-110">${d.sec3.q4.team}</div><p class="text-[10px] md:text-xs text-purple-500 dark:text-purple-300 mt-4 font-bold">${d.sec3.q4.desc}</p></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            if (ch === 3) {
+                const s = state.ch4;
+                const d = t.ch4;
+                return `
+                <div class="animate-fade-in max-w-5xl mx-auto space-y-8">
+                    <header class="text-center mb-10"><h2 class="text-4xl font-black text-gray-900 dark:text-white tracking-tight">${d.title}</h2><p class="mt-3 text-gray-500 dark:text-gray-400 font-bold">${d.subtitle}</p></header>
+                    <nav class="flex overflow-x-auto no-scrollbar bg-gray-200/70 dark:bg-gray-800/70 p-1.5 rounded-full mb-8 shadow-inner max-w-fit mx-auto border border-gray-300 dark:border-gray-700">
+                        <button id="ch4-btn-competitors" class="tab-btn-ch4 flex-shrink-0 px-6 py-2.5 text-sm font-bold rounded-full transition-all duration-300 mx-0.5 ${s.activeTab === 'competitors' ? 'bg-blue-600 text-white shadow-md active' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700'}" onclick="switchCh4Tab('competitors')">${d.nav1}</button>
+                        <button id="ch4-btn-entrants" class="tab-btn-ch4 flex-shrink-0 px-6 py-2.5 text-sm font-bold rounded-full transition-all duration-300 mx-0.5 ${s.activeTab === 'entrants' ? 'bg-blue-600 text-white shadow-md active' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700'}" onclick="switchCh4Tab('entrants')">${d.nav2}</button>
+                        <button id="ch4-btn-substitutes" class="tab-btn-ch4 flex-shrink-0 px-6 py-2.5 text-sm font-bold rounded-full transition-all duration-300 mx-0.5 ${s.activeTab === 'substitutes' ? 'bg-blue-600 text-white shadow-md active' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700'}" onclick="switchCh4Tab('substitutes')">${d.nav3}</button>
+                        <button id="ch4-btn-consumers" class="tab-btn-ch4 flex-shrink-0 px-6 py-2.5 text-sm font-bold rounded-full transition-all duration-300 mx-0.5 ${s.activeTab === 'consumers' ? 'bg-blue-600 text-white shadow-md active' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700'}" onclick="switchCh4Tab('consumers')">${d.nav4}</button>
+                        <button id="ch4-btn-suppliers" class="tab-btn-ch4 flex-shrink-0 px-6 py-2.5 text-sm font-bold rounded-full transition-all duration-300 mx-0.5 ${s.activeTab === 'suppliers' ? 'bg-blue-600 text-white shadow-md active' : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700'}" onclick="switchCh4Tab('suppliers')">${d.nav5}</button>
+                    </nav>
+                    <div class="bg-white dark:bg-gray-800 rounded-[2.5rem] p-6 md:p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 dark:border-gray-700 min-h-[400px]">
+                        <div id="ch4-sec-competitors" class="tab-content ${s.activeTab === 'competitors' ? 'active' : ''}">
+                            <h2 class="text-2xl font-black text-red-600 dark:text-red-400 mb-6 pb-3 border-b-2 border-red-200 dark:border-red-900 flex items-center gap-2"><div class="w-7 h-7">${ic.sword}</div>${d.t1}</h2>
+                            <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-6 text-lg text-justify">${d.p1}</p>
+                            <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm"><table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-left"><thead class="bg-gray-50 dark:bg-gray-900/50"><tr><th class="px-6 py-4 font-bold text-gray-900 dark:text-gray-100 w-1/3">${d.th1}</th><th class="px-6 py-4 font-bold text-gray-900 dark:text-gray-100">${d.th2}</th></tr></thead><tbody class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300"><tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"><td class="px-6 py-4 font-bold text-gray-900 dark:text-white">${d.tr1_1}</td><td class="px-6 py-4">${d.tr1_2}</td></tr><tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"><td class="px-6 py-4 font-bold text-gray-900 dark:text-white">${d.tr2_1}</td><td class="px-6 py-4">${d.tr2_2}</td></tr><tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"><td class="px-6 py-4 font-bold text-gray-900 dark:text-white">${d.tr3_1}</td><td class="px-6 py-4">${d.tr3_2}</td></tr><tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"><td class="px-6 py-4 font-bold text-gray-900 dark:text-white">${d.tr4_1}</td><td class="px-6 py-4">${d.tr4_2}</td></tr></tbody></table></div>
+                        </div>
+                        <div id="ch4-sec-entrants" class="tab-content ${s.activeTab === 'entrants' ? 'active' : ''}">
+                            <h2 class="text-2xl font-black text-emerald-500 dark:text-emerald-400 mb-6 pb-3 border-b-2 border-emerald-100 dark:border-emerald-900 flex items-center gap-2"><div class="w-7 h-7">${ic.doorOpen}</div>${d.t2}</h2>
+                            <ul class="custom-list text-gray-700 dark:text-gray-300 text-lg leading-loose text-justify"><li>${d.l2_1}</li><li>${d.l2_2}</li><li>${d.l2_3}</li></ul>
+                        </div>
+                        <div id="ch4-sec-substitutes" class="tab-content ${s.activeTab === 'substitutes' ? 'active' : ''}">
+                            <h2 class="text-2xl font-black text-blue-500 dark:text-blue-400 mb-6 pb-3 border-b-2 border-blue-100 dark:border-blue-900 flex items-center gap-2"><div class="w-7 h-7">${ic.refresh}</div>${d.t3}</h2>
+                            <ul class="custom-list text-gray-700 dark:text-gray-300 text-lg leading-loose text-justify"><li>${d.l3_1}</li><li>${d.l3_2}</li><li>${d.l3_3}</li></ul>
+                        </div>
+                        <div id="ch4-sec-consumers" class="tab-content ${s.activeTab === 'consumers' ? 'active' : ''}">
+                            <h2 class="text-2xl font-black text-indigo-500 dark:text-indigo-400 mb-6 pb-3 border-b-2 border-indigo-100 dark:border-indigo-900 flex items-center gap-2"><div class="w-7 h-7">${ic.shoppingCart}</div>${d.t4}</h2>
+                            <ul class="custom-list text-gray-700 dark:text-gray-300 text-lg leading-loose text-justify mb-8"><li>${d.l4_1}</li><li>${d.l4_2}</li><li>${d.l4_3}</li></ul>
+                            <div class="flip-container-group w-full max-w-md mx-auto">
+                                <div class="relative w-full h-40 perspective-1000 cursor-pointer group" onclick="toggleFlip(this)">
+                                    <div class="w-full h-full transform-style-3d relative">
+                                        <div class="absolute inset-0 backface-hidden bg-indigo-50 dark:bg-indigo-900/30 border-2 border-indigo-300 dark:border-indigo-700 rounded-2xl flex items-center justify-center p-6 shadow-md hover:shadow-lg transition"><span class="text-indigo-800 dark:text-indigo-300 font-bold text-2xl flex flex-col items-center gap-2"><div class="w-8 h-8 text-indigo-600 dark:text-indigo-400">${ic.layers}</div>${d.c4_title}</span></div>
+                                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white dark:bg-gray-800 border-2 border-indigo-400 dark:border-indigo-500 rounded-2xl flex items-center justify-center p-6 shadow-xl text-center"><p class="text-gray-800 dark:text-gray-200 text-base leading-relaxed font-bold">${d.c4_desc}</p></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="ch4-sec-suppliers" class="tab-content ${s.activeTab === 'suppliers' ? 'active' : ''}">
+                            <h2 class="text-2xl font-black text-amber-500 dark:text-amber-400 mb-6 pb-3 border-b-2 border-amber-100 dark:border-amber-900 flex items-center gap-2"><div class="w-7 h-7">${ic.truck}</div>${d.t5}</h2>
+                            <p class="text-gray-700 dark:text-gray-300 leading-relaxed mb-8 text-lg text-justify">${d.p5}</p>
+                            <div class="grid md:grid-cols-2 gap-6 mb-8 flip-container-group">
+                                <div class="relative w-full h-40 perspective-1000 cursor-pointer group" onclick="toggleFlip(this)">
+                                    <div class="w-full h-full transform-style-3d relative">
+                                        <div class="absolute inset-0 backface-hidden bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-300 dark:border-amber-700 rounded-2xl flex items-center justify-center p-6 shadow-md hover:shadow-lg transition text-center"><span class="text-amber-800 dark:text-amber-400 font-bold text-xl">${d.c5_1_title}</span></div>
+                                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white dark:bg-gray-800 border-2 border-amber-400 dark:border-amber-500 rounded-2xl flex items-center justify-center p-6 shadow-xl text-center"><p class="text-gray-800 dark:text-gray-200 text-sm md:text-base font-bold leading-relaxed">${d.c5_1_desc}</p></div>
+                                    </div>
+                                </div>
+                                <div class="relative w-full h-40 perspective-1000 cursor-pointer group" onclick="toggleFlip(this)">
+                                    <div class="w-full h-full transform-style-3d relative">
+                                        <div class="absolute inset-0 backface-hidden bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-300 dark:border-amber-700 rounded-2xl flex items-center justify-center p-6 shadow-md hover:shadow-lg transition text-center"><span class="text-amber-800 dark:text-amber-400 font-bold text-xl">${d.c5_2_title}</span></div>
+                                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-white dark:bg-gray-800 border-2 border-amber-400 dark:border-amber-500 rounded-2xl flex items-center justify-center p-6 shadow-xl text-center"><p class="text-gray-800 dark:text-gray-200 text-sm md:text-base font-bold leading-relaxed">${d.c5_2_desc}</p></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4 p-5 bg-amber-50/50 dark:bg-amber-900/10 rounded-xl border-l-4 border-amber-400 dark:border-amber-500 shadow-sm flex gap-4 items-start"><div class="w-6 h-6 text-amber-500 flex-shrink-0 mt-0.5"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><p class="text-gray-800 dark:text-gray-200 font-bold leading-relaxed text-justify">${d.sum5}</p></div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            if (ch === 4) {
+                const d = t.ch5;
+                return `
+                <div class="animate-fade-in relative z-10 w-full max-w-[1100px] mx-auto">
+                    <section class="bg-white dark:bg-gray-800 rounded-[2.5rem] shadow-sm border border-gray-100 dark:border-gray-700 p-6 md:p-10 mb-12 overflow-hidden">
+                        <div class="text-center mb-10"><h2 class="text-2xl md:text-3xl font-black text-gray-900 dark:text-white flex items-center justify-center gap-3"><div class="w-8 h-8 text-blue-600 dark:text-blue-500">${ic.activity}</div>${d.chartTitle}</h2><p class="text-gray-500 dark:text-gray-400 mt-3 font-bold">${d.chartDesc}</p></div>
+                        <div class="relative w-full overflow-x-auto no-scrollbar"><div class="min-w-[750px] px-4 mx-auto pb-4">
+                                <svg viewBox="-80 -40 1000 440" class="w-full h-auto drop-shadow-sm font-sans">
+                                    <defs>
+                                        <linearGradient id="curveGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" class="stop-purple-600" stop-color="#9333ea" />
+                                            <stop offset="50%" class="stop-blue-600" stop-color="#2563eb" />
+                                            <stop offset="100%" class="stop-slate-500" stop-color="#64748b" />
+                                        </linearGradient>
+                                        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                            <path d="M 0 0 L 10 5 L 0 10 z" class="fill-gray-400 dark:fill-gray-500" />
+                                        </marker>
+                                    </defs>
+                                    <g class="stroke-gray-200 dark:stroke-gray-700" stroke-width="1.5" stroke-dasharray="6 6"><line x1="200" y1="-20" x2="200" y2="350" /><line x1="420" y1="-20" x2="420" y2="350" /><line x1="650" y1="-20" x2="650" y2="350" /></g>
+                                    <g class="stroke-gray-400 dark:stroke-gray-500" stroke-width="2.5"><line x1="0" y1="350" x2="850" y2="350" marker-end="url(#arrow)" /><line x1="0" y1="350" x2="0" y2="-20" marker-end="url(#arrow)" /></g>
+                                    <g class="fill-gray-500 dark:fill-gray-400 font-bold text-sm"><text x="870" y="380" text-anchor="start" class="text-base">${d.xAxis}</text><text transform="rotate(-90)" x="-160" y="-45" text-anchor="middle" tracking="widest" class="text-base">${d.yAxis}</text></g>
+                                    <g class="text-lg font-black fill-gray-300 dark:fill-gray-600"><text x="100" y="380" text-anchor="middle">${d.phases[0]}</text><text x="310" y="380" text-anchor="middle">${d.phases[1]}</text><text x="535" y="380" text-anchor="middle">${d.phases[2]}</text><text x="750" y="380" text-anchor="middle">${d.phases[3]}</text></g>
+                                    <path d="M 0 320 C 150 320, 200 60, 400 60 C 550 60, 650 100, 800 120" fill="none" stroke="url(#curveGradient)" stroke-width="8" stroke-linecap="round"/>
+                                    <g id="ch5-nodes-container"></g>
+                                </svg>
+                            </div></div>
+                        <div id="ch5-info-panel"></div>
+                    </section>
+                    <section class="mt-20">
+                        <div class="mb-12 text-center"><h2 class="text-3xl font-black text-gray-900 dark:text-white">${d.mainTitle}</h2><div class="w-24 h-1.5 bg-blue-500 dark:bg-blue-600 mx-auto mt-4 rounded-full"></div><p class="text-gray-600 dark:text-gray-400 mt-4 text-lg font-bold">${d.pillarsSubtitle}</p></div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                            ${d.pillars.map(p => `
+                                <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col h-full hover:-translate-y-2 hover:shadow-xl transition-all duration-300 group">
+                                    <div class="w-14 h-14 bg-${p.color}-50 dark:bg-${p.color}-900/30 group-hover:bg-${p.color}-100 dark:group-hover:bg-${p.color}-900/50 transition-colors rounded-2xl flex items-center justify-center mb-6 text-${p.color}-600 dark:text-${p.color}-400">
+                                        <div class="w-7 h-7">${ic[p.icon]}</div></div>
+                                    <h3 class="text-xl font-black text-gray-900 dark:text-white mb-4">${p.title}</h3>
+                                    <p class="text-gray-600 dark:text-gray-400 flex-grow leading-relaxed text-justify">${p.desc}</p>
+                                </div>`).join('')}
+                        </div>
+                    </section>
+                    <section class="mt-24 pt-12 border-t border-gray-200 dark:border-gray-800">
+                        <div class="mb-12 text-center"><h2 class="text-3xl font-black text-gray-900 dark:text-white">${d.newsSectionTitle}</h2><div class="w-24 h-1.5 bg-blue-500 dark:bg-blue-600 mx-auto mt-4 rounded-full"></div></div>
+                        <div class="max-w-5xl mx-auto">
+                            ${d.news.map((item, idx) => `
+                                <div class="flex flex-col md:flex-row gap-8 lg:gap-16 items-center mb-16 lg:mb-24 group ${idx % 2 !== 0 ? 'md:flex-row-reverse' : ''}">
+                                    <div class="w-full md:w-5/12 h-64 md:h-80 rounded-3xl overflow-hidden shadow-lg relative bg-black shrink-0">
+                                        <img src="${item.img}" alt="news image" class="w-full h-full object-cover opacity-80 transition-transform duration-700 group-hover:scale-105 group-hover:opacity-100" />
+                                    </div>
+                                    <div class="w-full md:w-7/12 flex flex-col justify-center">
+                                        <div class="flex justify-between items-center border-b border-gray-200 dark:border-gray-700 pb-3 mb-5">
+                                            <span class="text-xs font-black text-blue-600 dark:text-blue-400 tracking-widest uppercase">${item.tag}</span>
+                                            <span class="text-sm text-gray-500 dark:text-gray-400 font-bold">${item.date}</span>
+                                        </div>
+                                        <h3 class="text-2xl lg:text-3xl font-black text-gray-900 dark:text-white mb-4 leading-snug">${item.title}</h3>
+                                        <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-8 text-justify">${item.summary}</p>
+                                        <div>
+                                            <a href="${item.link}" target="_blank" rel="noreferrer" class="inline-block px-8 py-3 border-2 border-gray-900 dark:border-gray-100 text-gray-900 dark:text-white font-bold rounded-xl hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-gray-900 transition-colors">
+                                                ${item.btn}
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                </div>`;
+            }
+
+            if (ch === 5) {
+                const d = t.ch6;
+                const canvasBlocks = [
+                    { id: 'kp', t: d.c1, desc: d.d1, c: 'col-span-2 row-span-2', color: 'blue' }, { id: 'ka', t: d.c2, desc: d.d2, c: 'col-span-2 row-span-1', color: 'cyan' },
+                    { id: 'vp', t: d.c3, desc: d.d3, c: 'col-span-2 row-span-2', color: 'emerald' }, { id: 'cr', t: d.c4, desc: d.d4, c: 'col-span-2 row-span-1', color: 'amber' },
+                    { id: 'cs', t: d.c5, desc: d.d5, c: 'col-span-2 row-span-2', color: 'rose' }, { id: 'kr', t: d.c6, desc: d.d6, c: 'col-span-2 row-span-1', color: 'indigo' },
+                    { id: 'ch', t: d.c7, desc: d.d7, c: 'col-span-2 row-span-1', color: 'orange' }, { id: 'cs_b', t: d.c8, desc: d.d8, c: 'col-span-5 row-span-1', color: 'gray' },
+                    { id: 'rs_b', t: d.c9, desc: d.d9, c: 'col-span-5 row-span-1', color: 'green' }
+                ];
+                return `
+                <div class="animate-fade-in">
+                    <p class="text-center mb-8 text-sm text-gray-500 font-bold bg-gray-100 dark:bg-gray-800 inline-block px-6 py-2 rounded-full mx-auto w-fit">${t.clickTip}</p>
+                    <div class="canvas-grid flip-container-group">
+                        ${canvasBlocks.map(b => `<div class="${b.c} relative perspective-1000 cursor-pointer group" onclick="toggleFlip(this)">
+                                <div class="w-full h-full transform-style-3d relative">
+                                    <div class="absolute w-full h-full backface-hidden bg-white dark:bg-gray-800 shadow-sm rounded-2xl p-6 flex flex-col justify-center items-center text-center border-t-4 border-${b.color}-500 hover:shadow-lg transition"><h4 class="font-black text-lg text-gray-800 dark:text-gray-100">${b.t}</h4></div>
+                                    <div class="absolute w-full h-full backface-hidden rotate-y-180 bg-${b.color}-50 dark:bg-${b.color}-900/30 shadow-lg rounded-2xl p-6 overflow-y-auto border border-${b.color}-200 dark:border-${b.color}-800 flex items-center justify-center"><div class="text-sm text-gray-800 dark:text-gray-200 text-left font-medium w-full">${b.desc}</div></div>
+                                </div></div>`).join('')}
+                    </div>
+                </div>`;
+            }
+
+            if (ch === 6) {
+                const s = state.ch7;
+                const d = t.ch7;
+                
+                let accordionHtml = d.items.map(item => `
+                    <div class="relative">
+                        <button id="ch7-btn-${item.id}" onclick="toggleCh7Accordion('${item.id}')" class="w-full text-left px-6 py-5 rounded-2xl flex items-center gap-4 transition-all duration-300 border-2 ${s.activeId === item.id ? 'bg-blue-50 dark:bg-blue-900/30 border-blue-400 dark:border-blue-500 shadow-md' : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-600 shadow-sm hover:shadow'}">
+                            <div class="w-8 h-8 text-blue-600 dark:text-blue-400 shrink-0">${ic[item.icon]}</div>
+                            <div class="flex-1">
+                                <h4 class="text-gray-900 dark:text-white font-black text-lg tracking-wide">${item.title}</h4>
+                                ${item.subtitle ? `<p class="text-sm text-gray-500 dark:text-gray-400 mt-1 font-bold">${item.subtitle}</p>` : ''}
+                            </div>
+                            <div id="ch7-chevron-${item.id}" class="transition-transform duration-300 ${s.activeId === item.id ? 'rotate-180 text-blue-600 dark:text-blue-400' : 'text-gray-400 dark:text-gray-500'}">
+                                <div class="w-6 h-6">${ic.chevronDown}</div>
+                            </div>
+                        </button>
+                        <div id="ch7-content-${item.id}" class="overflow-hidden transition-all duration-300 ease-in-out ${s.activeId === item.id ? 'max-h-[1000px] opacity-100 mt-3' : 'max-h-0 opacity-0'}">
+                            <div class="bg-white dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 p-6 md:p-8 rounded-2xl shadow-inner">
+                                <div class="text-gray-700 dark:text-gray-300 text-lg leading-relaxed text-justify">
+                                    ${item.desc}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                return `
+                <div class="animate-fade-in max-w-4xl mx-auto space-y-8">
+                    <div class="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 mb-10 text-center relative overflow-hidden">
+                        <div class="absolute -right-10 -top-10 w-40 h-40 bg-blue-500/10 rounded-full blur-2xl"></div>
+                        <div class="absolute -left-10 -bottom-10 w-40 h-40 bg-emerald-500/10 rounded-full blur-2xl"></div>
+                        <div class="w-12 h-12 text-blue-600 dark:text-blue-400 mx-auto mb-4">${ic.layers}</div>
+                        <h3 class="text-2xl font-black text-gray-900 dark:text-white leading-relaxed relative z-10">${d.intro}</h3>
+                    </div>
+                    <div class="flex flex-col gap-4">
+                        ${accordionHtml}
+                    </div>
+                </div>`;
+            }
+
+            if (ch === 7) {
+                const d = t.ch8;
+                return `
+                <div class="animate-fade-in bg-white dark:bg-gray-800 p-8 md:p-12 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700">
+                    <h3 class="text-2xl font-black text-gray-900 dark:text-white mb-8 border-b-2 border-blue-500 inline-block pb-2">${d.title}</h3>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        ${d.links.map(l => `
+                            <a href="${l.u}" target="_blank" rel="noreferrer" class="flex items-start p-4 bg-gray-50 dark:bg-gray-900/50 hover:bg-blue-50 dark:hover:bg-blue-900/30 rounded-xl transition-all text-blue-600 dark:text-blue-400 font-bold border border-transparent hover:border-blue-300 dark:hover:border-blue-700 group hover:-translate-y-1 hover:shadow-md">
+                                <div class="w-5 h-5 mr-3 mt-0.5 shrink-0 transition transform group-hover:scale-110 text-blue-500">${ic.link}</div>
+                                <span class="break-words line-clamp-2">${l.t}</span>
+                            </a>
+                        `).join('')}
+                    </div>
+                </div>`;
+            }
+            return '';
+        }
+    </script>
+</body>
+</html>

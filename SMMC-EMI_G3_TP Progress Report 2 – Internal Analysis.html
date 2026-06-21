@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>亞洲藏壽司 TP 研究專題 🍣</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'kura-red': '#c8102E',
+                        'kura-wood': '#f4ebd8',
+                        'kura-dark': '#1a202c'
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Yuji+Syuku&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans TC', sans-serif; scroll-behavior: smooth; }
+        .title-font { font-family: 'Yuji Syuku', 'Noto Sans TC', serif; }
+        .kura-text-red { color: #c8102E; }
+        
+        /* 核心：中英文切換邏輯 */
+        body[data-lang="zh"] [data-lang="en"] { display: none !important; }
+        body[data-lang="en"] [data-lang="zh"] { display: none !important; }
+
+        /* 日式青海波背景 */
+        .sushi-bg {
+            background-color: #fbf9f6;
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20.5V18H0v-2h20v-2.5L35 20 20 28.5V25H0v-2h20v-2.5zm0 0' fill='%23c8102e' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+        .dark .sushi-bg {
+            background-color: #111827;
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20.5V18H0v-2h20v-2.5L35 20 20 28.5V25H0v-2h20v-2.5zm0 0' fill='%23ffffff' fill-opacity='0.02' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+
+        /* 壽司風木質卡片設計 */
+        .sushi-card {
+            background-color: white;
+            border-top: 6px solid #c8102E;
+            border-bottom: 2px solid #e6cda3;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        .dark .sushi-card {
+            background-color: #1f2937;
+            border-top: 6px solid #ef4444;
+            border-bottom: 2px solid #374151;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body class="sushi-bg text-gray-800 dark:text-gray-200" data-lang="zh">
+
+    <header class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 bg-white dark:bg-gray-800 shadow-md border-b-4 border-[#c8102E] transition-colors duration-300">
+        <div class="flex items-center space-x-4">
+            <button onclick="toggleMenu()" class="p-2 hover:bg-red-50 dark:hover:bg-gray-700 rounded-md">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 kura-text-red dark:text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </button>
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 rounded-full bg-kura-red flex items-center justify-center text-white font-bold text-xs shadow-inner">くら</div>
+                <h1 class="text-xl font-bold title-font kura-text-red dark:text-red-400" data-lang="zh">亞洲藏壽司 專題研究 🏮</h1>
+                <h1 class="text-xl font-bold title-font kura-text-red dark:text-red-400" data-lang="en">Kura Sushi TP Research 🏮</h1>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2">
+            <button onclick="toggleLanguage()" class="p-2 hover:bg-red-50 dark:hover:bg-gray-700 rounded-md text-sm font-bold flex items-center space-x-1 border border-gray-200 dark:border-gray-600">
+                <span>🌐</span>
+                <span class="hidden md:inline" data-lang="zh">切換 English</span>
+                <span class="hidden md:inline" data-lang="en">Switch 中文</span>
+            </button>
+            <button onclick="toggleDarkMode()" class="p-2 hover:bg-red-50 dark:hover:bg-gray-700 rounded-md border border-gray-200 dark:border-gray-600">
+                <span class="dark:hidden">🌙</span>
+                <span class="hidden dark:inline">☀️</span>
+            </button>
+        </div>
+    </header>
+
+    <div id="sideMenu" class="fixed inset-y-0 left-0 z-40 w-64 bg-white dark:bg-gray-800 shadow-2xl transform -translate-x-full transition-transform duration-300 ease-in-out pt-20 border-r border-gray-200 dark:border-gray-700">
+        <div class="px-4 pb-2 text-sm font-bold text-gray-500 uppercase tracking-wider" data-lang="zh">🍣 專題目錄</div>
+        <div class="px-4 pb-2 text-sm font-bold text-gray-500 uppercase tracking-wider" data-lang="en">🍣 Contents</div>
+        <nav class="px-2 space-y-1" id="navLinks"></nav>
+    </div>
+    <div id="overlay" onclick="toggleMenu()" class="fixed inset-0 bg-black opacity-0 pointer-events-none z-30 transition-opacity duration-300"></div>
+
+    <main class="pt-24 pb-24 px-4 max-w-4xl mx-auto space-y-10">
+        
+        <section id="sec1" class="sushi-card p-6 md:p-8 rounded-xl">
+            <h2 class="text-2xl font-bold kura-text-red dark:text-red-400 title-font border-b-2 border-red-100 dark:border-red-900 pb-2 mb-6">
+                <span data-lang="zh">🍣 1. 核心業務與產品線</span>
+                <span data-lang="en">🍣 1. Core Businesses/Product lines</span>
+            </h2>
+            
+            <div data-lang="zh" class="space-y-5">
+                <p class="inline-block bg-red-50 dark:bg-gray-700 px-3 py-1 rounded text-sm font-bold border-l-4 border-red-500 mb-2">負責人：Tarastra (50%)</p>
+                <div>
+                    <h3 class="font-bold text-lg mb-2 kura-text-red dark:text-red-400">A. 核心商業模式</h3>
+                    <p class="text-sm leading-relaxed ml-2">藏壽司作為一家迴轉壽司連鎖餐廳營運，將焦點放在「高效率」、「標準化服務」與「科技驅動的用餐體驗」上。</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <h3 class="font-bold text-lg mb-2 kura-text-red dark:text-red-400">B. 營收來源</h3>
+                        <ul class="list-decimal list-inside text-sm leading-relaxed ml-2 space-y-1">
+                            <li>內用銷售（主要營收來源）</li>
+                            <li>外帶與外送服務</li>
+                            <li>季節性促銷與限定菜單項目</li>
+                            <li>周邊商品與品牌聯名</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg mb-2 kura-text-red dark:text-red-400">C. 關鍵產品線</h3>
+                        <ul class="list-decimal list-inside text-sm leading-relaxed ml-2 space-y-1">
+                            <li>壽司（握壽司、捲壽司、軍艦壽司）</li>
+                            <li>副餐（拉麵、炸物、甜點）</li>
+                            <li>各類飲品</li>
+                        </ul>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg mb-2 kura-text-red dark:text-red-400">D. 市場定位</h3>
+                    <ul class="list-decimal list-inside text-sm leading-relaxed ml-2 space-y-1">
+                        <li>在日本與台灣市場擁有強大的影響力與市占率。</li>
+                        <li>品牌精準定位為「中價位、高價值」的優質壽司品牌。</li>
+                        <li><b>三大競爭優勢：</b>優異的成本控制 (Cost control)、快速的服務 (Fast service)、穩定一致的品質 (Consistent quality)。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div data-lang="en" class="space-y-5">
+                <p class="inline-block bg-red-50 dark:bg-gray-700 px-3 py-1 rounded text-sm font-bold border-l-4 border-red-500 mb-2">Member: Tarastra (50%)</p>
+                <div>
+                    <h3 class="font-bold text-lg mb-2 kura-text-red dark:text-red-400">A. Core Business Model</h3>
+                    <p class="text-sm leading-relaxed ml-2">Kura Sushi operates as a conveyor belt sushi restaurant chain, focusing on high efficiency, standardized service, and technology-driven dining experience.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <h3 class="font-bold text-lg mb-2 kura-text-red dark:text-red-400">B. Revenue Streams</h3>
+                        <ul class="list-decimal list-inside text-sm leading-relaxed ml-2 space-y-1">
+                            <li>Dine-in sales (main revenue source)</li>
+                            <li>Takeout & delivery services</li>
+                            <li>Seasonal promotions & limited menu items</li>
+                            <li>Merchandise & brand collaborations</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg mb-2 kura-text-red dark:text-red-400">C. Key Product Lines</h3>
+                        <ul class="list-decimal list-inside text-sm leading-relaxed ml-2 space-y-1">
+                            <li>Sushi (nigiri, rolls, gunkan)</li>
+                            <li>Side dishes (ramen, fried items, desserts)</li>
+                            <li>Beverages</li>
+                        </ul>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg mb-2 kura-text-red dark:text-red-400">D. Market Position</h3>
+                    <ul class="list-decimal list-inside text-sm leading-relaxed ml-2 space-y-1">
+                        <li>Strong presence in Japan and Taiwan markets.</li>
+                        <li>Positioned as mid-price, high-value sushi brand.</li>
+                        <li><b>Competitive advantage in:</b> Cost control, Fast service, Consistent quality.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec2" class="sushi-card p-6 md:p-8 rounded-xl">
+            <h2 class="text-2xl font-bold kura-text-red dark:text-red-400 title-font border-b-2 border-red-100 dark:border-red-900 pb-2 mb-6">
+                <span data-lang="zh">⚙️ 2. 企業價值鏈</span>
+                <span data-lang="en">⚙️ 2. Corporate Value Chain</span>
+            </h2>
+            
+            <div data-lang="zh" class="space-y-6">
+                <p class="inline-block bg-red-50 dark:bg-gray-700 px-3 py-1 rounded text-sm font-bold border-l-4 border-red-500">負責人：Tarastra (50%)</p>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-gray-50 dark:bg-gray-700 p-5 rounded-lg border border-gray-200 dark:border-gray-600">
+                        <h3 class="font-bold text-lg mb-4 border-b border-gray-300 dark:border-gray-500 pb-2">A. 主要活動 (Primary Activities)</h3>
+                        <ul class="space-y-4 text-sm">
+                            <li><b class="text-[#c8102E] dark:text-red-400">(1) 進貨物流：</b><br>中央化食材採購、標準化原料來源尋找。</li>
+                            <li><b class="text-[#c8102E] dark:text-red-400">(2) 營運操作：</b><br>自動化壽司生產系統、迴轉帶配送系統、嚴格的品質控管機制。</li>
+                            <li><b class="text-[#c8102E] dark:text-red-400">(3) 出貨物流：</b><br>出貨負擔極小化（主要為主攻內用的模式）、積極拓展至外送平台。</li>
+                            <li><b class="text-[#c8102E] dark:text-red-400">(4) 行銷與銷售：</b><br>遊戲化體驗（例如計盤抽獎遊戲）、強大且家庭友善的品牌認同、數位促銷與 APP 應用。</li>
+                            <li><b class="text-[#c8102E] dark:text-red-400">(5) 售後服務：</b><br>自助點餐系統、平板電腦點餐、快速且高效率的顧客體驗。</li>
+                        </ul>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-700 p-5 rounded-lg border border-gray-200 dark:border-gray-600">
+                        <h3 class="font-bold text-lg mb-4 border-b border-gray-300 dark:border-gray-500 pb-2">B. 支援活動 (Support Activities)</h3>
+                        <ul class="space-y-4 text-sm">
+                            <li><b class="text-[#c8102E] dark:text-red-400">(1) 企業基礎設施：</b><br>中央化管理系統、全球擴張策略佈局。</li>
+                            <li><b class="text-[#c8102E] dark:text-red-400">(2) 人力資源管理：</b><br>標準化的員工訓練計畫、以效率為導向的營運方式。</li>
+                            <li><b class="text-[#c8102E] dark:text-red-400">(3) 技術發展：</b><br>自動化點餐系統、AI與數據驅動的營運模式、智能庫存管理系統。</li>
+                            <li><b class="text-[#c8102E] dark:text-red-400">(4) 採購策略：</b><br>大宗採購優勢、供應商標準化要求、嚴密的成本控制策略。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div data-lang="en" class="space-y-6">
+                <p class="inline-block bg-red-50 dark:bg-gray-700 px-3 py-1 rounded text-sm font-bold border-l-4 border-red-500">Member: Tarastra (50%)</p>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-gray-50 dark:bg-gray-700 p-5 rounded-lg border border-gray-200 dark:border-gray-600">
+                        <h3 class="font-bold text-lg mb-4 border-b border-gray-300 dark:border-gray-500 pb-2">A. Primary Activities</h3>
+                        <ul class="space-y-4 text-sm">
+                            <li><b class="text-[#c8102E] dark:text-red-400">(1) Inbound Logistics:</b><br>Centralized food procurement, Standardized ingredient sourcing.</li>
+                            <li><b class="text-[#c8102E] dark:text-red-400">(2) Operations:</b><br>Automated sushi production system, Conveyor belt delivery system, Strict quality control.</li>
+                            <li><b class="text-[#c8102E] dark:text-red-400">(3) Outbound Logistics:</b><br>Minimal (mainly dine-in model), Expansion into delivery platforms.</li>
+                            <li><b class="text-[#c8102E] dark:text-red-400">(4) Marketing & Sales:</b><br>Gamification (e.g., plate-counting games), Strong brand identity (family-friendly), Digital promotions & apps.</li>
+                            <li><b class="text-[#c8102E] dark:text-red-400">(5) Service:</b><br>Self-service ordering system, Tablet-based ordering, Fast and efficient customer experience.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-gray-50 dark:bg-gray-700 p-5 rounded-lg border border-gray-200 dark:border-gray-600">
+                        <h3 class="font-bold text-lg mb-4 border-b border-gray-300 dark:border-gray-500 pb-2">B. Support Activities</h3>
+                        <ul class="space-y-4 text-sm">
+                            <li><b class="text-[#c8102E] dark:text-red-400">(1) Firm Infrastructure:</b><br>Centralized management system, Global expansion strategy.</li>
+                            <li><b class="text-[#c8102E] dark:text-red-400">(2) Human Resource Management:</b><br>Standardized staff training, Efficiency-focused operations.</li>
+                            <li><b class="text-[#c8102E] dark:text-red-400">(3) Technology Development:</b><br>Automated ordering system, AI/data-driven operations, Smart inventory management.</li>
+                            <li><b class="text-[#c8102E] dark:text-red-400">(4) Procurement:</b><br>Bulk purchasing, Supplier standardization, Cost control strategy.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec3" class="sushi-card p-6 md:p-8 rounded-xl">
+            <h2 class="text-2xl font-bold kura-text-red dark:text-red-400 title-font border-b-2 border-red-100 dark:border-red-900 pb-2 mb-6">
+                <span data-lang="zh">💎 3. 關鍵資源 (有形與無形)</span>
+                <span data-lang="en">💎 3. Key Resources (Tangible & Intangible)</span>
+            </h2>
+            
+            <div data-lang="zh" class="space-y-6">
+                <p class="inline-block bg-red-50 dark:bg-gray-700 px-3 py-1 rounded text-sm font-bold border-l-4 border-red-500">負責人：Alice (50%)</p>
+                <p class="text-sm italic opacity-80">有形資源包含維持營運與擴張的實體與財務資產；無形資源則包含驅動競爭優勢的專利技術、品牌價值與人力資本。</p>
+                
+                <div class="space-y-6 mt-4">
+                    <div>
+                        <h3 class="text-xl font-bold kura-text-red dark:text-red-400 mb-3 border-l-4 border-red-500 pl-3">A. 有形資源 (Tangible Resources)</h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-white dark:bg-gray-800 p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">
+                                <h4 class="font-bold mb-2">(1) 實體資產 (Physical Assets)</h4>
+                                <ul class="list-disc list-inside text-sm space-y-1 opacity-90">
+                                    <li><b>全球店鋪網絡：</b>截至 2024 年，全球經營超過 650 家門市的龐大版圖。</li>
+                                    <li><b>戰略性區域佈局：</b>在台灣擁有高密度據點（近期於高雄林園沿海路開設第 62 家分店）。</li>
+                                    <li><b>門市自動化硬體：</b>基礎的迴轉輸送帶、自動送餐軌道，以及支援零接觸系統的自助結帳機。</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white dark:bg-gray-800 p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">
+                                <h4 class="font-bold mb-2">(2) 財務資產 (Financial Assets)</h4>
+                                <ul class="list-disc list-inside text-sm space-y-1 opacity-90">
+                                    <li><b>強大營收與資產：</b>2025 年營收翻倍至新台幣 57.1 億元，總資產達 50.38 億元。</li>
+                                    <li><b>健康的現金流：</b>受惠於餐飲零售業特性，快速的庫存周轉與穩定的每日現金流入，使短期流動性風險極低。</li>
+                                    <li><b>公共資本市場優勢：</b>在大阪交易所、美國 NASDAQ 以及台灣櫃買中心等多地掛牌上市。</li>
+                                    <li><b>精準的資本配置：</b>策略性清算香港與上海子公司，將資本全面集中於穩定的台灣市場。</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-bold kura-text-red dark:text-red-400 mb-3 border-l-4 border-red-500 pl-3">B. 無形資源 (Intangible Resources)</h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-white dark:bg-gray-800 p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">
+                                <h4 class="font-bold mb-2">(1) 結構資本 (科技與專利)</h4>
+                                <ul class="list-disc list-inside text-sm space-y-1 opacity-90">
+                                    <li><b>獨家衛生專利：</b>1995年開發的「鮮度君」半自動保鮮蓋，是確保輸送帶食物衛生的核心。</li>
+                                    <li><b>品管追蹤系統：</b>2011年開發的「E-Plate」IC 晶片，精確監控每盤壽司在迴轉帶上的時間。</li>
+                                    <li><b>AI 與數位能力：</b>運用 AI 進行需求預測與供應鏈優化，減少浪費。</li>
+                                    <li><b>零接觸生態圈：</b>2021年推出的「Smart Kura」系統整合手機點餐與自助結帳。</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white dark:bg-gray-800 p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">
+                                <h4 class="font-bold mb-2">(2) 關係與人力資本 (品牌與員工)</h4>
+                                <ul class="list-disc list-inside text-sm space-y-1 opacity-90">
+                                    <li><b>品牌信任：</b>建立在「安心、美味、平價」的哲學上，拒絕使用人工調味料與防腐劑。</li>
+                                    <li><b>遊戲化體驗：</b>2000年推出的「扭蛋遊戲 (Bikkura Pon)」，將用餐轉化為互動娛樂。</li>
+                                    <li><b>知名 IP 合作：</b>持續透過授權合作深化「餐飲即娛樂」的市場定位。</li>
+                                    <li><b>標準化人力資本：</b>嚴格的營運培訓機制，以及強化員工敏感度的「顧客互動回應訓練」。</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div data-lang="en" class="space-y-6">
+                <p class="inline-block bg-red-50 dark:bg-gray-700 px-3 py-1 rounded text-sm font-bold border-l-4 border-red-500">Member: Alice (50%)</p>
+                <p class="text-sm italic opacity-80">Tangible resources encompass physical and financial assets; Intangible resources encompass proprietary tech, brand equity, and human capital.</p>
+                
+                <div class="space-y-6 mt-4">
+                    <div>
+                        <h3 class="text-xl font-bold kura-text-red dark:text-red-400 mb-3 border-l-4 border-red-500 pl-3">A. Tangible Resources</h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-white dark:bg-gray-800 p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">
+                                <h4 class="font-bold mb-2">(1) Physical Assets</h4>
+                                <ul class="list-disc list-inside text-sm space-y-1 opacity-90">
+                                    <li><b>Global Store Network:</b> Operating over 650 stores worldwide as of 2024.</li>
+                                    <li><b>Strategic Footprint:</b> Dense presence in Taiwan (e.g., Kaohsiung, Tainan).</li>
+                                    <li><b>Store Equipment & Automation:</b> Conveyor-belt infrastructure, express lanes, and self-checkout machines.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white dark:bg-gray-800 p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">
+                                <h4 class="font-bold mb-2">(2) Financial Assets</h4>
+                                <ul class="list-disc list-inside text-sm space-y-1 opacity-90">
+                                    <li><b>Strong Revenue Scale:</b> Revenue doubled to NT$5.710B; Assets grew to NT$5.038B in 2025.</li>
+                                    <li><b>Healthy Cash Flow:</b> Fast inventory turnover and steady daily cash inflow.</li>
+                                    <li><b>Public Capital Access:</b> Listed on Osaka Securities Exchange, NASDAQ, and Taipei Exchange.</li>
+                                    <li><b>Focused Capital Allocation:</b> Liquidated HK/Shanghai subsidiaries to focus on the stable Taiwan market.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-bold kura-text-red dark:text-red-400 mb-3 border-l-4 border-red-500 pl-3">B. Intangible Resources</h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-white dark:bg-gray-800 p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">
+                                <h4 class="font-bold mb-2">(1) Structural Capital (Tech & Patents)</h4>
+                                <ul class="list-disc list-inside text-sm space-y-1 opacity-90">
+                                    <li><b>Hygiene Patents:</b> "Sendo-kun" semi-automatic dome cover developed in 1995.</li>
+                                    <li><b>QC Tracking:</b> "E-Plate" IC chip tracking system monitors time on the belt.</li>
+                                    <li><b>AI Capabilities:</b> AI-driven ecosystem for demand forecasting and supply chain optimization.</li>
+                                    <li><b>Contactless Ecosystem:</b> "Smart Kura" launched in 2021 integrating mobile ordering and checkout.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-white dark:bg-gray-800 p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">
+                                <h4 class="font-bold mb-2">(2) Relational & Human Capital</h4>
+                                <ul class="list-disc list-inside text-sm space-y-1 opacity-90">
+                                    <li><b>Brand Trust:</b> Built on "Safe, Delicious, Affordable" and strictly avoiding artificial additives.</li>
+                                    <li><b>Gamified Dining:</b> "Bikkura Pon" introduced in 2000 turns dining into entertainment.</li>
+                                    <li><b>IP Partnerships:</b> Deepening positioning via world-class IPs.</li>
+                                    <li><b>Human Capital:</b> Standardized global training and specific "Customer Interaction Response Training".</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec4" class="sushi-card p-6 md:p-8 rounded-xl">
+            <h2 class="text-2xl font-bold kura-text-red dark:text-red-400 title-font border-b-2 border-red-100 dark:border-red-900 pb-2 mb-6">
+                <span data-lang="zh">🤝 4. 核心競爭力與關鍵合作夥伴</span>
+                <span data-lang="en">🤝 4. Core Competencies & Partners</span>
+            </h2>
+            
+            <div data-lang="zh" class="space-y-6">
+                <p class="text-sm opacity-90 italic">藏壽司能在高度同質化的迴轉壽司市場中建立深厚護城河，主要歸功於其科技與商業營運的深度整合。</p>
+                <div>
+                    <h3 class="font-bold text-lg border-b border-gray-300 dark:border-gray-600 pb-2 mb-3 kura-text-red dark:text-red-400">A. 核心競爭力 (Core Competencies)</h3>
+                    <ul class="space-y-4 text-sm">
+                        <li class="bg-gray-50 dark:bg-gray-700 p-4 rounded shadow-sm">
+                            <span class="font-bold text-base block mb-1">(1) 數據驅動與自動化營運：</span>
+                            專利的「鮮度君」抗菌壽司蓋結合 RFID 晶片，不僅解決衛生疑慮，更即時監控每盤壽司的停留時間。前端數據直接連結後台廚房演算法，精準預測各時段消耗量，在確保顛峰時段高翻桌率的同時，大幅減少食物浪費。
+                        </li>
+                        <li class="bg-gray-50 dark:bg-gray-700 p-4 rounded shadow-sm">
+                            <span class="font-bold text-base block mb-1">(2) 遊戲化與極致的顧客體驗設計：</span>
+                            「扭蛋遊戲 (Bikkura Pon)」是極具巧思的商業策略。每吃五盤抽獎一次的機制系統性地拉高了客單價；搭配獨特的水池回收系統，更巧妙地將「收桌」的勞力成本轉嫁給消費者，達成雙贏。
+                        </li>
+                        <li class="bg-gray-50 dark:bg-gray-700 p-4 rounded shadow-sm">
+                            <span class="font-bold text-base block mb-1">(3) 精實與標準化的擴展能力：</span>
+                            從中央廚房供應鏈到門市營運的高度模組化 SOP，提供了強悍的跨國擴張能力，讓其在台灣與美國快速展店時，仍能維持高度一致的品質與成本控制。
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg border-b border-gray-300 dark:border-gray-600 pb-2 mb-3 kura-text-red dark:text-red-400">B. 互補資產與關鍵合作夥伴</h3>
+                    <ul class="space-y-3 text-sm ml-2 list-disc list-inside opacity-90">
+                        <li><span class="font-bold">知名 IP 授權夥伴：</span> 扭蛋裡的獎品是關鍵互補資產。藏壽司定期與鬼滅之刃、三麗鷗、吉卜力或 BTS 等世界級 IP 合作，創造短期爆發性流量並精準打擊多元客群。</li>
+                        <li><span class="font-bold">全球海鮮供應鏈與冷鏈物流：</span> 在原物料通膨下，與大型漁業及國際冷鏈物流建立長期穩定的夥伴關係，是維持「高CP值」與抵禦市場價格波動的基石。</li>
+                        <li><span class="font-bold">硬體供應商與大型商場開發商：</span> 與科技硬體商合作研發精準輸送帶馬達；並與大型商場策略結盟，確保硬體高效運作與絕佳的客流量。</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div data-lang="en" class="space-y-6">
+                <p class="text-sm opacity-90 italic">Kura Sushi's deep moat in the homogeneous conveyor-belt sushi market is due to deep integration of technology and business operations.</p>
+                <div>
+                    <h3 class="font-bold text-lg border-b border-gray-300 dark:border-gray-600 pb-2 mb-3 kura-text-red dark:text-red-400">A. Core Competencies</h3>
+                    <ul class="space-y-4 text-sm">
+                        <li class="bg-gray-50 dark:bg-gray-700 p-4 rounded shadow-sm">
+                            <span class="font-bold text-base block mb-1">(1) Data-Driven and Automated Operations:</span>
+                            The patented "Sendo-kun" cover combined with RFID chips resolves hygiene concerns and monitors time in real-time. Frontend data connects to backend kitchen algorithms to accurately predict food consumption, significantly reducing waste while maximizing table turnover rates.
+                        </li>
+                        <li class="bg-gray-50 dark:bg-gray-700 p-4 rounded shadow-sm">
+                            <span class="font-bold text-base block mb-1">(2) Gamified Customer Experience Design:</span>
+                            The "Bikkura Pon" (capsule toy game) systematically drives up the average transaction value by offering a chance to win every five plates. Coupled with the automated plate-return water lane, it cleverly transfers the labor cost of clearing tables to consumers.
+                        </li>
+                        <li class="bg-gray-50 dark:bg-gray-700 p-4 rounded shadow-sm">
+                            <span class="font-bold text-base block mb-1">(3) Lean and Standardized Scalability:</span>
+                            Highly modular SOPs, from central kitchen supply chain to store operations, provide strong cross-border expansion capabilities. This maintains highly consistent quality and cost control across different markets like Taiwan and the US.
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg border-b border-gray-300 dark:border-gray-600 pb-2 mb-3 kura-text-red dark:text-red-400">B. Complementary Assets & Key Partners</h3>
+                    <ul class="space-y-3 text-sm ml-2 list-disc list-inside opacity-90">
+                        <li><span class="font-bold">Renowned IP Partners:</span> Regular collaborations with world-class IPs like Demon Slayer, Sanrio, or BTS generate immense short-term traffic bursts and accurately target diverse demographics.</li>
+                        <li><span class="font-bold">Global Seafood Supply Chain & Logistics:</span> Long-term partnerships with large local fisheries and international cold-chain logistics serve as a crucial asset for buffering against market price fluctuations.</li>
+                        <li><span class="font-bold">Hardware & Real Estate Developers:</span> Tech hardware suppliers provide ordering tablets/motors. Strategic alliances with mall developers ensure prime locations with excellent foot traffic.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="sec5" class="sushi-card p-6 md:p-8 rounded-xl">
+            <h2 class="text-2xl font-bold kura-text-red dark:text-red-400 title-font border-b-2 border-red-100 dark:border-red-900 pb-2 mb-6">
+                <span data-lang="zh">📈 5. 動態能力 (含近期時事)</span>
+                <span data-lang="en">📈 5. Dynamic Capabilities</span>
+            </h2>
+            
+            <div data-lang="zh" class="space-y-6">
+                <div class="bg-yellow-50 dark:bg-gray-700 p-5 rounded-lg border-l-4 border-yellow-500 shadow-sm">
+                    <h3 class="font-bold text-lg mb-2 text-yellow-800 dark:text-yellow-400">A. 感知能力 (Sensing)：敏銳捕捉「食安信任危機」與「缺工潮」</h3>
+                    <p class="text-sm opacity-90 leading-relaxed">
+                        <b>(1) 近期產業背景：</b>2023至2024年間，日本爆發「壽司恐怖攻擊」事件，台灣隨後也在2024年初面臨連鎖餐飲食安風暴；同時，全球餐飲業正面臨嚴峻的缺工與基本工資調漲壓力。<br><br>
+                        <b>(2) 戰略感知：</b>藏壽司管理層敏銳地意識到，傳統「開放式迴轉台」商業模式正面臨毀滅性的消費者信任危機。他們感知到，單純增加人工巡邏已無法解決食安風險，也無法修補日益惡化的成本結構。
+                    </p>
+                </div>
+                <div class="bg-red-50 dark:bg-gray-700 p-5 rounded-lg border-l-4 border-[#c8102E] shadow-sm">
+                    <h3 class="font-bold text-lg mb-3 kura-text-red dark:text-red-400">B. 抓住與轉型能力 (Seizing & Transforming)：運用 AI 重塑營運與組織</h3>
+                    <ul class="space-y-4 text-sm opacity-90">
+                        <li>
+                            <b class="text-base text-gray-900 dark:text-white block mb-1">(1) 敏捷部署 AI 智能防護系統：</b>
+                            面對惡意破壞與食安疑慮，藏壽司展現將技術轉化為商業解方的強大能力，迅速將店內攝影機全面升級為具備 <span class="kura-text-red dark:text-red-400 font-bold">AI 視覺辨識技術</span> 的系統。當 AI 偵測到顧客將盤子放回軌道或有異常開蓋動作時，會立即通報後台。此舉不僅挽救了信任危機，更在危機中建立了新的產業科技標準。
+                        </li>
+                        <li>
+                            <b class="text-base text-gray-900 dark:text-white block mb-1">(2) 組織重組與防禦機制：</b>
+                            根據 2024 年報，為應對台灣食安危機，藏壽司主動發起組織改造。他們迅速將資源集中於四大核心領域：<b>品質管理、設施優化、客訴回應、公關媒體</b>。這種能依據外部危機迅速動員內部資源、改變治理結構的能力，是極度關鍵的動態能力。
+                        </li>
+                        <li>
+                            <b class="text-base text-gray-900 dark:text-white block mb-1">(3) 商業模式升級（全球旗艦店策略）：</b>
+                            為了突破平價壽司的毛利天花板並抵禦同質化競爭，藏壽司積極推動「全球旗艦店」（例如：高雄時代大道店、日本銀座店）。他們將傳統快餐空間轉型為融合江戶時代文化、白木裝潢與祭典遊戲的<b>「體驗式餐飲空間」</b>，精準捕捉了疫後消費者對於高層次娛樂體驗的渴望，成功重構品牌價值與獲利模式。
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div data-lang="en" class="space-y-6">
+                <div class="bg-yellow-50 dark:bg-gray-700 p-5 rounded-lg border-l-4 border-yellow-500 shadow-sm">
+                    <h3 class="font-bold text-lg mb-2 text-yellow-800 dark:text-yellow-400">A. Sensing: Capturing the "Food Safety Trust Crisis" and "Labor Shortages"</h3>
+                    <p class="text-sm opacity-90 leading-relaxed">
+                        <b>(1) Recent Industry Context:</b> Between 2023 and 2024, Japan experienced the "sushi terrorism" incidents, and Taiwan faced multiple food safety crises. Simultaneously, the global F&B industry is facing severe labor shortages.<br><br>
+                        <b>(2) Strategic Sensing:</b> Management realized the traditional "open conveyor belt" model faced a devastating crisis of consumer trust. They sensed that merely increasing staff patrols could no longer solve food safety risks or fix cost structures.
+                    </p>
+                </div>
+                <div class="bg-red-50 dark:bg-gray-700 p-5 rounded-lg border-l-4 border-[#c8102E] shadow-sm">
+                    <h3 class="font-bold text-lg mb-3 kura-text-red dark:text-red-400">B. Seizing and Transforming: Reshaping Operations with AI</h3>
+                    <ul class="space-y-4 text-sm opacity-90">
+                        <li>
+                            <b class="text-base text-gray-900 dark:text-white block mb-1">(1) Agile Deployment of AI Smart Protection Systems:</b>
+                            Demonstrated strong ability by rapidly upgrading in-store camera systems with <span class="kura-text-red dark:text-red-400 font-bold">AI visual recognition technology</span>. When the AI detects a customer returning a plate or an unusual cover-opening motion, the system alerts the back office. This established a new industry standard.
+                        </li>
+                        <li>
+                            <b class="text-base text-gray-900 dark:text-white block mb-1">(2) Organizational Restructuring and Defense Mechanisms:</b>
+                            According to 2024 annual reports, Kura Sushi proactively initiated restructuring to respond to food safety crises in Taiwan. They rapidly concentrated resources into Quality Management, Facility Optimization, Customer Complaint Response, and Media/PR.
+                        </li>
+                        <li>
+                            <b class="text-base text-gray-900 dark:text-white block mb-1">(3) Business Model Upgrades (Global Flagship Stores):</b>
+                            To break through the gross margin ceiling, Kura Sushi actively promoted "Global Flagship Stores" (e.g., Time Avenue store in Kaohsiung, Ginza store). They transformed fast-casual dining into an "Experiential Dining" space combining Edo-period culture and festival games, capturing post-pandemic consumer desires.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="fixed bottom-0 left-0 right-0 bg-[#1a1a1a] text-[#e6cda3] px-4 py-3 flex justify-between items-center text-xs shadow-2xl z-40 border-t-4 border-[#c8102E]">
+        <div class="flex items-center">
+            <span class="bg-[#c8102E] text-white px-2 py-0.5 rounded mr-3 font-bold">SPA v3.0 MAX 🍣</span>
+            <span data-lang="zh">© 2026 亞洲藏壽司專題研究小組</span>
+            <span data-lang="en">© 2026 Kura Sushi TP Research Group</span>
+        </div>
+        <div class="text-right font-medium text-[10px] md:text-xs leading-tight">
+            <span data-lang="zh">組員：Tarastra (112212011) | Alice (112212031)</span>
+            <span data-lang="en">Members: Tarastra (112212011) | Alice (112212031)</span>
+        </div>
+    </footer>
+
+    <script>
+        const menuData = [
+            { id: 'sec1', zh: '1. 核心業務', en: '1. Core Business' },
+            { id: 'sec2', zh: '2. 企業價值鏈', en: '2. Value Chain' },
+            { id: 'sec3', zh: '3. 關鍵資源', en: '3. Key Resources' },
+            { id: 'sec4', zh: '4. 核心競爭力', en: '4. Competencies' },
+            { id: 'sec5', zh: '5. 動態能力', en: '5. Capabilities' }
+        ];
+
+        const navLinks = document.getElementById('navLinks');
+        menuData.forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = "w-full text-left p-3 my-1 hover:bg-red-50 hover:text-[#c8102E] dark:hover:bg-gray-700 dark:hover:text-white rounded-md transition-colors duration-200 text-sm font-bold flex justify-between items-center border-b border-gray-100 dark:border-gray-700";
+            btn.innerHTML = `<span data-lang="zh">${item.zh}</span><span data-lang="en">${item.en}</span> <span class="opacity-30 text-xs">🍣</span>`;
+            btn.onclick = () => {
+                document.getElementById(item.id).scrollIntoView({behavior: 'smooth'});
+                toggleMenu(); 
+            };
+            navLinks.appendChild(btn);
+        });
+
+        const sideMenu = document.getElementById('sideMenu');
+        const overlay = document.getElementById('overlay');
+        function toggleMenu() {
+            const isOpen = sideMenu.style.transform === 'translateX(0px)';
+            sideMenu.style.transform = isOpen ? 'translateX(-100%)' : 'translateX(0px)';
+            overlay.style.opacity = isOpen ? '0' : '0.5';
+            overlay.style.pointerEvents = isOpen ? 'none' : 'auto';
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function toggleLanguage() {
+            const body = document.body;
+            const currentLang = body.getAttribute('data-lang');
+            body.setAttribute('data-lang', currentLang === 'zh' ? 'en' : 'zh');
+        }
+    </script>
+</body>
+</html>

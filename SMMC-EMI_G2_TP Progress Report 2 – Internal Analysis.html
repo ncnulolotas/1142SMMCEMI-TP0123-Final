@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVA AIR | Corporate Strategy & Global Operations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Noto+Sans+TC:wght@300;400;700&display=swap');
+        
+        :root { --eva-green: #005a31; --eva-orange: #e57200; --deep-slate: #1e293b; }
+        body { font-family: 'Montserrat', 'Noto Sans TC', sans-serif; scroll-behavior: smooth; background: #fdfdfd; color: var(--deep-slate); }
+        .hero-video-overlay { background: linear-gradient(135deg, rgba(0,90,49,0.9) 0%, rgba(30,41,59,0.8) 100%); }
+        .section-card { transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 1px solid #e2e8f0; }
+        .section-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); border-color: var(--eva-green); }
+        .gradient-text { background: linear-gradient(to right, #005a31, #00a859); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    </style>
+</head>
+<body>
+
+    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-md shadow-sm py-4 px-8 flex justify-between items-center border-b border-gray-100">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-[#005a31] rounded-xl flex items-center justify-center text-white shadow-lg shadow-green-900/20">
+                <i class="fas fa-paper-plane text-xl"></i>
+            </div>
+            <div>
+                <span class="text-2xl font-black text-[#005a31] block leading-none">EVA AIR</span>
+                <span class="text-[10px] uppercase tracking-[0.2em] font-bold text-gray-500">Corporate Excellence</span>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-10">
+            <div class="hidden lg:flex gap-8 font-semibold text-sm uppercase tracking-wider text-gray-600">
+                <a href="#segments" class="hover:text-[#005a31] transition-colors" data-en="Segments" data-zh="核心部門">Segments</a>
+                <a href="#value-chain" class="hover:text-[#005a31] transition-colors" data-en="Value Chain" data-zh="價值鏈">Value Chain</a>
+                <a href="#capabilities" class="hover:text-[#005a31] transition-colors" data-en="Capabilities" data-zh="動態能力">Capabilities</a>
+                <a href="#financials" class="hover:text-[#005a31] transition-colors" data-en="Insights" data-zh="財務洞察">Insights</a>
+            </div>
+            <button onclick="toggleLanguage()" class="border-2 border-[#005a31] text-[#005a31] px-5 py-2 rounded-full text-xs font-bold hover:bg-[#005a31] hover:text-white transition-all">
+                <i class="fas fa-language mr-2"></i><span id="lang-text">繁體中文</span>
+            </button>
+        </div>
+    </nav>
+
+    <header class="relative h-[90vh] flex items-center px-8 lg:px-24 overflow-hidden bg-slate-900">
+        <div class="absolute inset-0 hero-video-overlay z-10"></div>
+        <img src="https://images.unsplash.com/photo-1542296332-2e4473faf563?q=80&w=2070" class="absolute inset-0 w-full h-full object-cover opacity-50" alt="EVA Fleet">
+        
+        <div class="relative z-20 max-w-4xl">
+            <div class="inline-block px-4 py-1 border border-orange-400 text-orange-400 text-xs font-bold tracking-widest uppercase mb-6 rounded-full" data-en="Star Alliance Member" data-zh="星空聯盟成員">Star Alliance Member</div>
+            <h1 id="hero-title" class="text-5xl lg:text-8xl font-bold text-white mb-6 leading-tight">Leading the Future <br><span class="text-green-400">of Aviation.</span></h1>
+            <p id="hero-desc" class="text-lg lg:text-xl text-gray-300 mb-10 max-w-2xl font-light leading-relaxed">
+                A 5-Star Skytrax global carrier specializing in premium passenger experiences and high-value cargo logistics.
+            </p>
+            <div class="flex gap-4">
+                <a href="#segments" class="bg-[#e57200] text-white px-10 py-4 rounded-lg font-bold shadow-xl shadow-orange-900/20 hover:scale-105 transition-transform" data-en="Explore Strategy" data-zh="探索策略">Explore Strategy</a>
+                <a href="#financials" class="bg-white/10 backdrop-blur-md border border-white/20 text-white px-10 py-4 rounded-lg font-bold hover:bg-white/20 transition-all" data-en="Financial Data" data-zh="財務數據">Financial Data</a>
+            </div>
+        </div>
+    </header>
+
+    <section id="segments" class="py-24 px-8 lg:px-24">
+        <div class="text-center mb-20">
+            <h2 class="text-xs font-black text-[#e57200] uppercase tracking-[0.4em] mb-4" data-en="Core Business" data-zh="核心業務">Core Business</h2>
+            <h3 class="text-4xl lg:text-5xl font-bold gradient-text" data-en="The Dual-Engine Growth Model" data-zh="雙引擎成長模式">The Dual-Engine Growth Model</h3>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-10">
+            <div class="section-card bg-white p-12 rounded-3xl">
+                <span class="text-6xl font-black text-gray-100 absolute top-4 right-8">01</span>
+                <i class="fas fa-plane-departure text-4xl text-[#005a31] mb-8"></i>
+                <h4 class="text-2xl font-bold mb-4" data-en="Passenger Excellence" data-zh="卓越客運服務">Passenger Excellence</h4>
+                <p class="text-gray-600 mb-6" data-en="EVA led Taiwan airlines in H1 2025 revenue (NT$110B), maintaining a premium positioning through Royal Laurel and 5-star service quality." data-zh="長榮航空 2025 上半年營收領先台灣同業（約 1,100 億台幣），憑藉皇璽桂冠艙與五星級服務維持高端定位。">EVA led Taiwan airlines in H1 2025 revenue (NT$110B), maintaining a premium positioning through Royal Laurel and 5-star service quality.</p>
+                <div class="grid grid-cols-2 gap-4 border-t pt-6">
+                    <div>
+                        <span class="block text-2xl font-bold text-[#005a31]">60-70%</span>
+                        <span class="text-xs text-gray-500 uppercase font-bold" data-en="Revenue Share" data-zh="營收佔比">Revenue Share</span>
+                    </div>
+                    <div>
+                        <span class="block text-2xl font-bold text-[#005a31]">5-Star</span>
+                        <span class="text-xs text-gray-500 uppercase font-bold" data-en="Skytrax Rating" data-zh="Skytrax 評級">Skytrax Rating</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card bg-white p-12 rounded-3xl">
+                <span class="text-6xl font-black text-gray-100 absolute top-4 right-8">02</span>
+                <i class="fas fa-shipplane text-4xl text-[#e57200] mb-8"></i>
+                <h4 class="text-2xl font-bold mb-4" data-en="Global Cargo Logistics" data-zh="全球貨運物流">Global Cargo Logistics</h4>
+                <p class="text-gray-600 mb-6" data-en="Focusing on high-value AI servers and semiconductors, cargo has grown into a major pillar with +14.3% YoY growth driven by the tech supply chain." data-zh="專注於高價值 AI 伺服器與半導體運送，受惠於科技供應鏈，貨運營收年增長達 14.3%，成為重要支柱。">Focusing on high-value AI servers and semiconductors, cargo has grown into a major pillar with +14.3% YoY growth driven by the tech supply chain.</p>
+                <div class="grid grid-cols-2 gap-4 border-t pt-6">
+                    <div>
+                        <span class="block text-2xl font-bold text-[#e57200]">20-30%</span>
+                        <span class="text-xs text-gray-500 uppercase font-bold" data-en="Revenue Share" data-zh="營收佔比">Revenue Share</span>
+                    </div>
+                    <div>
+                        <span class="block text-2xl font-bold text-[#e57200]">50/50</span>
+                        <span class="text-xs text-gray-500 uppercase font-bold" data-en="Long-term Goal" data-zh="長期目標 (客/貨)">Long-term Goal</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="value-chain" class="py-24 bg-slate-50 px-8 lg:px-24">
+        <div class="max-w-6xl mx-auto">
+            <h3 class="text-3xl font-bold mb-12 text-center" data-en="Corporate Value Chain" data-zh="企業價值鏈">Corporate Value Chain</h3>
+            <div class="space-y-6">
+                <div class="bg-white p-8 rounded-2xl shadow-sm border-l-8 border-[#005a31]">
+                    <h5 class="font-bold text-[#005a31] uppercase tracking-widest text-sm mb-4" data-en="Primary Activities" data-zh="主要活動">Primary Activities</h5>
+                    <div class="grid md:grid-cols-4 gap-6 text-sm">
+                        <div class="p-4 bg-slate-50 rounded-lg">
+                            <strong class="block mb-2" data-en="Operations" data-zh="營運">Operations</strong>
+                            <span data-en="Fleet maintenance, safety checks, and crew management." data-zh="機隊維修、安全檢查及機組人員管理。">Fleet maintenance, safety checks, and crew management.</span>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-lg">
+                            <strong class="block mb-2" data-en="Outbound Logistics" data-zh="輸出物流">Outbound Logistics</strong>
+                            <span data-en="Global passenger and cargo delivery networks." data-zh="全球客運與貨運交付網絡。">Global passenger and cargo delivery networks.</span>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-lg">
+                            <strong class="block mb-2" data-en="Marketing & Sales" data-zh="行銷銷售">Marketing & Sales</strong>
+                            <span data-en="Strategic pricing and Star Alliance partnerships." data-zh="策略定價與星空聯盟合作夥伴。">Strategic pricing and Star Alliance partnerships.</span>
+                        </div>
+                        <div class="p-4 bg-slate-50 rounded-lg">
+                            <strong class="block mb-2" data-en="Service" data-zh="售後服務">Service</strong>
+                            <span data-en="Infinity MileageLands loyalty and cabin service." data-zh="無限萬哩遊酬賓計畫及機艙服務。">Infinity MileageLands loyalty and cabin service.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="capabilities" class="py-24 px-8 lg:px-24">
+        <div class="grid lg:grid-cols-3 gap-12">
+            <div class="lg:col-span-1">
+                <h3 class="text-4xl font-bold mb-6" data-en="Dynamic Capabilities" data-zh="企業動態能力">Dynamic Capabilities</h3>
+                <p class="text-gray-500 leading-relaxed" data-en="EVA Air doesn't just react; it anticipates. Through sensing, seizing, and reconfiguring, we stay ahead of global market shifts." data-zh="長榮航空不僅是應對變化，更是預見未來。透過察覺、掌握與轉型，我們在全市場變動中保持領先。">
+                    EVA Air doesn't just react; it anticipates. Through sensing, seizing, and reconfiguring, we stay ahead of global market shifts.
+                </p>
+            </div>
+            <div class="lg:col-span-2 grid md:grid-cols-2 gap-8">
+                <div class="p-8 bg-[#005a31] text-white rounded-3xl">
+                    <i class="fas fa-microchip text-3xl mb-6 text-green-400"></i>
+                    <h5 class="text-xl font-bold mb-2" data-en="Digital Transformation" data-zh="數位轉型">Digital Transformation</h5>
+                    <p class="text-sm opacity-80" data-en="First airline in Taiwan to adopt IATA ONE Record (2025) for smart logistics and paperless operations." data-zh="2025 台灣首家導入 IATA ONE Record 的航空公司，推動智慧物流與無紙化營運。">First airline in Taiwan to adopt IATA ONE Record (2025) for smart logistics and paperless operations.</p>
+                </div>
+                <div class="p-8 bg-[#1e293b] text-white rounded-3xl">
+                    <i class="fas fa-globe-americas text-3xl mb-6 text-orange-400"></i>
+                    <h5 class="text-xl font-bold mb-2" data-en="Network Expansion" data-zh="航網擴張">Network Expansion</h5>
+                    <p class="text-sm opacity-80" data-en="Strategic launches for Washington D.C. (2026) and expansion into New Delhi and Boston." data-zh="2026 華盛頓航線策略啟航，並計畫擴張至新德里與波士頓。">Strategic launches for Washington D.C. (2026) and expansion into New Delhi and Boston.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="financials" class="bg-gray-50 py-16 px-8 border-y border-gray-200">
+        <div class="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+            <div>
+                <span class="block text-4xl font-bold text-gray-800">NT$141B</span>
+                <span class="text-xs text-gray-500 uppercase tracking-widest font-bold" data-en="Asset Value" data-zh="資產總值">Asset Value</span>
+            </div>
+            <div>
+                <span class="block text-4xl font-bold text-gray-800">90+</span>
+                <span class="text-xs text-gray-500 uppercase tracking-widest font-bold" data-en="Modern Fleet" data-zh="先進機隊">Modern Fleet</span>
+            </div>
+            <div>
+                <span class="block text-4xl font-bold text-gray-800">NT$77B</span>
+                <span class="text-xs text-gray-500 uppercase tracking-widest font-bold" data-en="Cash Reserves" data-zh="現金儲備">Cash Reserves</span>
+            </div>
+            <div>
+                <span class="block text-4xl font-bold text-gray-800">1,000+</span>
+                <span class="text-xs text-gray-500 uppercase tracking-widest font-bold" data-en="Destinations" data-zh="服務航點">Destinations</span>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-slate-900 text-white py-20 px-8 text-center">
+        <div class="mb-8 opacity-50 flex justify-center gap-6">
+            <i class="fab fa-facebook-f hover:text-white cursor-pointer transition-colors"></i>
+            <i class="fab fa-linkedin-in hover:text-white cursor-pointer transition-colors"></i>
+            <i class="fab fa-instagram hover:text-white cursor-pointer transition-colors"></i>
+        </div>
+        <p class="text-sm text-gray-500">&copy; 2026 EVA AIR Strategic Comprehensive Report. Built for Academic Excellence.</p>
+    </footer>
+
+    <script>
+        let currentLang = 'en';
+        const content = {
+            en: {
+                title: "Leading the Future <br><span class='text-green-400'>of Aviation.</span>",
+                desc: "A 5-Star Skytrax global carrier specializing in premium passenger experiences and high-value cargo logistics.",
+                langBtn: "繁體中文"
+            },
+            zh: {
+                title: "領航未來 <br><span class='text-green-400'>卓越飛行。</span>",
+                desc: "Skytrax 五星級全球航空公司，深耕高端客運體驗與高價值貨運物流。",
+                langBtn: "English"
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'zh' : 'en';
+            document.getElementById('hero-title').innerHTML = content[currentLang].title;
+            document.getElementById('hero-desc').innerText = content[currentLang].desc;
+            document.getElementById('lang-text').innerText = content[currentLang].langBtn;
+            document.querySelectorAll('[data-en]').forEach(el => {
+                el.innerText = el.getAttribute(`data-${currentLang}`);
+            });
+        }
+    </script>
+</body>
+</html>

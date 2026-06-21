@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EVA Air (長榮航空) - Strategic Business Analysis (TP3)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            eva: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#005F40', // EVA Air Deep Emerald
+              900: '#064e3b',
+              gold: '#C5A059', // Secondary Gold Accent
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Bilingual Display Management */
+    .lang-en { display: block; }
+    .lang-zh { display: none; }
+    span.lang-en { display: inline; }
+    span.lang-zh { display: none; }
+    
+    html.lang-mode-zh .lang-en { display: none; }
+    html.lang-mode-zh .lang-zh { display: block; }
+    html.lang-mode-zh span.lang-en { display: none; }
+    html.lang-mode-zh span.lang-zh { display: inline; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(241, 245, 249, 0.5);
+    }
+    .dark ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #005F40;
+      border-radius: 4px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #10b981;
+    }
+
+    /* Glassmorphism Classes */
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0, 95, 64, 0.1);
+    }
+    .dark .glass-nav {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+    }
+
+    /* Guided Tour Animations */
+    @keyframes audio-wave {
+      0%, 100% { height: 4px; }
+      50% { height: 18px; }
+    }
+    .animate-wave {
+      animation: audio-wave 1s ease-in-out infinite;
+      animation-play-state: paused;
+    }
+    .playing .animate-wave {
+      animation-play-state: running;
+    }
+    .playing-glow {
+      animation: pulse-glow 2s infinite;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.2; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.1); }
+    }
+    .tour-active-section {
+      border-color: #ff4a1c !important;
+      box-shadow: 0 10px 30px -5px rgba(255, 74, 28, 0.15), 0 8px 10px -6px rgba(255, 74, 28, 0.1) !important;
+      transform: scale(1.01);
+      z-index: 10;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 font-sans transition-colors duration-300">
+
+  <!-- Scroll Progress Bar -->
+  <div class="fixed top-0 left-0 w-full h-1 bg-slate-200 dark:bg-slate-800 z-50">
+    <div id="scrollProgress" class="h-full bg-eva-800 dark:bg-eva-500 w-0 transition-all duration-100"></div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <nav class="fixed top-0 left-0 w-full z-40 glass-nav transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <div class="flex items-center gap-2">
+          <div class="bg-eva-800 text-white p-2 rounded-lg flex items-center justify-center">
+            <i class="fa-solid fa-plane-departure text-sm md:text-base"></i>
+          </div>
+          <div>
+            <span class="font-bold text-lg md:text-xl tracking-tight text-eva-800 dark:text-eva-500">G2 - TP3</span>
+            <span class="text-xs block text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">EVA Air Business Study</span>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation Items -->
+        <div class="hidden lg:flex items-center space-x-1">
+          <a href="#vertical" class="px-3 py-2 rounded-md text-sm font-medium hover:text-eva-800 dark:hover:text-eva-500 transition-colors">
+            <span class="lang-en">Vertical Integration</span>
+            <span class="lang-zh">垂直整合</span>
+          </a>
+          <a href="#horizontal" class="px-3 py-2 rounded-md text-sm font-medium hover:text-eva-800 dark:hover:text-eva-500 transition-colors">
+            <span class="lang-en">Horizontal Diversification</span>
+            <span class="lang-zh">水平多元化</span>
+          </a>
+          <a href="#geographical" class="px-3 py-2 rounded-md text-sm font-medium hover:text-eva-800 dark:hover:text-eva-500 transition-colors">
+            <span class="lang-en">Geographical Expansion</span>
+            <span class="lang-zh">地理擴張</span>
+          </a>
+          <a href="#entry" class="px-3 py-2 rounded-md text-sm font-medium hover:text-eva-800 dark:hover:text-eva-500 transition-colors">
+            <span class="lang-en">Entry Strategy</span>
+            <span class="lang-zh">進入策略</span>
+          </a>
+          <a href="#challenges" class="px-3 py-2 rounded-md text-sm font-medium hover:text-eva-800 dark:hover:text-eva-500 transition-colors">
+            <span class="lang-en">Challenges & Suggestions</span>
+            <span class="lang-zh">挑戰與建議</span>
+          </a>
+        </div>
+
+        <!-- Utility Controls (Search, Theme, Language) -->
+        <div class="flex items-center space-x-2 md:space-x-4">
+          <!-- Live Search Bar -->
+          <div class="relative hidden sm:block">
+            <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+            <input type="text" id="searchInput" placeholder="Search / 搜尋..." class="pl-9 pr-4 py-1.5 text-sm rounded-full border border-slate-300 dark:border-slate-700 bg-white/50 dark:bg-slate-800/50 focus:outline-none focus:ring-2 focus:ring-eva-800 dark:focus:ring-eva-500 transition-all w-40 focus:w-60">
+          </div>
+
+          <!-- Language Toggle Switch -->
+          <button onclick="toggleLanguage()" class="relative inline-flex items-center justify-center p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors group" title="Switch Language">
+            <i class="fa-solid fa-language text-slate-600 dark:text-slate-300 text-lg"></i>
+            <span class="ml-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">
+              <span class="lang-en">繁中</span>
+              <span class="lang-zh">EN</span>
+            </span>
+          </button>
+
+          <!-- Dark/Light Theme Switcher -->
+          <button onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" title="Toggle Theme">
+            <i id="themeIcon" class="fa-solid fa-moon text-slate-600 dark:text-slate-300 text-lg"></i>
+          </button>
+
+          <!-- Mobile Menu Button -->
+          <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+            <i class="fa-solid fa-bars text-xl"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden lg:hidden px-4 pt-2 pb-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 transition-all">
+      <div class="flex flex-col space-y-2">
+        <!-- Live Search Mobile -->
+        <div class="relative py-2">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </span>
+          <input type="text" id="searchMobile" placeholder="Search / 搜尋..." class="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-eva-800 dark:focus:ring-eva-500">
+        </div>
+        <a href="#vertical" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span class="lang-en">1. Vertical Integration</span>
+          <span class="lang-zh">1. 垂直整合</span>
+        </a>
+        <a href="#horizontal" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span class="lang-en">2. Horizontal Diversification</span>
+          <span class="lang-zh">2. 水平多元化</span>
+        </a>
+        <a href="#geographical" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span class="lang-en">3. Geographical Expansion</span>
+          <span class="lang-zh">3. 地理擴張</span>
+        </a>
+        <a href="#entry" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span class="lang-en">4. Entry Strategy Model</span>
+          <span class="lang-zh">4. 進入策略模型</span>
+        </a>
+        <a href="#challenges" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-slate-100 dark:hover:bg-slate-800">
+          <span class="lang-en">5. Challenges & Suggestions</span>
+          <span class="lang-zh">5. 未來挑戰與建議</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Dashboard Header -->
+  <header class="relative pt-32 pb-20 bg-gradient-to-br from-eva-900 via-eva-800 to-emerald-950 text-white overflow-hidden">
+    <!-- Animated particle grid backdrops -->
+    <div class="absolute inset-0 opacity-10 bg-[linear-gradient(to_right,#808080_1px,transparent_1px),linear-gradient(to_bottom,#808080_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+    <div class="absolute -top-40 -right-40 w-96 h-96 bg-eva-gold/20 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="text-center max-w-3xl mx-auto">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-eva-gold/20 text-eva-gold border border-eva-gold/30 mb-4 animate-pulse">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <span class="lang-en">Corporate Case Study: TP3</span>
+          <span class="lang-zh">企業策略案例研究：TP3</span>
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-black tracking-tight mb-6">
+          <span class="lang-en">Strategic Business Model of EVA Air</span>
+          <span class="lang-zh">長榮航空策略商業模式分析</span>
+        </h1>
+        <p class="text-base sm:text-lg text-emerald-100 leading-relaxed mb-8">
+          <span class="lang-en">An academic analysis exploring EVA Air's vertical integration, product diversification, geographical expansion networks, strategic alliance partnerships, and future sustainability outlook within the Evergreen Group.</span>
+          <span class="lang-zh">深入分析長榮航空（EVA Air）在長榮集團生態圈下的垂直整合、產品多角化、全球地理網路擴張、戰略聯盟模式，以及面對未來永續發展的轉型藍圖。</span>
+        </p>
+      </div>
+
+      <!-- Quick Metrics Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12">
+        <div class="p-4 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm text-center">
+          <span class="block text-2xl sm:text-3xl font-extrabold text-eva-gold">55%</span>
+          <span class="text-xs text-emerald-200 uppercase tracking-widest block mt-1">
+            <span class="lang-en">EGAT Ownership</span>
+            <span class="lang-zh">長榮航太持股</span>
+          </span>
+        </div>
+        <div class="p-4 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm text-center">
+          <span class="block text-2xl sm:text-3xl font-extrabold text-eva-gold">76%</span>
+          <span class="text-xs text-emerald-200 uppercase tracking-widest block mt-1">
+            <span class="lang-en">EGAS Ownership</span>
+            <span class="lang-zh">長榮航勤持股</span>
+          </span>
+        </div>
+        <div class="p-4 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm text-center">
+          <span class="block text-2xl sm:text-3xl font-extrabold text-eva-gold">Star Alliance</span>
+          <span class="text-xs text-emerald-200 uppercase tracking-widest block mt-1">
+            <span class="lang-en">Joined 2013</span>
+            <span class="lang-zh">2013年加入盟</span>
+          </span>
+        </div>
+        <div class="p-4 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm text-center">
+          <span class="block text-2xl sm:text-3xl font-extrabold text-eva-gold">SKYTRAX 5★</span>
+          <span class="text-xs text-emerald-200 uppercase tracking-widest block mt-1">
+            <span class="lang-en">Premium Experience</span>
+            <span class="lang-zh">五星級航空榮譽</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Interactive Global Search Notifications -->
+  <div id="searchNotification" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+    <div class="bg-eva-50 border border-eva-500 text-eva-800 px-4 py-3 rounded-lg flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>
+          <span class="lang-en">Search filter active. Only matching sections are shown.</span>
+          <span class="lang-zh">已啟用搜尋過濾。僅顯示符合關鍵字的區塊。</span>
+        </span>
+      </div>
+      <button onclick="clearSearch()" class="text-eva-800 font-bold hover:underline">
+        <span class="lang-en">Clear</span>
+        <span class="lang-zh">清除</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Body Content Grid -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="lg:grid lg:grid-cols-4 lg:gap-8">
+      
+      <!-- Sticky Sidebar Navigation (ScrollSpy Outline) -->
+      <aside class="hidden lg:block lg:col-span-1">
+        <div class="sticky top-24 space-y-6">
+          <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-700/80">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-4">
+              <span class="lang-en">Study Outline</span>
+              <span class="lang-zh">章節目錄</span>
+            </h3>
+            <nav class="space-y-3" id="scrollspy-nav">
+              <a href="#vertical" class="scrollspy-link block text-sm font-medium border-l-2 border-slate-200 dark:border-slate-700 pl-3 py-1 hover:border-eva-800 dark:hover:border-eva-500 text-slate-500 dark:text-slate-400 hover:text-slate-900 transition-all">
+                <span class="lang-en">1. Vertical Integration</span>
+                <span class="lang-zh">1. 垂直整合佈局</span>
+              </a>
+              <a href="#horizontal" class="scrollspy-link block text-sm font-medium border-l-2 border-slate-200 dark:border-slate-700 pl-3 py-1 hover:border-eva-800 dark:hover:border-eva-500 text-slate-500 dark:text-slate-400 hover:text-slate-900 transition-all">
+                <span class="lang-en">2. Horizontal Diversification</span>
+                <span class="lang-zh">2. 水平多角化事業</span>
+              </a>
+              <a href="#geographical" class="scrollspy-link block text-sm font-medium border-l-2 border-slate-200 dark:border-slate-700 pl-3 py-1 hover:border-eva-800 dark:hover:border-eva-500 text-slate-500 dark:text-slate-400 hover:text-slate-900 transition-all">
+                <span class="lang-en">3. Geographical Expansion</span>
+                <span class="lang-zh">3. 地理市場擴張</span>
+              </a>
+              <a href="#entry" class="scrollspy-link block text-sm font-medium border-l-2 border-slate-200 dark:border-slate-700 pl-3 py-1 hover:border-eva-800 dark:hover:border-eva-500 text-slate-500 dark:text-slate-400 hover:text-slate-900 transition-all">
+                <span class="lang-en">4. Strategic Entry Modes</span>
+                <span class="lang-zh">4. 國際進入策略選擇</span>
+              </a>
+              <a href="#challenges" class="scrollspy-link block text-sm font-medium border-l-2 border-slate-200 dark:border-slate-700 pl-3 py-1 hover:border-eva-800 dark:hover:border-eva-500 text-slate-500 dark:text-slate-400 hover:text-slate-900 transition-all">
+                <span class="lang-en">5. Challenges & Suggestions</span>
+                <span class="lang-zh">5. 未來挑戰與解方</span>
+              </a>
+            </nav>
+          </div>
+
+          <!-- Document Info Quick Card -->
+          <div class="bg-gradient-to-br from-eva-800 to-emerald-900 text-white p-6 rounded-2xl shadow-sm">
+            <h4 class="font-bold text-sm tracking-wide text-eva-gold uppercase mb-2">
+              <span class="lang-en">Ecosystem Control</span>
+              <span class="lang-zh">生態圈主控權</span>
+            </h4>
+            <p class="text-xs text-emerald-100 leading-relaxed mb-4">
+              <span class="lang-en">EVA Air leverages specialized backward integration to guarantee world-class quality independent of unreliable third-party chains.</span>
+              <span class="lang-zh">長榮航空藉由高度垂直整合，掌握了技術維修、機場地勤及航空餐飲等核心環節，擺脫第三方供應鏈的不穩定因素。</span>
+            </p>
+            <div class="flex items-center gap-2 text-xs font-semibold text-white/90">
+              <i class="fa-solid fa-circle-check text-eva-gold"></i>
+              <span class="lang-en">Control over Supply Chain</span>
+              <span class="lang-zh">供應鏈自給自足</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Study Content -->
+      <div class="lg:col-span-3 space-y-16">
+
+        <!-- SECTION 1: Vertical Integration -->
+        <section id="vertical" class="section-card bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100 dark:border-slate-800/80 transition-all">
+          <!-- Audio player bar -->
+          <div class="flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-4 mb-6 gap-4">
+            <div class="flex items-center gap-2">
+              <span class="text-eva-800 dark:text-eva-500 font-extrabold text-lg">01</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+                <span class="lang-en">Vertical Integration Strategy</span>
+                <span class="lang-zh">垂直整合策略布局</span>
+              </h2>
+            </div>
+            <!-- Audio Controls Panel -->
+            <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900 px-2 py-1 rounded-full border border-slate-200 dark:border-slate-700 shadow-sm">
+              <div class="relative flex items-center">
+                <select onchange="updateGlobalSpeed(this.value)" class="section-speed-select bg-transparent text-slate-600 dark:text-slate-300 text-xs font-bold focus:outline-none cursor-pointer pl-2 pr-4 py-1 appearance-none">
+                  <option value="0.75">0.75x</option>
+                  <option value="1" selected>1x</option>
+                  <option value="1.25">1.25x</option>
+                  <option value="1.5">1.5x</option>
+                </select>
+                <div class="absolute right-1 pointer-events-none text-slate-400 text-[10px]">
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+              </div>
+              <span class="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></span>
+              <button onclick="playSpeech('vertical')" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-eva-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Play">
+                <i class="fa-solid fa-play"></i>
+              </button>
+              <button onclick="pauseSpeech()" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-eva-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Pause">
+                <i class="fa-solid fa-pause"></i>
+              </button>
+              <button onclick="resumeSpeech()" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-eva-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Resume">
+                <i class="fa-solid fa-forward-step"></i>
+              </button>
+              <button onclick="stopSpeech()" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-red-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Stop">
+                <i class="fa-solid fa-stop"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section Intro -->
+          <div class="speech-content leading-relaxed mb-8">
+            <p class="mb-4">
+              <span class="lang-en"><strong>EVA Air’s vertical integration strategy</strong> is a textbook example of how a major airline can secure control over its supply chain to guarantee safety, operational efficiency, and premium service quality. As part of the massive <strong>Evergreen Group</strong> (which originally built its empire in global shipping), EVA Air didn’t just build a network of flights; it built a self-sustaining ecosystem.</span>
+              <span class="lang-zh"><strong>長榮航空的垂直整合策略</strong>是大型航空公司控制供應鏈以確保飛航安全、提升營運效率與提供高階服務品質的教科書式範例。作為規模龐大的<strong>長榮集團</strong>（起源於全球海運帝國）旗下一員，長榮航空不單只是建立航空客貨運網絡，更打造了自給自足的產業生態圈。</span>
+            </p>
+            <p>
+              <span class="lang-en">Instead of relying heavily on third-party vendors for critical operations, EVA Air vertically integrates through specialized subsidiaries and joint ventures. This control spans from the ground up to the cabin.</span>
+              <span class="lang-zh">長榮航空不依賴第三方供應商處理關鍵的核心營運業務，而是藉由轉投資子公司與建立合資企業，全面落實「向後整合」控制權。這種掌控力從停機坪的地面維修，一路延伸至客艙內的客製服務。</span>
+            </p>
+          </div>
+
+          <!-- Vertical Subsidiaries Cards Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- EGAT Card -->
+            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 hover:shadow-md transition-all group">
+              <div class="flex items-start justify-between mb-4">
+                <div class="p-3 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl group-hover:bg-eva-800 group-hover:text-white transition-all">
+                  <i class="fa-solid fa-wrench text-xl"></i>
+                </div>
+                <span class="text-xs font-bold text-eva-gold bg-eva-gold/10 px-2.5 py-1 rounded-full">55% Stake</span>
+              </div>
+              <h3 class="font-extrabold text-lg mb-2">EGAT</h3>
+              <p class="text-xs text-slate-400 dark:text-slate-500 font-semibold mb-3">Evergreen Aviation Technologies Corp.</p>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <span class="lang-en">Handles heavy airframe maintenance, complex engine overhauls, and predictive servicing. By owning EGAT, EVA Air avoids long waiting backlogs at external MRO facilities, ensuring maximum safety and fleet reliability.</span>
+                <span class="lang-zh">長榮航太科技：負責大型機身修護、複雜發動機大修及預防性維護。掌握此MRO（維修補給與大修）設施能讓長榮航空避開外部排隊檔期，確保最大化的機隊妥善率。</span>
+              </p>
+            </div>
+
+            <!-- EGAS Card -->
+            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 hover:shadow-md transition-all group">
+              <div class="flex items-start justify-between mb-4">
+                <div class="p-3 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl group-hover:bg-eva-800 group-hover:text-white transition-all">
+                  <i class="fa-solid fa-truck-ramp-box text-xl"></i>
+                </div>
+                <span class="text-xs font-bold text-eva-gold bg-eva-gold/10 px-2.5 py-1 rounded-full">76% Stake</span>
+              </div>
+              <h3 class="font-extrabold text-lg mb-2">EGAS</h3>
+              <p class="text-xs text-slate-400 dark:text-slate-500 font-semibold mb-3">Evergreen Airline Services Corporation</p>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <span class="lang-en">Manages ground operations, passenger check-in baggage, ramp servicing, and aircraft deep cleaning. Highly optimized ground handling translates into reliable, short turnaround times at Taoyuan hub.</span>
+                <span class="lang-zh">長榮航勤：管理客運報到地勤服務、停機坪貨件裝卸、客艙深層清潔與地勤支援。高度優化的作業能縮短航機於桃園機場樞紐之周轉時間。</span>
+              </p>
+            </div>
+
+            <!-- SACL Card -->
+            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 hover:shadow-md transition-all group">
+              <div class="flex items-start justify-between mb-4">
+                <div class="p-3 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl group-hover:bg-eva-800 group-hover:text-white transition-all">
+                  <i class="fa-solid fa-boxes-stacked text-xl"></i>
+                </div>
+                <span class="text-xs font-bold text-eva-gold bg-eva-gold/10 px-2.5 py-1 rounded-full">72% Stake</span>
+              </div>
+              <h3 class="font-extrabold text-lg mb-2">SACL</h3>
+              <p class="text-xs text-slate-400 dark:text-slate-500 font-semibold mb-3">Evergreen Air Cargo Services Corporation</p>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <span class="lang-en">Controls physical warehousing terminals, dangerous goods handling, and cold-chain infrastructure to facilitate efficient global air-freight and seamless cargo handovers.</span>
+                <span class="lang-zh">長榮空運倉儲：負責實體貨站營運、高價值/危險品儲放及冷鏈基礎設施，加速長榮航空全球高科技與常溫物流的對接吞吐。</span>
+              </p>
+            </div>
+
+            <!-- In-flight Catering Card -->
+            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 hover:shadow-md transition-all group">
+              <div class="flex items-start justify-between mb-4">
+                <div class="p-3 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl group-hover:bg-eva-800 group-hover:text-white transition-all">
+                  <i class="fa-solid fa-utensils text-xl"></i>
+                </div>
+                <span class="text-xs font-bold text-eva-gold bg-eva-gold/10 px-2.5 py-1 rounded-full">74.8% & 55% Stakes</span>
+              </div>
+              <h3 class="font-extrabold text-lg mb-2">Evergreen Sky Catering</h3>
+              <p class="text-xs text-slate-400 dark:text-slate-500 font-semibold mb-3">Sky Catering & Everfamily International Foods</p>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <span class="lang-en">Designs five-star caliber cuisine for premium cabins, with Everfamily managing specialized ingredient sourcing and raw material quality control to safeguard global food standards.</span>
+                <span class="lang-zh">長榮空廚與長榮樂美食品：為高階客艙設計五星級機上美饌，樂美食品則強化了關鍵原材料的採購彈性與食安追溯，維持SKYTRAX五星級高水準品質。</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Highlight Panel: Unified Certifications -->
+          <div class="mt-8 p-6 rounded-2xl bg-eva-50 dark:bg-emerald-950/20 border border-eva-600/20">
+            <h4 class="font-extrabold text-eva-800 dark:text-eva-400 mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-award"></i>
+              <span class="lang-en">Synergy in High-Yield Logistics</span>
+              <span class="lang-zh">高收益物流的整合綜效</span>
+            </h4>
+            <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              <span class="lang-en">The synergy between EVA Air and its ground/cargo subsidiaries shows up clearly in high-yield logistics. EVA Air, EGAS, and the cargo divisions frequently secure unified international certifications together—such as the <strong>IATA CEIV certifications</strong> for transporting lithium batteries, fresh goods, and live animals. Because the airline and the ground handlers belong to the same parent ecosystem, they can standardize tracking, digital infrastructure (like adopting the <strong>IATA ONE Record</strong> digital standard), and safety protocols perfectly across the board.</span>
+              <span class="lang-zh">長榮航空與其地勤和貨運子公司之間的協同效應，在高價值的物流領域中展現得淋漓盡致。長榮航空、長榮航勤及空運倉儲部門經常攜手，共同取得高度嚴格的國際認證，例如 <strong>IATA CEIV 認證</strong>（針對鋰電池、冷鏈生鮮與活體動物之特殊貨物運輸）。由於空運、貨載與地面代理均處於同一個長榮集團體系內，能無縫統一口徑，建立高效的數位化追蹤（如全面導入 <strong>IATA ONE Record</strong> 標準）與極致的安全操作規範。</span>
+            </p>
+          </div>
+        </section>
+
+        <!-- SECTION 2: Horizontal/Product Diversification -->
+        <section id="horizontal" class="section-card bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100 dark:border-slate-800/80 transition-all">
+          <div class="flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-4 mb-6 gap-4">
+            <div class="flex items-center gap-2">
+              <span class="text-eva-800 dark:text-eva-500 font-extrabold text-lg">02</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+                <span class="lang-en">Horizontal / Product Diversification</span>
+                <span class="lang-zh">水平與產品多元化佈局</span>
+              </h2>
+            </div>
+            <!-- Audio Controls Panel -->
+            <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900 px-2 py-1 rounded-full border border-slate-200 dark:border-slate-700 shadow-sm">
+              <div class="relative flex items-center">
+                <select onchange="updateGlobalSpeed(this.value)" class="section-speed-select bg-transparent text-slate-600 dark:text-slate-300 text-xs font-bold focus:outline-none cursor-pointer pl-2 pr-4 py-1 appearance-none">
+                  <option value="0.75">0.75x</option>
+                  <option value="1" selected>1x</option>
+                  <option value="1.25">1.25x</option>
+                  <option value="1.5">1.5x</option>
+                </select>
+                <div class="absolute right-1 pointer-events-none text-slate-400 text-[10px]">
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+              </div>
+              <span class="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></span>
+              <button onclick="playSpeech('horizontal')" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-eva-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Play">
+                <i class="fa-solid fa-play"></i>
+              </button>
+              <button onclick="pauseSpeech()" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-eva-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Pause">
+                <i class="fa-solid fa-pause"></i>
+              </button>
+              <button onclick="resumeSpeech()" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-eva-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Resume">
+                <i class="fa-solid fa-forward-step"></i>
+              </button>
+              <button onclick="stopSpeech()" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-red-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Stop">
+                <i class="fa-solid fa-stop"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="speech-content leading-relaxed mb-6">
+            <p>
+              <span class="lang-en"><strong>EVA Air’s Horizontal and Product Diversification</strong> refers to how the company expanded into related aviation products and services while still staying within the airline and air transportation industry. Instead of only operating passenger flights, EVA Air developed multiple complementary businesses that serve similar customers and markets, turning cost-centers into profit-generating divisions.</span>
+              <span class="lang-zh"><strong>長榮航空的水平與產品多元化</strong>，體現在其在航空與客運交通運輸核心範疇下，開拓高度相關的航空外圍產品與服務。長榮航空不單獨仰賴客運，而是發展出一套多元且互相串接的子事業體，一方面提供內部支援以平抑營運成本，另一方面對外競標、服務其他航空客戶以拓展新的營收來源。</span>
+            </p>
+          </div>
+
+          <!-- Diversification Features Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Feature 1 -->
+            <div class="p-5 rounded-xl border border-slate-150 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50">
+              <span class="text-eva-800 dark:text-eva-500 text-lg mb-2 block"><i class="fa-solid fa-circle-nodes"></i></span>
+              <h4 class="font-extrabold text-base mb-1">
+                <span class="lang-en">Air Cargo Logistics</span>
+                <span class="lang-zh">航空貨運服務</span>
+              </h4>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                <span class="lang-en">EVA Air Cargo generates significant high-yield revenues from global trade demand, especially electronic goods and cold chains.</span>
+                <span class="lang-zh">長榮空運：在客運之外開拓全貨機與腹艙物流，尤其在電子產品、精密晶圓及高單價跨國貿易中獲取巨大收益。</span>
+              </p>
+            </div>
+            <!-- Feature 2 -->
+            <div class="p-5 rounded-xl border border-slate-150 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50">
+              <span class="text-eva-800 dark:text-eva-500 text-lg mb-2 block"><i class="fa-solid fa-kitchen-set"></i></span>
+              <h4 class="font-extrabold text-base mb-1">
+                <span class="lang-en">Catering Services</span>
+                <span class="lang-zh">航空餐飲產業</span>
+              </h4>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                <span class="lang-en">Evergreen Sky Catering prepares premium in-flight meals for EVA Air as well as global partner airlines landing in Taiwan.</span>
+                <span class="lang-zh">長榮空廚：不只滿足本司航班之需求，亦承接世界各國駐桃客機的航空餐點合約，形成自主的外包利潤中心。</span>
+              </p>
+            </div>
+            <!-- Feature 3 -->
+            <div class="p-5 rounded-xl border border-slate-150 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50">
+              <span class="text-eva-800 dark:text-eva-500 text-lg mb-2 block"><i class="fa-solid fa-elevator"></i></span>
+              <h4 class="font-extrabold text-base mb-1">
+                <span class="lang-en">Ground Operations</span>
+                <span class="lang-zh">機場地勤代理</span>
+              </h4>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                <span class="lang-en">Provides top-tier check-in, ramp, baggage and cleaning services to peer Star Alliance airlines at major Taiwan terminals.</span>
+                <span class="lang-zh">地勤外包服務：透過長榮航勤承接其他外籍航空公司於台灣各航廈之運轉裝卸、推機與客艙整備業務。</span>
+              </p>
+            </div>
+            <!-- Feature 4 -->
+            <div class="p-5 rounded-xl border border-slate-150 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50">
+              <span class="text-eva-800 dark:text-eva-500 text-lg mb-2 block"><i class="fa-solid fa-user-astronaut"></i></span>
+              <h4 class="font-extrabold text-base mb-1">
+                <span class="lang-en">Aero Maintenance</span>
+                <span class="lang-zh">航機工程與保修</span>
+              </h4>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                <span class="lang-en">Through EGAT, offers external global carriers structural modifications, components, and engine MRO services.</span>
+                <span class="lang-zh">機務工程：以長榮航太為平台，向國外主流航司競標提供高階機體改裝與發動機精修服務，打入全球供應鏈。</span>
+              </p>
+            </div>
+            <!-- Feature 5 -->
+            <div class="p-5 rounded-xl border border-slate-150 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50">
+              <span class="text-eva-800 dark:text-eva-500 text-lg mb-2 block"><i class="fa-solid fa-school"></i></span>
+              <h4 class="font-extrabold text-base mb-1">
+                <span class="lang-en">Flight Training Academy</span>
+                <span class="lang-zh">飛行技術培訓</span>
+              </h4>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                <span class="lang-en">EVA Flight Training Academy in California, USA, guarantees a continuous source of highly trained commercial pilots.</span>
+                <span class="lang-zh">長榮航空飛行學院：設立於美國加州，提供最嚴苛且標準化的飛行技術培訓，鞏固自家機師核心人才庫。</span>
+              </p>
+            </div>
+            <!-- Feature 6 -->
+            <div class="p-5 rounded-xl border border-slate-150 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/50">
+              <span class="text-eva-800 dark:text-eva-500 text-lg mb-2 block"><i class="fa-solid fa-map"></i></span>
+              <h4 class="font-extrabold text-base mb-1">
+                <span class="lang-en">Regional Carrier (UNI Air)</span>
+                <span class="lang-zh">立榮航空區域航線</span>
+              </h4>
+              <p class="text-xs text-slate-500 leading-relaxed">
+                <span class="lang-en">UNI Air focuses on domestic routes and short-haul regional Asian feeds, perfectly funneling traffic to EVA Air's main long-haul routes.</span>
+                <span class="lang-zh">區域副品牌：立榮航空深耕國內線與亞太區域短程網路，將散客高效彙整、輸送至母公司長榮航空跨洲長途航班。</span>
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: Geographical Expansion -->
+        <section id="geographical" class="section-card bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100 dark:border-slate-800/80 transition-all">
+          <div class="flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-4 mb-6 gap-4">
+            <div class="flex items-center gap-2">
+              <span class="text-eva-800 dark:text-eva-500 font-extrabold text-lg">03</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+                <span class="lang-en">Geographical Expansion Network</span>
+                <span class="lang-zh">地理市場與全球擴張網路</span>
+              </h2>
+            </div>
+            <!-- Audio Controls Panel -->
+            <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900 px-2 py-1 rounded-full border border-slate-200 dark:border-slate-700 shadow-sm">
+              <div class="relative flex items-center">
+                <select onchange="updateGlobalSpeed(this.value)" class="section-speed-select bg-transparent text-slate-600 dark:text-slate-300 text-xs font-bold focus:outline-none cursor-pointer pl-2 pr-4 py-1 appearance-none">
+                  <option value="0.75">0.75x</option>
+                  <option value="1" selected>1x</option>
+                  <option value="1.25">1.25x</option>
+                  <option value="1.5">1.5x</option>
+                </select>
+                <div class="absolute right-1 pointer-events-none text-slate-400 text-[10px]">
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+              </div>
+              <span class="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></span>
+              <button onclick="playSpeech('geographical')" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-eva-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Play">
+                <i class="fa-solid fa-play"></i>
+              </button>
+              <button onclick="pauseSpeech()" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-eva-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Pause">
+                <i class="fa-solid fa-pause"></i>
+              </button>
+              <button onclick="resumeSpeech()" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-eva-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Resume">
+                <i class="fa-solid fa-forward-step"></i>
+              </button>
+              <button onclick="stopSpeech()" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-red-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Stop">
+                <i class="fa-solid fa-stop"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="speech-content leading-relaxed mb-8">
+            <p>
+              <span class="lang-en">EVA Air has pursued a comprehensive expansion strategy to establish Taiwan as an international aviation gateway. Its footprint connects passengers and shippers flawlessly across North America, Europe, Asia-Pacific, and Mainland China.</span>
+              <span class="lang-zh">長榮航空採取了極具遠見的全球地理擴展戰略，旨在將台灣打造成連結東亞與西方世界的黃金航空樞紐。其客貨機隊網絡橫跨北美、歐洲、亞太與中國大陸等核心商務經濟圈。</span>
+            </p>
+          </div>
+
+          <!-- Interactive Expansion Component -->
+          <div class="border border-slate-100 dark:border-slate-700 rounded-2xl overflow-hidden bg-slate-50/50 dark:bg-slate-900/50 p-4 sm:p-6">
+            <!-- Tabs header -->
+            <div class="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-700 pb-4 mb-6">
+              <button onclick="switchGeoTab('taiwan')" id="btn-tab-taiwan" class="geo-tab-btn px-4 py-2 text-sm font-bold rounded-lg bg-eva-800 text-white transition-all">
+                <span class="lang-en">Home (Taiwan)</span>
+                <span class="lang-zh">母國市場 (台灣)</span>
+              </button>
+              <button onclick="switchGeoTab('northamerica')" id="btn-tab-northamerica" class="geo-tab-btn px-4 py-2 text-sm font-bold rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all">
+                <span class="lang-en">North America</span>
+                <span class="lang-zh">北美市場</span>
+              </button>
+              <button onclick="switchGeoTab('europe')" id="btn-tab-europe" class="geo-tab-btn px-4 py-2 text-sm font-bold rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all">
+                <span class="lang-en">Europe</span>
+                <span class="lang-zh">歐洲線</span>
+              </button>
+              <button onclick="switchGeoTab('asiapacific')" id="btn-tab-asiapacific" class="geo-tab-btn px-4 py-2 text-sm font-bold rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition-all">
+                <span class="lang-en">Asia-Pacific</span>
+                <span class="lang-zh">亞太與兩岸</span>
+              </button>
+            </div>
+
+            <!-- Tab Content 1: Taiwan -->
+            <div id="tab-content-taiwan" class="geo-tab-content block space-y-4">
+              <h4 class="font-extrabold text-lg text-eva-800 dark:text-eva-400">
+                <span class="lang-en">Taiwan: Core Aviation & Logistics Hub</span>
+                <span class="lang-zh">台灣：核心航空與物流樞紐地位</span>
+              </h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <span class="lang-en">Headquartered at Taoyuan International Airport (TPE), EVA Air leverages its geographic location in East Asia to connect passengers efficiently between North America, Europe, and Asia. Support infrastructures (EGAT, EGAS, Sky Catering) are stationed locally to maximize synergy. Its subsidiary <strong>UNI Air</strong> handles domestic networks feeding regional traffic from Kaohsiung and local airports directly to long-haul departures. EVA Air is also actively expanding its presence in Southern Taiwan (e.g., launching Kaohsiung–Hong Kong services) to stimulate regional business travel and reduce sole dependency on Taipei.</span>
+                <span class="lang-zh">長榮航空以桃園國際機場（TPE）為中樞，策略性地利用東亞黃金地理位置，高效銜接來往於北美、歐洲、東南亞及東北亞之間的旅客。所有關鍵基礎支持體系（長榮航太、長榮航勤、空廚等）皆貼近此樞紐運轉。其子公司<strong>立榮航空</strong>則緊密縫合國內各大空港，將中南部與離島客源高效輸送至主航線。近年來，長榮航空更大力拓展南部空港，開闢高雄直飛香港、日本等精華航線，活化南部商務觀光，降低單一依賴台北桃園之風險。</span>
+              </p>
+            </div>
+
+            <!-- Tab Content 2: North America -->
+            <div id="tab-content-northamerica" class="geo-tab-content hidden space-y-4">
+              <h4 class="font-extrabold text-lg text-eva-800 dark:text-eva-400">
+                <span class="lang-en">North America: High-Revenue Engine</span>
+                <span class="lang-zh">北美：高利潤黃金市場與越太平洋轉運站</span>
+              </h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <span class="lang-en">North America is the jewel of EVA Air’s global network, driving the largest share of long-haul revenue. Core high-frequency routes connect Taiwan to major gate cities: New York (JFK), Los Angeles (LAX), San Francisco (SFO), Seattle (SEA), Chicago (ORD), Houston (IAH), Toronto (YYZ), Vancouver (YVR), and new route plans targeting Dallas (DFW). EVA Air focuses heavily on attracting premium corporate transit travelers and high-yield tech cargoes, positioning itself as a dominant player across trans-Pacific flight corridors.</span>
+                <span class="lang-zh">北美航線是長榮航空的核心獲利引擎，貢獻了長途客貨運最大份額。其主要黃金航點包括：紐約、洛杉磯、舊金山、西雅圖、芝加哥、休士頓、多倫多、溫哥華、以及全新規劃之達拉斯等航點。長榮航空專注於爭取高淨值跨國科技高階經理人、中轉東南亞商務客群及越太平洋供應鏈急件，奠定了在泛太平洋航線無可取代的優勢。</span>
+              </p>
+            </div>
+
+            <!-- Tab Content 3: Europe -->
+            <div id="tab-content-europe" class="geo-tab-content hidden space-y-4">
+              <h4 class="font-extrabold text-lg text-eva-800 dark:text-eva-400">
+                <span class="lang-en">European Expansion: Reaching Key Capital Hubs</span>
+                <span class="lang-zh">歐洲航網：航向重要歐陸政治經濟重鎮</span>
+              </h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <span class="lang-en">EVA Air initially expanded into Europe starting with Vienna, eventually establishing regular premium services to Paris (CDG), London (LHR), Amsterdam (AMS), Munich (MUC), and Milan (MXP). Historically, political constraints and airspace limits required flights to route via Bangkok. Over the decades, EVA Air has converted these into high-demand direct flights, catering to European leisure travelers, business commuters, and high-value cargo imports.</span>
+                <span class="lang-zh">長榮航空歐洲線早期以維也納為試金石，隨後穩步開闢巴黎、倫敦、阿姆斯特丹、慕尼黑與米蘭等主要航點。早期受政治及空域使用權限制，多數航班需中停曼谷轉載，現今多已轉型為高利潤的直飛航班，深受歐洲政商、旅行團體及進口名牌等高經濟價值貨物之青睞。</span>
+              </p>
+            </div>
+
+            <!-- Tab Content 4: Asia-Pacific & China -->
+            <div id="tab-content-asiapacific" class="geo-tab-content hidden space-y-4">
+              <h4 class="font-extrabold text-lg text-eva-800 dark:text-eva-400">
+                <span class="lang-en">Asia-Pacific & Mainland China: Seamless Network Feeders</span>
+                <span class="lang-zh">亞太與兩岸航線：點對點與中轉客流雙軌並重</span>
+              </h4>
+              <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <span class="lang-en">Within East Asia, EVA Air maintains a dense flight frequency covering Japan, South Korea, Hong Kong, Macau, and Southeast Asia. Mainland China is managed via crucial points such as Beijing, Shanghai, Guangzhou, Chengdu, and Shenzhen. Historically, Cross-Strait complexities forced airlines to rely on HK/Macau transit. Direct services now allow seamless flows. This localized network serves both high point-to-point regional demand and acts as a massive funnel for transit passengers flying North America/Europe routes.</span>
+                <span class="lang-zh">在東亞區域內，長榮航空建構了極高密度的航空網絡，涵蓋日本、韓國、東南亞各大都會區。大陸市場則精準佈局北京、上海、廣州、成都、深圳等一線政經中心。過去直航未開通前，需仰賴香港與澳門中轉，如今直航航點能直接輸送兩岸商務客。亞太航網一方面提供點對點的高頻載客，另一方面則扮演樞紐源泉，將東南亞旅客大量引流至桃園中轉北美與歐陸。</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Strategic Expansion Methods (Cards) -->
+          <div class="mt-8">
+            <h4 class="font-extrabold text-base mb-4 text-slate-800 dark:text-slate-200">
+              <span class="lang-en">Strategic Methods of Expansion</span>
+              <span class="lang-zh">全球化擴張的核心戰略手段</span>
+            </h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="p-5 rounded-xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm">
+                <div class="text-eva-gold mb-3 text-lg"><i class="fa-solid fa-handshake-angle"></i></div>
+                <h5 class="font-bold text-sm mb-1.5">
+                  <span class="lang-en">1. Star Alliance (Joined 2013)</span>
+                  <span class="lang-zh">1. 星宇環球联盟 (2013年加入)</span>
+                </h5>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  <span class="lang-en">Unlocks global routes with joint scheduling, codeshares (e.g., United Airlines, Singapore Airlines, Lufthansa), reciprocal lounge access, and unified frequent flyer perks.</span>
+                  <span class="lang-zh">藉由代碼共享、航班聯營（如聯合航空、新加坡航空、漢莎航空）及同盟貴賓室，實現無縫全球銜接，迅速補足其無航權之冷門航線。</span>
+                </p>
+              </div>
+
+              <div class="p-5 rounded-xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm">
+                <div class="text-eva-gold mb-3 text-lg"><i class="fa-solid fa-plane"></i></div>
+                <h5 class="font-bold text-sm mb-1.5">
+                  <span class="lang-en">2. Fleet Modernization</span>
+                  <span class="lang-zh">2. 新世代節能機隊現代化</span>
+                </h5>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  <span class="lang-en">Heavy capital investments in fuel-efficient Boeing 787 Dreamliners and Boeing 777-300ERs to ensure profitability on extremely long, non-stop trans-oceanic legs.</span>
+                  <span class="lang-zh">引進高營運效益之波音 787 夢幻客機、777-300ER 客機，具備卓越航程性能，降低油耗成本，支撐長途直飛市場。</span>
+                </p>
+              </div>
+
+              <div class="p-5 rounded-xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm">
+                <div class="text-eva-gold mb-3 text-lg"><i class="fa-solid fa-arrows-to-dot"></i></div>
+                <h5 class="font-bold text-sm mb-1.5">
+                  <span class="lang-en">3. Hub-and-Spoke Infrastructure</span>
+                  <span class="lang-zh">3. 樞紐與輻射航網戰略</span>
+                </h5>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  <span class="lang-en">Standardizes Taiwan as the preeminent transit hub, capturing global traffic flows (e.g. North America ↔ SE Asia; Europe ↔ NE Asia) to bypass direct-route costs.</span>
+                  <span class="lang-zh">將台灣建構為核心轉機樞紐，有效吸引「北美 ↔ 東南亞」與「歐陸 ↔ 東北亞」之中轉客源，放大單一航班載客率。</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: Greenfield, Strategic Alliance, JV, and M&A -->
+        <section id="entry" class="section-card bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100 dark:border-slate-800/80 transition-all">
+          <div class="flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-4 mb-6 gap-4">
+            <div class="flex items-center gap-2">
+              <span class="text-eva-800 dark:text-eva-500 font-extrabold text-lg">04</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+                <span class="lang-en">Strategic Entry Modes Selection</span>
+                <span class="lang-zh">國際進入策略之綜合模式</span>
+              </h2>
+            </div>
+            <!-- Audio Controls Panel -->
+            <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900 px-2 py-1 rounded-full border border-slate-200 dark:border-slate-700 shadow-sm">
+              <div class="relative flex items-center">
+                <select onchange="updateGlobalSpeed(this.value)" class="section-speed-select bg-transparent text-slate-600 dark:text-slate-300 text-xs font-bold focus:outline-none cursor-pointer pl-2 pr-4 py-1 appearance-none">
+                  <option value="0.75">0.75x</option>
+                  <option value="1" selected>1x</option>
+                  <option value="1.25">1.25x</option>
+                  <option value="1.5">1.5x</option>
+                </select>
+                <div class="absolute right-1 pointer-events-none text-slate-400 text-[10px]">
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+              </div>
+              <span class="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></span>
+              <button onclick="playSpeech('entry')" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-eva-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Play">
+                <i class="fa-solid fa-play"></i>
+              </button>
+              <button onclick="pauseSpeech()" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-eva-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Pause">
+                <i class="fa-solid fa-pause"></i>
+              </button>
+              <button onclick="resumeSpeech()" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-eva-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Resume">
+                <i class="fa-solid fa-forward-step"></i>
+              </button>
+              <button onclick="stopSpeech()" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-red-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Stop">
+                <i class="fa-solid fa-stop"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="speech-content leading-relaxed mb-8">
+            <p>
+              <span class="lang-en">EVA Air deploys a balance of <strong>Greenfield Investment, Strategic Alliances, Joint Ventures (JV)</strong>, and <strong>Affiliate Ownership (M&A)</strong> depending on the operational risks, asset specificity, and regulatory barriers in each specialized domain.</span>
+              <span class="lang-zh">長榮航空在進行海外擴張與深耕航空配套體系時，會依據各領域的「資產專屬性」、「營運風險」與「各國法律規範限制」，交互採用<strong>綠地投資（自建自營）、戰略同盟、合資企業（JV）</strong>與<strong>集團關聯企業整合（M&A）</strong>。</span>
+            </p>
+          </div>
+
+          <!-- Entry Mode 4 Pillars Layout -->
+          <div class="space-y-6">
+            <!-- Greenfield -->
+            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-l-4 border-l-emerald-600 border-slate-100 dark:border-slate-800 flex flex-col md:flex-row gap-4 items-start">
+              <div class="text-emerald-600 dark:text-emerald-400 text-3xl p-2"><i class="fa-solid fa-seedling"></i></div>
+              <div class="space-y-2 flex-1">
+                <h4 class="font-extrabold text-base text-slate-900 dark:text-slate-100">
+                  <span class="lang-en">Greenfield Investments (Independent Building)</span>
+                  <span class="lang-zh">綠地投資（從零獨立籌建與自營）</span>
+                </h4>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <span class="lang-en">EVA Air independently funds and constructs state-of-the-art specialized facilities. Key examples include the <strong>EVA Flight Training Academy</strong> in California, <strong>Evergreen Sky Catering</strong> high-capacity kitchens, and <strong>Evergreen Air Cargo Services</strong> terminals. This ensures absolute quality standardization, custom branding, and direct command.</span>
+                  <span class="lang-zh">長榮航空獨立提供資金、取得土地並建造全新的專業設施。其指標性案例為：位於美國加州的<strong>長榮航空飛行學院</strong>、緊鄰桃機的<strong>長榮空廚</strong>高科技廚房以及<strong>長榮空運倉儲</strong>。這使其能掌握最高規格的標準作業流程與品牌形象。</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Strategic Alliance -->
+            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-l-4 border-l-blue-600 border-slate-100 dark:border-slate-800 flex flex-col md:flex-row gap-4 items-start">
+              <div class="text-blue-600 dark:text-blue-400 text-3xl p-2"><i class="fa-solid fa-network-wired"></i></div>
+              <div class="space-y-2 flex-1">
+                <h4 class="font-extrabold text-base text-slate-900 dark:text-slate-100">
+                  <span class="lang-en">Strategic Alliances (Cooperation)</span>
+                  <span class="lang-zh">戰略聯盟（非股權型跨國合作）</span>
+                </h4>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <span class="lang-en">Being a core member of <strong>Star Alliance</strong> allows EVA Air to leverage networks of tier-1 carriers like United Airlines, Lufthansa, and Singapore Airlines. By aligning schedules, sharing terminals/lounges, and offering reciprocal loyalty mileage, EVA Air expands its global presence without incurring massive aircraft purchasing or localized regulatory costs.</span>
+                  <span class="lang-zh">作為<strong>星空聯盟（Star Alliance）</strong>核心成員，長榮航空能與聯合航空、漢莎航空、新加坡航空等國際一流巨頭深度合作。透過航班聯營、共用貴賓室與里程回饋，長榮航空得以在極低資本支出下將客源輻射至全球未直飛之偏遠航點。</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Joint Venture -->
+            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-l-4 border-l-amber-600 border-slate-100 dark:border-slate-800 flex flex-col md:flex-row gap-4 items-start">
+              <div class="text-amber-600 dark:text-amber-400 text-3xl p-2"><i class="fa-solid fa-hands-holding-child"></i></div>
+              <div class="space-y-2 flex-1">
+                <h4 class="font-extrabold text-base text-slate-900 dark:text-slate-100">
+                  <span class="lang-en">Joint Venture (JV - Tech & Access Sharing)</span>
+                  <span class="lang-zh">合資企業（共創股權、互補核心能力）</span>
+                </h4>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <span class="lang-en">A stellar example is <strong>GE Evergreen Engine Services</strong>. By combining GE Aerospace’s world-class engine design IP and proprietary repair technologies with EVA Air’s high-capacity maintenance infrastructure and strategic geographic access to Asian carriers, both parties successfully secured the highest margin engine overhaul market.</span>
+                  <span class="lang-zh">最具代表性的是<strong>長異發動機科技（GE Evergreen Engine Services）</strong>。長榮航空結合了奇異航太（GE Aerospace）世界最頂尖的發動機專利維修授權，以及長榮航太在亞洲高妥善率的硬體機棚、地緣通路優勢，共同瓜分龐大的亞洲大修市場。</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- M&A -->
+            <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-l-4 border-l-purple-600 border-slate-100 dark:border-slate-800 flex flex-col md:flex-row gap-4 items-start">
+              <div class="text-purple-600 dark:text-purple-400 text-3xl p-2"><i class="fa-solid fa-industry"></i></div>
+              <div class="space-y-2 flex-1">
+                <h4 class="font-extrabold text-base text-slate-900 dark:text-slate-100">
+                  <span class="lang-en">Mergers, Acquisitions & Parent Group Integration</span>
+                  <span class="lang-zh">併購與集團母公司內部的股權股權整合</span>
+                </h4>
+                <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  <span class="lang-en">EVA Air rarely relies on aggressive external cross-border mergers. Instead, the wider <strong>Evergreen Group</strong> deploys equity-investment integrations, acquiring controlling stakes in domestic service companies or consolidating subsidiary carriers like <strong>UNI Air</strong> to establish highly efficient command lines.</span>
+                  <span class="lang-zh">相比於一般跨國企業採取的掠奪式海外收購，長榮航空更傾向利用<strong>長榮集團</strong>內部的股權注資與集團關聯企業股權整併。例如對國內<strong>立榮航空</strong>實施實質控制，並在空運、地勤、航太子公司中持股過半，達致高度垂直統御。</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: Future Challenges & Suggestions -->
+        <section id="challenges" class="section-card bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100 dark:border-slate-800/80 transition-all">
+          <div class="flex flex-wrap items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-4 mb-6 gap-4">
+            <div class="flex items-center gap-2">
+              <span class="text-eva-800 dark:text-eva-500 font-extrabold text-lg">05</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+                <span class="lang-en">Future Challenges & Recommendations</span>
+                <span class="lang-zh">未來挑戰、威脅與策略性解方</span>
+              </h2>
+            </div>
+            <!-- Audio Controls Panel -->
+            <div class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-900 px-2 py-1 rounded-full border border-slate-200 dark:border-slate-700 shadow-sm">
+              <div class="relative flex items-center">
+                <select onchange="updateGlobalSpeed(this.value)" class="section-speed-select bg-transparent text-slate-600 dark:text-slate-300 text-xs font-bold focus:outline-none cursor-pointer pl-2 pr-4 py-1 appearance-none">
+                  <option value="0.75">0.75x</option>
+                  <option value="1" selected>1x</option>
+                  <option value="1.25">1.25x</option>
+                  <option value="1.5">1.5x</option>
+                </select>
+                <div class="absolute right-1 pointer-events-none text-slate-400 text-[10px]">
+                  <i class="fa-solid fa-chevron-down"></i>
+                </div>
+              </div>
+              <span class="h-4 w-px bg-slate-300 dark:bg-slate-600 mx-1"></span>
+              <button onclick="playSpeech('challenges')" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-eva-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Play">
+                <i class="fa-solid fa-play"></i>
+              </button>
+              <button onclick="pauseSpeech()" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-eva-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Pause">
+                <i class="fa-solid fa-pause"></i>
+              </button>
+              <button onclick="resumeSpeech()" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-eva-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Resume">
+                <i class="fa-solid fa-forward-step"></i>
+              </button>
+              <button onclick="stopSpeech()" class="tts-btn text-xs text-slate-600 dark:text-slate-300 hover:text-red-500 transition-colors p-1.5 rounded-md hover:bg-slate-200 dark:hover:bg-slate-800" title="Stop">
+                <i class="fa-solid fa-stop"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section Content -->
+          <div class="speech-content leading-relaxed mb-8">
+            <p class="mb-6">
+              <span class="lang-en">While vertical integration and geographic diversification have built a resilient model, long-term shifts in aviation economics, technological disruptions, and geopolitical factors pose continuous challenges. Below, we examine these threats and corresponding recommendations.</span>
+              <span class="lang-zh">儘管長榮航空藉由完美的垂直整合與多角化建構了厚實的競爭護城河，但國際航空經濟結構轉型、數位科技洪流及淨零碳排新規劃仍帶來不少隱憂。以下為核心挑戰與相應建議：</span>
+            </p>
+
+            <!-- Interactive Accordion Challenges -->
+            <div class="space-y-4">
+              
+              <!-- Challenge 1 -->
+              <div class="border border-slate-100 dark:border-slate-700 rounded-2xl overflow-hidden bg-slate-50/30 dark:bg-slate-900/10">
+                <button onclick="toggleAccordion('ch-1')" class="w-full flex items-center justify-between p-5 text-left font-extrabold text-slate-900 dark:text-slate-100 hover:bg-slate-100/50 dark:hover:bg-slate-800/50 transition-colors">
+                  <span class="flex items-center gap-2">
+                    <i class="fa-solid fa-hand-holding-dollar text-red-500"></i>
+                    <span class="lang-en">1. Rising Operational & Asset Overheads</span>
+                    <span class="lang-zh">1. 沉重的自主營運成本與資產負荷</span>
+                  </span>
+                  <i id="icon-ch-1" class="fa-solid fa-chevron-down transition-transform"></i>
+                </button>
+                <div id="content-ch-1" class="hidden p-5 border-t border-slate-100 dark:border-slate-700 text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                  <p>
+                    <span class="lang-en">Because EVA Air owns and manages so many parts of its supply chain internally (MRO, ground handling, catering), it carries massive fixed capital overheads. During periods of weak travel demand, labor inflation, or soaring fuel costs, these fixed subsidiary assets can severely compress margins.</span>
+                    <span class="lang-zh">長榮航空對供應鏈多個環節（長榮航太、地勤、航運）採取高度自主控制。雖然提升了品質，但背後意味著沉重的固定人力資產負擔。一旦遭遇景氣下行、勞工成本上漲或高通膨、高航油價，這些集團內部資產將迅速擠壓本司之利潤率。</span>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Challenge 2 -->
+              <div class="border border-slate-100 dark:border-slate-700 rounded-2xl overflow-hidden bg-slate-50/30 dark:bg-slate-900/10">
+                <button onclick="toggleAccordion('ch-2')" class="w-full flex items-center justify-between p-5 text-left font-extrabold text-slate-900 dark:text-slate-100 hover:bg-slate-100/50 dark:hover:bg-slate-800/50 transition-colors">
+                  <span class="flex items-center gap-2">
+                    <i class="fa-solid fa-robot text-red-500"></i>
+                    <span class="lang-en">2. Complexity in Adapting to Rapid Tech Change</span>
+                    <span class="lang-zh">2. 難以跟上超快速的數位與AI轉型</span>
+                  </span>
+                  <i id="icon-ch-2" class="fa-solid fa-chevron-down transition-transform"></i>
+                </button>
+                <div id="content-ch-2" class="hidden p-5 border-t border-slate-100 dark:border-slate-700 text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                  <p>
+                    <span class="lang-en">The aviation industry is rapidly adopting new technologies: AI-driven predictive maintenance, cloud-based smart logistics tracking, automated check-in kiosks, and computerized passenger custom profiles. Upgrading and standardizing these technologies across the parent company and all subsidiaries simultaneously is complex, costly, and risks software fragmentation.</span>
+                    <span class="lang-zh">航空業正歷經巨幅數位變革：導入AI預防性維護、智慧物流雲端系統、機場全自動人臉辨識、大數據個人化服務等。由於長榮航空轉投資版圖龐大，若要在所有子公司間全面推行最新數位架構，將會面臨高昂的軟硬體升級整合難度，落後可能喪失競爭力。</span>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Challenge 3 -->
+              <div class="border border-slate-100 dark:border-slate-700 rounded-2xl overflow-hidden bg-slate-50/30 dark:bg-slate-900/10">
+                <button onclick="toggleAccordion('ch-3')" class="w-full flex items-center justify-between p-5 text-left font-extrabold text-slate-900 dark:text-slate-100 hover:bg-slate-100/50 dark:hover:bg-slate-800/50 transition-colors">
+                  <span class="flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-red-500"></i>
+                    <span class="lang-en">3. Risk Concentration & Internal Overdependence</span>
+                    <span class="lang-zh">3. 重度內部依賴產生的風險集中化</span>
+                  </span>
+                  <i id="icon-ch-3" class="fa-solid fa-chevron-down transition-transform"></i>
+                </button>
+                <div id="content-ch-3" class="hidden p-5 border-t border-slate-100 dark:border-slate-700 text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                  <p>
+                    <span class="lang-en">Vertical integration streamlines control, but breeds risk concentration. If one crucial subsidiary experiences an unexpected disruption (e.g., labor shortages, a systemic IT outage, cargo terminal cyberattack), the shock immediately cascades across multiple parts of EVA Air's main networks, causing total operational friction.</span>
+                    <span class="lang-zh">過度垂直整合將產生「雞蛋放在同個籃子」之風險。倘若某一特定子公司爆發罷工事件、嚴重資安事件或倉儲網路癱瘓，這項危機將在零時差之內快速蔓延並衝擊母公司整體的營運流程。</span>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Challenge 4 -->
+              <div class="border border-slate-100 dark:border-slate-700 rounded-2xl overflow-hidden bg-slate-50/30 dark:bg-slate-900/10">
+                <button onclick="toggleAccordion('ch-4')" class="w-full flex items-center justify-between p-5 text-left font-extrabold text-slate-900 dark:text-slate-100 hover:bg-slate-100/50 dark:hover:bg-slate-800/50 transition-colors">
+                  <span class="flex items-center gap-2">
+                    <i class="fa-solid fa-leaf text-red-500"></i>
+                    <span class="lang-en">4. Stringent Global Decarbonization Targets</span>
+                    <span class="lang-zh">4. 國際嚴格淨零碳排永續法規壓力</span>
+                  </span>
+                  <i id="icon-ch-4" class="fa-solid fa-chevron-down transition-transform"></i>
+                </button>
+                <div id="content-ch-4" class="hidden p-5 border-t border-slate-100 dark:border-slate-700 text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                  <p>
+                    <span class="lang-en">ICAO and EU regulatory entities are imposing strict carbon penalties and requiring heavy usage of highly expensive Sustainable Aviation Fuels (SAF). Meeting these net-zero carbon goals in flight operations, while maintaining green airport handling and cargo warehousing, requires major capital outlays.</span>
+                    <span class="lang-zh">國際民航組織（ICAO）與歐盟對溫室氣體課徵重稅，且規定逐年拉高價格昂貴的「永續航空燃料」（SAF）調配比例。滿足全航程淨零排放、推行綠色地勤以及低碳倉儲設施，將大幅拉升經營固定支出。</span>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Challenge 5 -->
+              <div class="border border-slate-100 dark:border-slate-700 rounded-2xl overflow-hidden bg-slate-50/30 dark:bg-slate-900/10">
+                <button onclick="toggleAccordion('ch-5')" class="w-full flex items-center justify-between p-5 text-left font-extrabold text-slate-900 dark:text-slate-100 hover:bg-slate-100/50 dark:hover:bg-slate-800/50 transition-colors">
+                  <span class="flex items-center gap-2">
+                    <i class="fa-solid fa-earth-americas text-red-500"></i>
+                    <span class="lang-en">5. Global Supply Chain & Geopolitical Volatility</span>
+                    <span class="lang-zh">5. 國際地緣政治衝突與供應鏈斷裂威脅</span>
+                  </span>
+                  <i id="icon-ch-5" class="fa-solid fa-chevron-down transition-transform"></i>
+                </button>
+                <div id="content-ch-5" class="hidden p-5 border-t border-slate-100 dark:border-slate-700 text-sm text-slate-600 dark:text-slate-300 space-y-2">
+                  <p>
+                    <span class="lang-en">Airlines are highly sensitive to global events: wars, regional air closures (e.g. Russia-Ukraine airspace restrictions), pandemic waves, and trade wars. Delays in aircraft deliveries from global suppliers like Boeing directly delay planned route expansions.</span>
+                    <span class="lang-zh">跨國民航業天生對各國領空安全、貿易壁壘（如兩岸政治僵局）、油價波動高度敏感。此外，全球客機龍頭波音（Boeing）交機大延遲，將直接使長榮航空原訂之北美及歐陸航線擴張計畫停滯。</span>
+                  </p>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Recommendations Grid -->
+            <div class="mt-12 space-y-6">
+              <h4 class="font-extrabold text-lg text-slate-800 dark:text-slate-200 border-b border-slate-100 dark:border-slate-700 pb-3">
+                <span class="lang-en">Strategic Recommendations for Sustainable Success</span>
+                <span class="lang-zh">長榮航空未來永續發展戰略性建言</span>
+              </h4>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Recommendation 1 -->
+                <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80">
+                  <div class="flex items-center gap-2 mb-3">
+                    <span class="p-2 bg-eva-800 text-white rounded-lg text-xs"><i class="fa-solid fa-microchip"></i></span>
+                    <h5 class="font-extrabold text-sm text-slate-900 dark:text-slate-100">
+                      <span class="lang-en">1. Accelerate Digital Transformation</span>
+                      <span class="lang-zh">1. 加速實施數位與智慧化轉型</span>
+                    </h5>
+                  </div>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <span class="lang-en">Deploy AI-powered predictive maintenance, smart cargo real-time tracking, and robotic ground support systems. Automating core systems streamlines communication between subsidiaries and minimizes human errors.</span>
+                    <span class="lang-zh">積極擴大投資於AI預防性機務保養、智慧冷鏈物流即時追踪及自動無人駕駛停機坪拖車。藉由數位化串接各大子公司，消除資訊孤島並減少傳統人工作業疏漏。</span>
+                  </p>
+                </div>
+
+                <!-- Recommendation 2 -->
+                <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80">
+                  <div class="flex items-center gap-2 mb-3">
+                    <span class="p-2 bg-eva-800 text-white rounded-lg text-xs"><i class="fa-solid fa-clover"></i></span>
+                    <h5 class="font-extrabold text-sm text-slate-900 dark:text-slate-100">
+                      <span class="lang-en">2. Spearhead Green Tech ESG Initiatives</span>
+                      <span class="lang-zh">2. 帶頭落實航太綠色低碳ESG政策</span>
+                    </h5>
+                  </div>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <span class="lang-en">Secure early, long-term procurement agreements for Sustainable Aviation Fuels (SAF). Adopt solar power arrays for cargo warehouses and transition ground support fleets to pure electric energy.</span>
+                    <span class="lang-zh">提早與全球新能源巨頭簽訂長期的永續航空燃料（SAF）採購框架合約。於所有空運倉儲基地廣設太陽能板，並引進高功率電動拖車、電動行李裝卸車。</span>
+                  </p>
+                </div>
+
+                <!-- Recommendation 3 -->
+                <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80">
+                  <div class="flex items-center gap-2 mb-3">
+                    <span class="p-2 bg-eva-800 text-white rounded-lg text-xs"><i class="fa-solid fa-users-gear"></i></span>
+                    <h5 class="font-extrabold text-sm text-slate-900 dark:text-slate-100">
+                      <span class="lang-en">3. Forge Selective Strategic Tech JVs</span>
+                      <span class="lang-zh">3. 開發高敏捷的科技策略同盟</span>
+                    </h5>
+                  </div>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <span class="lang-en">While vertical integration provides maximum control, EVA Air should actively partner with global tech entities, SaaS platforms, and advanced drone operators to co-develop modern digital passenger services.</span>
+                    <span class="lang-zh">垂直整合雖能自製，但需承受龐大的資本開支。建議選擇性與頂尖AI新創團隊、SaaS雲端大廠以及無人航空科技公司合作，導入破壞式創新解決方案。</span>
+                  </p>
+                </div>
+
+                <!-- Recommendation 4 -->
+                <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80">
+                  <div class="flex items-center gap-2 mb-3">
+                    <span class="p-2 bg-eva-800 text-white rounded-lg text-xs"><i class="fa-solid fa-shield-halved"></i></span>
+                    <h5 class="font-extrabold text-sm text-slate-900 dark:text-slate-100">
+                      <span class="lang-en">4. Harden Cybersecurity & Continuity Plans</span>
+                      <span class="lang-zh">4. 強化資安韌性與危機備援計畫</span>
+                    </h5>
+                  </div>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <span class="lang-en">Establish redundant IT systems, advanced ransomware firewalls, and diverse international parts-supplier networks. Preparing resilient contingency plans limits disruptions to any single corporate affiliate.</span>
+                    <span class="lang-zh">為防範全球惡意勒索軟體與伺服器故障，須在異地建立多重雲端備份，並建立精準的供應商多元採購網絡，防止單一子公司受創進而牽連整個長榮航網。</span>
+                  </p>
+                </div>
+
+              </div>
+
+              <!-- Recommendation 5 Full Width -->
+              <div class="p-6 rounded-2xl bg-gradient-to-r from-eva-800 to-emerald-950 text-white border border-slate-100 dark:border-slate-800/80">
+                <div class="flex items-center gap-2 mb-3">
+                  <span class="p-2 bg-white/10 rounded-lg text-xs text-eva-gold"><i class="fa-solid fa-graduation-cap"></i></span>
+                  <h5 class="font-extrabold text-sm">
+                    <span class="lang-en">5. Foster Global Aviation Leadership Talent</span>
+                    <span class="lang-zh">5. 推展跨國新世代航太專業人才養成</span>
+                  </h5>
+                </div>
+                <p class="text-sm text-emerald-100 leading-relaxed">
+                  <span class="lang-en">Expand investments in pilot schools, technical maintenance boot camps, and cloud data science analytics programs. Cultivating a tech-savvy aviation workforce will guarantee operational safety and service excellence.</span>
+                  <span class="lang-zh">擴大本司飛行學院與世界一流航太工藝學院之交換培訓計畫，開拓大數據、雲端架構與綠能開發的高精尖人才儲備庫，為下一個三十年的飛航安全及星級服務提供不竭的核心動力。</span>
+                </p>
+              </div>
+
+            </div>
+
+            <!-- Study Case Conclusion -->
+            <div class="mt-12 p-8 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/60 relative overflow-hidden">
+              <div class="absolute -top-10 -right-10 w-40 h-40 bg-eva-gold/10 rounded-full blur-2xl"></div>
+              <h4 class="font-extrabold text-xl mb-4 text-eva-800 dark:text-eva-400">
+                <span class="lang-en">Case Study Conclusion</span>
+                <span class="lang-zh">本案總結</span>
+              </h4>
+              <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                <span class="lang-en">EVA Air's vertical integration strategy has successfully strengthened its operational control, service quality, and efficiency. However, future challenges such as rising costs, technological disruption, sustainability requirements, and global uncertainties will require continuous adaptation. By embracing digital innovation, sustainability, strategic partnerships, and talent development, EVA Air can maintain its competitive advantage and continue delivering high-quality services in the global aviation industry.</span>
+                <span class="lang-zh">長榮航空獨步業界的垂直整合策略，卓越地捍衛了其飛航安全、頂級餐飲品質及運轉效率。面對未來營運高成本、數位科技解構、永續綠色轉型法規與地緣政治波動，長榮航空唯有精準部署數位化、低碳永續科技、靈活且敏捷的跨國夥伴合資關係、並深耕數位科技人才，方能持續擦亮SKYTRAX五星航空公司名號，引領全球航空業前行。</span>
+              </p>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Floating Guided Tour Widget -->
+  <div id="tourWidget" class="fixed bottom-6 right-6 z-50 flex flex-col items-end transition-all duration-500">
+    <!-- Collapsed state (mini button) -->
+    <button id="tourToggleBtn" onclick="toggleTourWidget()" class="bg-slate-800 dark:bg-slate-800 text-white w-14 h-14 rounded-2xl shadow-xl hover:shadow-2xl border border-slate-700 hover:scale-105 transition-all flex items-center justify-center relative group">
+      <!-- Glow effect -->
+      <div id="tourGlow" class="absolute inset-0 rounded-2xl bg-[#ff4a1c] opacity-0 blur-md transition-opacity duration-300 pointer-events-none"></div>
+      <i id="tourToggleIcon" class="fa-solid fa-headphones text-xl relative z-10 transition-transform duration-300"></i>
+      <span class="absolute right-full mr-4 whitespace-nowrap bg-slate-900 text-white text-xs px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-lg">
+        <span class="lang-en font-semibold">Guided Audio Tour</span>
+        <span class="lang-zh font-semibold">全網頁語音導覽</span>
+      </span>
+    </button>
+
+    <!-- Expanded Panel (Glassmorphism) -->
+    <div id="tourPanel" class="hidden mt-4 w-[340px] sm:w-[420px] bg-[#22211f]/95 backdrop-blur-xl border border-[#3a3936] rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] overflow-hidden transform origin-bottom-right transition-all duration-300 scale-95 opacity-0">
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-[#3a3936] flex items-center justify-between cursor-pointer hover:bg-white/5 transition-colors group" onclick="toggleTourWidget()">
+        <span class="text-[10px] font-extrabold tracking-[0.08em] text-[#a9a7a1] uppercase">
+          <span class="lang-en">Play to hear a guided tour of the current page and selected chart</span>
+          <span class="lang-zh">點擊聆聽本頁與圖表的完整導覽解說</span>
+        </span>
+        <i class="fa-solid fa-chevron-right text-[#a9a7a1] text-xs"></i>
+      </div>
+      
+      <!-- Body -->
+      <div class="p-5">
+        <div class="flex items-center gap-3 mb-6">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#82807b]" id="tourStatusDot"></span>
+          <h5 id="tourSectionTitle" class="text-[13px] font-bold text-white truncate w-full">
+            <span class="lang-en">"Vertical" — Press Play for this section</span>
+            <span class="lang-zh">「垂直整合」— 請點擊播放本段落</span>
+          </h5>
+        </div>
+
+        <!-- Controls (Matched to image reference style) -->
+        <div class="flex items-center justify-end gap-2 sm:gap-2.5">
+          <!-- Speed Control -->
+          <div class="relative bg-[#1A1A1A] border border-[#403e3a] rounded-lg">
+            <select id="tourSpeedSelect" onchange="updateGlobalSpeed(this.value)" class="appearance-none bg-transparent text-white text-sm font-bold pl-4 pr-8 py-2.5 focus:outline-none cursor-pointer">
+              <option value="0.75" class="text-slate-900">0.75x</option>
+              <option value="1" selected class="text-slate-900">1x</option>
+              <option value="1.25" class="text-slate-900">1.25x</option>
+              <option value="1.5" class="text-slate-900">1.5x</option>
+            </select>
+            <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#a9a7a1] text-xs">
+              <i class="fa-solid fa-chevron-down"></i>
+            </div>
+          </div>
+
+          <!-- Playback Controls -->
+          <div class="flex items-center gap-1 sm:gap-1.5 ml-1">
+            <button onclick="tourPrev()" class="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-lg bg-[#1A1A1A] border border-[#403e3a] text-white hover:bg-[#333] transition-colors" title="Previous Section">
+              <i class="fa-solid fa-backward-step"></i>
+            </button>
+            <button onclick="toggleTourPlay()" id="tourMainPlayBtn" class="w-12 h-10 sm:w-14 sm:h-11 flex items-center justify-center rounded-lg bg-[#ff4a1c] hover:bg-[#ff5d33] text-white shadow-[0_4px_12px_rgba(255,74,28,0.3)] transition-transform hover:scale-105" title="Play Tour">
+              <i id="tourPlayIcon" class="fa-solid fa-play text-lg sm:text-xl translate-x-[1px]"></i>
+            </button>
+            <button onclick="stopTour()" class="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-lg bg-[#1A1A1A] border border-[#403e3a] text-white hover:bg-[#333] transition-colors" title="Stop">
+              <i class="fa-regular fa-square text-base sm:text-lg"></i>
+            </button>
+            <button onclick="tourNext()" class="w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center rounded-lg bg-[#1A1A1A] border border-[#403e3a] text-white hover:bg-[#333] transition-colors" title="Next Section">
+              <i class="fa-solid fa-forward-step"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress Bar & Sound Wave -->
+        <div class="mt-6 flex items-center gap-4">
+          <div id="audioWave" class="flex items-center gap-[3px] h-4 w-6 shrink-0">
+            <div class="w-1 bg-[#ff4a1c] rounded-full h-1 animate-wave" style="animation-delay: 0.0s"></div>
+            <div class="w-1 bg-[#ff4a1c] rounded-full h-2 animate-wave" style="animation-delay: 0.1s"></div>
+            <div class="w-1 bg-[#ff4a1c] rounded-full h-1 animate-wave" style="animation-delay: 0.2s"></div>
+            <div class="w-1 bg-[#ff4a1c] rounded-full h-3 animate-wave" style="animation-delay: 0.3s"></div>
+          </div>
+          <div class="h-1 flex-1 bg-[#403e3a] rounded-full overflow-hidden">
+            <div id="tourProgressBar" class="h-full bg-[#ff4a1c] w-0 transition-all duration-150 ease-linear"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Back-To-Top Button -->
+  <button id="backToTopBtn" onclick="scrollToTop()" class="opacity-0 fixed bottom-6 right-6 z-30 p-3.5 rounded-full bg-eva-800 text-white hover:bg-eva-700 shadow-md transition-all duration-300 pointer-events-none" title="Back to Top">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+
+  <!-- Modern Interactive Footer -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 pt-16 pb-12 mt-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+        <!-- Logo & Brand Info -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2 text-white">
+            <span class="bg-eva-800 text-white p-2 rounded-lg"><i class="fa-solid fa-plane-departure"></i></span>
+            <span class="font-extrabold text-xl tracking-tight">G2 - TP3 Analysis</span>
+          </div>
+          <p class="text-sm text-slate-500 leading-relaxed max-w-sm">
+            <span class="lang-en">A meticulous corporate case study dissecting EVA Air's integrated supply chain networks, diversification models, and next-generation environmental plans.</span>
+            <span class="lang-zh">一份聚焦長榮航空垂直整合供應鏈、多角化佈局、全球地理擴展網絡與未來永續發展戰略的頂尖企業案例研究報告。</span>
+          </p>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">
+            <span class="lang-en">Quick Navigation</span>
+            <span class="lang-zh">快速導覽連結</span>
+          </h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#vertical" class="hover:text-eva-500 transition-colors">1. Vertical Integration</a></li>
+            <li><a href="#horizontal" class="hover:text-eva-500 transition-colors">2. Horizontal Diversification</a></li>
+            <li><a href="#geographical" class="hover:text-eva-500 transition-colors">3. Geographical Expansion</a></li>
+            <li><a href="#entry" class="hover:text-eva-500 transition-colors">4. Strategy Entry Modes</a></li>
+            <li><a href="#challenges" class="hover:text-eva-500 transition-colors">5. Challenges & Suggestions</a></li>
+          </ul>
+        </div>
+
+        <!-- Footer Control Switches -->
+        <div>
+          <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">
+            <span class="lang-en">Control Panel</span>
+            <span class="lang-zh">網頁綜合控制</span>
+          </h4>
+          <div class="flex flex-wrap gap-3">
+            <!-- Footer Lang toggle -->
+            <button onclick="toggleLanguage()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-all flex items-center gap-2">
+              <i class="fa-solid fa-language"></i>
+              <span class="lang-en">Switch to 繁中</span>
+              <span class="lang-zh">切換成 English</span>
+            </button>
+            <!-- Footer Theme toggle -->
+            <button onclick="toggleTheme()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-all flex items-center gap-2">
+              <i class="fa-solid fa-circle-half-stroke"></i>
+              <span class="lang-en">Toggle Theme</span>
+              <span class="lang-zh">切換深/淺主題</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copyright Area -->
+      <div class="border-t border-slate-800 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-600 gap-4">
+        <div>
+          <p>© 2026 G2 Group. All rights reserved. Designed for Premium Strategic Management Presentation.</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="hover:text-slate-400 transition-colors">EVA Air Strategic Analysis</span>
+          <span>•</span>
+          <span class="hover:text-slate-400 transition-colors">TP3 Report</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Web Logic Script -->
+  <script>
+    // --- Dark / Light Mode ---
+    function initTheme() {
+      const storedTheme = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (storedTheme === 'dark' || (!storedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('themeIcon').className = 'fa-solid fa-sun text-slate-300 text-lg';
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('themeIcon').className = 'fa-solid fa-moon text-slate-600 text-lg';
+      }
+    }
+    
+    function toggleTheme() {
+      if (document.documentElement.classList.contains('dark')) {
+        document.documentElement.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+        document.getElementById('themeIcon').className = 'fa-solid fa-moon text-slate-600 text-lg';
+      } else {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+        document.getElementById('themeIcon').className = 'fa-solid fa-sun text-slate-300 text-lg';
+      }
+    }
+
+    // --- Bilingual Language Toggling ---
+    let currentLanguage = 'en';
+    function initLanguage() {
+      const storedLang = localStorage.getItem('lang') || 'en';
+      setLanguage(storedLang);
+    }
+
+    function toggleLanguage() {
+      const nextLang = currentLanguage === 'en' ? 'zh' : 'en';
+      setLanguage(nextLang);
+    }
+
+    function setLanguage(lang) {
+      currentLanguage = lang;
+      localStorage.setItem('lang', lang);
+      if (lang === 'zh') {
+        document.documentElement.classList.add('lang-mode-zh');
+      } else {
+        document.documentElement.classList.remove('lang-mode-zh');
+      }
+      // Stop speech on language change to prevent confusion
+      stopSpeech();
+      stopTour();
+    }
+
+    // --- Mobile Hamburger Menu Drawer ---
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('hidden');
+    }
+
+    // --- Geographical Expansion Tabs ---
+    function switchGeoTab(tabId) {
+      // Hide all content blocks
+      document.querySelectorAll('.geo-tab-content').forEach(el => {
+        el.classList.add('hidden');
+        el.classList.remove('block');
+      });
+      // Deactivate all buttons
+      document.querySelectorAll('.geo-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-eva-800', 'text-white');
+        btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-200', 'dark:hover:bg-slate-800');
+      });
+
+      // Show requested tab content
+      const activeContent = document.getElementById(`tab-content-${tabId}`);
+      if (activeContent) {
+        activeContent.classList.remove('hidden');
+        activeContent.classList.add('block');
+      }
+
+      // Activate corresponding button
+      const activeBtn = document.getElementById(`btn-tab-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-200', 'dark:hover:bg-slate-800');
+        activeBtn.classList.add('bg-eva-800', 'text-white');
+      }
+    }
+
+    // --- Accordion for Section 5 Challenges ---
+    function toggleAccordion(id) {
+      const content = document.getElementById(`content-${id}`);
+      const icon = document.getElementById(`icon-${id}`);
+      if (content.classList.contains('hidden')) {
+        content.classList.remove('hidden');
+        icon.classList.add('rotate-180');
+      } else {
+        content.classList.add('hidden');
+        icon.classList.remove('rotate-180');
+      }
+    }
+
+    // --- Live Fuzzy Search functionality ---
+    const searchInput = document.getElementById('searchInput');
+    const searchMobile = document.getElementById('searchMobile');
+    const sections = document.querySelectorAll('.section-card');
+    const notification = document.getElementById('searchNotification');
+
+    function executeSearch(query) {
+      const normalizedQuery = query.toLowerCase().trim();
+      if (!normalizedQuery) {
+        clearSearch();
+        return;
+      }
+
+      notification.classList.remove('hidden');
+      let matchingCount = 0;
+
+      sections.forEach(section => {
+        // Search across localized English & Chinese text fields
+        const textToSearch = section.innerText.toLowerCase();
+        if (textToSearch.includes(normalizedQuery)) {
+          section.style.display = 'block';
+          section.classList.add('ring-2', 'ring-eva-800', 'dark:ring-eva-500');
+          matchingCount++;
+        } else {
+          section.style.display = 'none';
+          section.classList.remove('ring-2', 'ring-eva-800', 'dark:ring-eva-500');
+        }
+      });
+    }
+
+    function clearSearch() {
+      searchInput.value = '';
+      searchMobile.value = '';
+      notification.classList.add('hidden');
+      sections.forEach(section => {
+        section.style.display = 'block';
+        section.classList.remove('ring-2', 'ring-eva-800', 'dark:ring-eva-500');
+      });
+    }
+
+    searchInput.addEventListener('input', (e) => executeSearch(e.target.value));
+    searchMobile.addEventListener('input', (e) => executeSearch(e.target.value));
+
+    // --- Text-to-Speech (TTS) & Guided Tour Engine ---
+    let synthUtterance = null;
+    const synth = window.speechSynthesis;
+    let globalSpeed = 1;
+
+    // Tour Configuration & State
+    const tourSections = [
+      { id: 'vertical', titleEn: '"Vertical" — Press Play for this section', titleZh: '「垂直整合」— 請點擊播放本段落' },
+      { id: 'horizontal', titleEn: '"Horizontal Diversification" — Press Play for this section', titleZh: '「水平多元化」— 請點擊播放本段落' },
+      { id: 'geographical', titleEn: '"Geographical Expansion" — Press Play for this section', titleZh: '「地理擴張」— 請點擊播放本段落' },
+      { id: 'entry', titleEn: '"Entry Strategy" — Press Play for this section', titleZh: '「進入策略」— 請點擊播放本段落' },
+      { id: 'challenges', titleEn: '"Challenges & Suggestions" — Press Play for this section', titleZh: '「挑戰與建議」— 請點擊播放本段落' }
+    ];
+    let currentTourIdx = 0;
+    let isTourActive = false;
+    let isProgrammaticScroll = false;
+
+    // Global Speed Management
+    function updateGlobalSpeed(speed) {
+      globalSpeed = parseFloat(speed);
+      
+      const tourSelect = document.getElementById('tourSpeedSelect');
+      if (tourSelect) tourSelect.value = speed;
+      
+      document.querySelectorAll('.section-speed-select').forEach(el => {
+        el.value = speed;
+      });
+      
+      // Attempt seamless speed transition if playing
+      if (synth.speaking && !synth.paused) {
+         if (isTourActive) {
+            playSpeech(tourSections[currentTourIdx].id, true);
+         } else {
+            // Speed applies dynamically or restarts based on browser engine
+         }
+      }
+    }
+
+    // Tour Widget Controls
+    function toggleTourWidget() {
+      const panel = document.getElementById('tourPanel');
+      if (panel.classList.contains('hidden')) {
+        panel.classList.remove('hidden');
+        setTimeout(() => {
+          panel.classList.remove('scale-95', 'opacity-0');
+          panel.classList.add('scale-100', 'opacity-100');
+        }, 10);
+      } else {
+        panel.classList.remove('scale-100', 'opacity-100');
+        panel.classList.add('scale-95', 'opacity-0');
+        setTimeout(() => {
+          panel.classList.add('hidden');
+        }, 300);
+      }
+    }
+
+    function updateTourUI() {
+       const sec = tourSections[currentTourIdx];
+       const titleEl = document.getElementById('tourSectionTitle');
+       if (titleEl) {
+         titleEl.querySelector('.lang-en').innerText = sec.titleEn;
+         titleEl.querySelector('.lang-zh').innerText = sec.titleZh;
+       }
+       
+       const icon = document.getElementById('tourPlayIcon');
+       const dot = document.getElementById('tourStatusDot');
+       const wave = document.getElementById('audioWave');
+       const glow = document.getElementById('tourGlow');
+       
+       if (synth.speaking && !synth.paused && isTourActive) {
+         icon.className = 'fa-solid fa-pause text-lg sm:text-xl';
+         dot.className = 'w-2.5 h-2.5 rounded-full bg-[#ff4a1c] animate-pulse shadow-[0_0_8px_#ff4a1c]';
+         wave.classList.add('playing');
+         glow.classList.add('opacity-100', 'playing-glow');
+       } else {
+         icon.className = 'fa-solid fa-play text-lg sm:text-xl translate-x-[1px]';
+         dot.className = 'w-2.5 h-2.5 rounded-full bg-[#82807b] transition-colors duration-300';
+         wave.classList.remove('playing');
+         glow.classList.remove('opacity-100', 'playing-glow');
+       }
+    }
+
+    function startTour(index = 0) {
+      if (index >= tourSections.length) {
+         stopTour();
+         return;
+      }
+      currentTourIdx = index;
+      isTourActive = true;
+      
+      const panel = document.getElementById('tourPanel');
+      if (panel.classList.contains('hidden')) toggleTourWidget();
+      
+      playSpeech(tourSections[currentTourIdx].id, true);
+    }
+    
+    function pauseTour() {
+      if (synth.speaking && !synth.paused) synth.pause();
+      updateTourUI();
+    }
+    
+    function resumeTour() {
+      if (synth.paused) {
+         isProgrammaticScroll = true;
+         document.getElementById(tourSections[currentTourIdx].id).scrollIntoView({ behavior: 'smooth', block: 'center' });
+         setTimeout(() => { isProgrammaticScroll = false; }, 1000);
+         synth.resume();
+      }
+      updateTourUI();
+    }
+
+    function toggleTourPlay() {
+      if (isTourActive && synth.speaking && !synth.paused) pauseTour();
+      else if (isTourActive && synth.paused) resumeTour();
+      else startTour(currentTourIdx);
+    }
+
+    function stopTour() {
+      isTourActive = false;
+      synth.cancel();
+      document.getElementById('tourProgressBar').style.width = '0%';
+      document.querySelectorAll('.section-card').forEach(sec => sec.classList.remove('tour-active-section'));
+      updateTourUI();
+    }
+
+    function tourNext() {
+      if (currentTourIdx < tourSections.length - 1) startTour(currentTourIdx + 1);
+      else stopTour(); // Completed
+    }
+
+    function tourPrev() {
+      if (currentTourIdx > 0) startTour(currentTourIdx - 1);
+      else startTour(0);
+    }
+
+    // Manual scroll detection to pause tour elegantly
+    function handleManualInterrupt() {
+      if (!isProgrammaticScroll && isTourActive && synth.speaking && !synth.paused) {
+        pauseTour();
+      }
+    }
+    window.addEventListener('wheel', handleManualInterrupt, {passive: true});
+    window.addEventListener('touchmove', handleManualInterrupt, {passive: true});
+
+    // Core Text-to-Speech Engine
+    function playSpeech(sectionId, fromTour = false) {
+      synth.cancel();
+      
+      // If triggered by individual section button, override and kill tour mode
+      if (!fromTour) stopTour();
+
+      const sectionElement = document.getElementById(sectionId);
+      if (!sectionElement) return;
+
+      const languageClass = currentLanguage === 'en' ? '.lang-en' : '.lang-zh';
+      const textContainers = sectionElement.querySelectorAll(`.speech-content ${languageClass}, h2 ${languageClass}`);
+      
+      let textToRead = '';
+      textContainers.forEach(container => {
+        textToRead += container.innerText + ' ';
+      });
+
+      textToRead = textToRead.replace(/[\*\#]/g, '').trim();
+      if (!textToRead) return;
+
+      synthUtterance = new SpeechSynthesisUtterance(textToRead);
+      const voices = synth.getVoices();
+      
+      if (currentLanguage === 'zh') {
+        synthUtterance.lang = 'zh-TW';
+        const localVoice = voices.find(v => v.lang.includes('TW') || v.lang.includes('HK') || v.lang.includes('zh'));
+        if (localVoice) synthUtterance.voice = localVoice;
+      } else {
+        synthUtterance.lang = 'en-US';
+        const englishVoice = voices.find(v => v.lang.includes('US') || v.lang.includes('GB') || v.lang.includes('en'));
+        if (englishVoice) synthUtterance.voice = englishVoice;
+      }
+
+      synthUtterance.rate = globalSpeed;
+      synthUtterance.pitch = 1.0;
+
+      // Special handling and visual sync if running in Tour Mode
+      if (fromTour) {
+        document.querySelectorAll('.section-card').forEach(sec => sec.classList.remove('tour-active-section'));
+        sectionElement.classList.add('tour-active-section');
+        
+        isProgrammaticScroll = true;
+        sectionElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => { isProgrammaticScroll = false; }, 1000);
+
+        synthUtterance.onboundary = (e) => {
+          if (e.name === 'word') {
+             const percent = Math.min(100, (e.charIndex / textToRead.length) * 100);
+             document.getElementById('tourProgressBar').style.width = `${percent}%`;
+          }
+        };
+        
+        synthUtterance.onend = () => {
+          document.getElementById('tourProgressBar').style.width = `100%`;
+          if (isTourActive) {
+             setTimeout(() => { tourNext(); }, 800);
+          }
+        };
+      }
+
+      synth.speak(synthUtterance);
+      if (fromTour) updateTourUI();
+    }
+
+    // Individual standard buttons route back through tour logic if active
+    function pauseSpeech() {
+      if (isTourActive) pauseTour();
+      else if (synth.speaking && !synth.paused) synth.pause();
+    }
+
+    function resumeSpeech() {
+      if (isTourActive) resumeTour();
+      else if (synth.paused) synth.resume();
+    }
+
+    function stopSpeech() {
+      if (isTourActive) stopTour();
+      else synth.cancel();
+    }
+
+    // --- ScrollSpy: Auto-highlight Active Menu Items & Top Bar ---
+    const progressEl = document.getElementById('scrollProgress');
+    const spyLinks = document.querySelectorAll('.scrollspy-link');
+    const backToTopBtn = document.getElementById('backToTopBtn');
+
+    window.addEventListener('scroll', () => {
+      // 1. Progress Bar logic
+      const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      progressEl.style.width = scrolled + "%";
+
+      // 2. Back To Top Visibility
+      if (winScroll > 600) {
+        backToTopBtn.classList.remove('opacity-0', 'pointer-events-none');
+        backToTopBtn.classList.add('opacity-100');
+      } else {
+        backToTopBtn.classList.add('opacity-0', 'pointer-events-none');
+        backToTopBtn.classList.remove('opacity-100');
+      }
+
+      // 3. Highlight Sidebar Active Sections
+      let activeSectionId = '';
+      sections.forEach(sec => {
+        const top = sec.offsetTop - 150;
+        const bottom = top + sec.offsetHeight;
+        if (winScroll >= top && winScroll <= bottom) {
+          activeSectionId = sec.getAttribute('id');
+        }
+      });
+
+      spyLinks.forEach(link => {
+        link.classList.remove('border-eva-800', 'text-slate-900', 'dark:text-white', 'font-bold');
+        link.classList.add('border-slate-200', 'dark:border-slate-700', 'text-slate-500');
+        if (link.getAttribute('href') === `#${activeSectionId}`) {
+          link.classList.remove('border-slate-200', 'dark:border-slate-700', 'text-slate-500');
+          link.classList.add('border-eva-800', 'text-slate-900', 'dark:text-white', 'font-bold');
+        }
+      });
+    });
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Initialize Page Settings on Loaded
+    window.onload = function () {
+      initTheme();
+      initLanguage();
+      // Required fallback check for asynchronous SpeechSynthesis voice loading
+      if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.onvoiceschanged = () => {};
+      }
+    };
+  </script>
+</body>
+</html>

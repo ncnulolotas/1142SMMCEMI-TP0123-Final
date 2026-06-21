@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台塑企業 (1301) 產業與競爭分析</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {},
+            },
+        }
+    </script>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        
+        /* 避免未加載圖標前閃爍 */
+        [data-lucide] { display: inline-block; }
+    </style>
+</head>
+<body class="min-h-screen transition-colors duration-300 font-sans bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100">
+
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-50 shadow-md bg-white dark:bg-slate-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <i data-lucide="factory" class="w-8 h-8 text-blue-600 dark:text-blue-400"></i>
+                <div>
+                    <h1 id="nav-title" class="text-xl font-bold tracking-tight"></h1>
+                    <span id="nav-subtitle" class="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"></span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button onclick="toggleLang()" class="flex items-center p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Toggle Language">
+                    <i data-lucide="languages" class="w-5 h-5"></i>
+                    <span id="lang-label" class="ml-1 text-sm font-semibold">EN</span>
+                </button>
+                <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Toggle Theme">
+                    <i id="theme-icon" data-lucide="moon" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Navigation Tabs -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-auto hide-scrollbar">
+            <div id="tabs-container" class="flex space-x-6 border-b border-slate-200 dark:border-slate-700">
+                <!-- Tabs will be injected here -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+        <!-- Content will be injected here -->
+    </main>
+
+    <script>
+        // --- 資料內容字典 (Bilingual Content Dictionary) ---
+        const contentData = {
+            zh: {
+                nav: {
+                    title: "台塑企業 (1301) 產業與競爭分析",
+                    subtitle: "2026 年情境戰略報告",
+                    pestel: "總體環境 (PESTEL)",
+                    valueChain: "產業價值鏈",
+                    competitors: "競爭者動態",
+                    fiveForces: "五力分析",
+                    lifecycle: "生命週期與動態"
+                },
+                pestel: {
+                    title: "總體環境分析 (PESTEL)",
+                    items: [
+                        { icon: 'globe', title: "政治與法律因素 (Political & Legal)", impact: "短空長多", desc: "兩岸關係緊迫導致中國中止 ECFA 關稅減讓，台塑面臨 2%~6.5% 關稅壁壘。但中國推動「去內捲化」，取消出口退稅與徵收消費稅，長期有助於淘汰低效工廠，對台塑等高效老牌企業為轉機。" },
+                        { icon: 'leaf', title: "環境因素 (Environmental)", impact: "負向壓力", desc: "2026 年台灣正式繳交碳費，帶來極大成本壓力。全球供應鏈要求綠色認證，若未提供生質/再生塑料，將面臨流失高毛利客戶的風險。" },
+                        { icon: 'trending-down', title: "經濟因素 (Economic)", impact: "正向助益", desc: "2026 全球原油預期供給過剩，壓低乙烯等原料成本。同時全球降息循環帶動下游建築業與民生消費品需求復甦，可望擴大產品利差。" },
+                        { icon: 'cpu', title: "技術因素 (Technological)", impact: "正向助益", desc: "導入 AI 智慧化工與低碳製程，優化配方與預測性維護，有效降低能源損耗。" }
+                    ]
+                },
+                valueChain: {
+                    title: "產業價值鏈與六輕一體化",
+                    desc: "台塑集團透過「六輕一體化」大幅降低運輸成本並達到能源互補，展現強大抗風險能力。",
+                    stages: [
+                        { name: "上游：原料供應與煉製", role: "原油進口、煉製與輕油裂解", products: "乙烯、丙烯等基礎原料", participation: "低 (由姊妹公司台塑化負責)", details: "台塑本身不煉油，90% 基礎原料由台塑化管線直供，確保穩定且具議價優勢。" },
+                        { name: "中游：聚合物與化學中間產物", role: "加工為塑膠顆粒或化學纖維", products: "PVC, PE, PP, EVA 等", participation: "極高 (核心業務)", details: "全球最大 PVC 生產商之一，具備高產能與廣產品線，能彈性調整產能。" },
+                        { name: "下游：終端產品加工", role: "製造社會大眾使用之商品", products: "建材、包裝、汽車零件", participation: "中/低 (交由南亞或外部)", details: "透過集團南亞塑膠及長期合約，深度滲透下游市場。" }
+                    ]
+                },
+                competitors: {
+                    title: "競爭者與動態分析 (AMC 分析)",
+                    swot: {
+                        strengths: ["集團防禦性現金流", "合規與環保先發優勢", "美國德州廠地緣避險"],
+                        weaknesses: ["重資產轉型慣性 (製造業思維)", "亞洲舊廠泛用樹脂折舊包袱"]
+                    },
+                    matrix: [
+                        { type: "高共同性 / 高相似性", competitor: "中國煉化巨頭 (榮盛、恆力)", action: "【傾銷】為攤提設備折舊，無底線傾銷泛用塑膠。", response: "【戰略撤退】不打價格戰，降舊廠稼動率，重心轉移美國德州廠避開紅海。" },
+                        { type: "低共同性 / 高相似性", competitor: "歐美特化大廠 (Dow, Westlake)", action: "【升級】全面升級高毛利特規塑膠，暫無攻擊亞洲動機。", response: "【搶佔利基】趁空窗期，將資源 100% 投入醫療、太陽能用之特規塑膠。" },
+                        { type: "高共同性 / 低相似性", competitor: "全球綠色新創 (NatureWorks)", action: "【替代】改用農業廢料製造零碳塑膠，搶攻國際大廠訂單。", response: "【防禦性併購】動用現金流併購生質技術新創，獲取綠色定價權。" }
+                    ]
+                },
+                fiveForces: {
+                    title: "產業五力分析 (2026 現狀診斷)",
+                    forces: [
+                        { name: "現有競爭者威脅", level: "極高", desc: "亞洲產能嚴重過剩，同質性高，血本報價導致毛利探底。" },
+                        { name: "買方議價能力", level: "M 型化", desc: "傳統建材包裝買方議價力極高；但高科技特化品一旦過認證則大幅降低。" },
+                        { name: "供應商議價能力", level: "中偏高", desc: "高度依賴中東原油，但台塑具備六輕一體化與美國廉價頁岩氣對沖優勢。" },
+                        { name: "潛在進入者威脅", level: "低", desc: "嚴苛環保法規、碳費與重資本門檻，傳統模式新玩家幾不可能進入。" },
+                        { name: "替代品威脅", level: "極高且攀升", desc: "ESG 浪潮下，回收塑料(PCR)、生物塑料與碳纖維正全面替代傳統塑膠。" }
+                    ]
+                },
+                lifecycle: {
+                    title: "產業生命週期與近期動態",
+                    stage: "成熟期 (Maturity) 並趨向「結構性轉型」",
+                    news: [
+                        { date: "2026/04", title: "地緣政治刺激第一季獲利", desc: "美伊戰爭致原油飆漲，下游囤貨。Q1台塑四寶賺441億(年增10.8倍)，3月營收月增61.6%。" },
+                        { date: "2026/04", title: "產能利用率低谷徘徊", desc: "戰爭波及供應鏈，Q1平均稼動率僅56%，部分廠甚至降至32%。" },
+                        { date: "2026/01", title: "AI 驅動的電子材料轉型", desc: "南亞獲利由 AI 支撐，帶動台塑在電子級化學品與特化材料佈局。" },
+                        { date: "2026/04", title: "綠色與儲能轉型", desc: "台塑新智能儲能系統獲大型燃燒認證，搶攻 AI 備援電力市場，目標 2030 轉型效益達 386 億。" }
+                    ]
+                }
+            },
+            en: {
+                nav: {
+                    title: "Formosa Plastics (1301) Analysis",
+                    subtitle: "2026 Strategic Scenario Report",
+                    pestel: "PESTEL",
+                    valueChain: "Value Chain",
+                    competitors: "Competitors",
+                    fiveForces: "Five Forces",
+                    lifecycle: "Lifecycle & News"
+                },
+                pestel: {
+                    title: "Macro Environment Analysis (PESTEL)",
+                    items: [
+                        { icon: 'globe', title: "Political & Legal", impact: "Short-term Pain, Long-term Gain", desc: "Cross-strait tensions led to ECFA tariff suspensions (2%-6.5% barriers). However, China's tax reforms to curb 'involution' will eliminate inefficient plants, benefiting efficient veterans like FPC in the long run." },
+                        { icon: 'leaf', title: "Environmental", impact: "Negative Pressure", desc: "Taiwan's carbon fee starts in 2026, imposing huge costs. Global supply chains demand green certifications; failure to provide bio/recycled plastics risks losing high-margin clients." },
+                        { icon: 'trending-down', title: "Economic", impact: "Positive Boost", desc: "Expected 2026 global oil oversupply lowers ethylene costs. Meanwhile, global rate cuts revive construction and consumer packaging demand, expanding profit margins." },
+                        { icon: 'cpu', title: "Technological", impact: "Positive Boost", desc: "Deploying AI in smart chemical engineering and low-carbon processes optimizes formulas and predictive maintenance, reducing energy loss." }
+                    ]
+                },
+                valueChain: {
+                    title: "Industry Value Chain & Integration",
+                    desc: "FPC utilizes the 'Sixth Naphtha Cracker Complex' for extreme integration, minimizing transport costs and maximizing energy synergy.",
+                    stages: [
+                        { name: "Upstream: Refining", role: "Crude import & Steam Cracking", products: "Ethylene, Propylene", participation: "Low (Handled by FPCC)", details: "FPC doesn't refine; 90%+ of raw materials are piped directly from sister company FPCC, ensuring stability." },
+                        { name: "Midstream: Polymers", role: "Processing into plastic pellets", products: "PVC, PE, PP, EVA", participation: "Very High (Core Business)", details: "One of the world's largest PVC producers with massive capacity and flexible production capabilities." },
+                        { name: "Downstream: Processing", role: "Manufacturing end-consumer goods", products: "Pipes, Packaging, Auto parts", participation: "Low/Med (Handled by Nan Ya)", details: "Penetrates downstream via Nan Ya Plastics and long-term client contracts." }
+                    ]
+                },
+                competitors: {
+                    title: "Competitor Dynamics (AMC Analysis)",
+                    swot: {
+                        strengths: ["Strong Cash Flow", "ESG & Compliance Pioneer", "US Texas Plant Geopolitics"],
+                        weaknesses: ["Heavy Asset Culture", "Depreciation burden of Asian plants"]
+                    },
+                    matrix: [
+                        { type: "High Market / High Resource", competitor: "China Giants (Rongsheng, Hengli)", action: "[Dumping] Reckless price wars to cover equipment depreciation.", response: "[Retreat] No price wars. Lower Asian utilization, shift focus to US Texas plant to avoid the red ocean." },
+                        { type: "Low Market / High Resource", competitor: "US/EU Giants (Dow, Westlake)", action: "[Upgrade] Shifted to premium plastics, currently ignoring Asian commodity market.", response: "[Niche Grab] Seize the window; dedicate R&D to medical and solar premium plastics." },
+                        { type: "High Market / Low Resource", competitor: "Green Startups (NatureWorks)", action: "[Substitute] Bio-plastics taking orders from global brands (Apple, Nike).", response: "[M&A Defense] Use cash flow to acquire recycling channels and green startups." }
+                    ]
+                },
+                fiveForces: {
+                    title: "Porter's Five Forces (2026 Snapshot)",
+                    forces: [
+                        { name: "Rivalry", level: "Extreme", desc: "Severe overcapacity in Asia; homogenous commodity plastics cause price wars." },
+                        { name: "Buyer Power", level: "M-Shaped", desc: "High for traditional building/packaging. Low for tech/AI materials once certified." },
+                        { name: "Supplier Power", level: "Med-High", desc: "Reliant on Middle East oil, offset by FPC's integration and US shale gas access." },
+                        { name: "New Entrants", level: "Low", desc: "Strict ESG laws, carbon fees, and capital intensity block new traditional players." },
+                        { name: "Substitutes", level: "Extreme & Rising", desc: "PCR, bio-plastics, and carbon fibers rapidly replacing fossil plastics." }
+                    ]
+                },
+                lifecycle: {
+                    title: "Industry Lifecycle & Recent News",
+                    stage: "Maturity shifting to 'Structural Transformation'",
+                    news: [
+                        { date: "Apr 2026", title: "Q1 Profit Rebound via Geopolitics", desc: "US-Iran conflict spiked oil. Q1 profits surged to 44.1B NTD as downstream panic-bought." },
+                        { date: "Apr 2026", title: "Low Capacity Utilization", desc: "Despite profits, Q1 utilization dropped to 56% (some plants 32%) due to supply chain disruptions." },
+                        { date: "Jan 2026", title: "AI-Driven Material Pivot", desc: "Nan Ya's growth relies entirely on AI, pushing FPC into electronic-grade chemicals." },
+                        { date: "Apr 2026", title: "Green & Storage Transformation", desc: "FPC Smart Energy gained major certifications for AI backup power, aiming for 38.6B NTD green revenue by 2030." }
+                    ]
+                }
+            }
+        };
+
+        // --- 狀態管理 ---
+        let currentLang = 'zh';
+        let isDark = false;
+        let activeTab = 'pestel';
+
+        // 定義 Tab 結構
+        const tabConfigs = [
+            { id: 'pestel', icon: 'globe' },
+            { id: 'valueChain', icon: 'link' },
+            { id: 'competitors', icon: 'swords' },
+            { id: 'fiveForces', icon: 'target' },
+            { id: 'lifecycle', icon: 'activity' }
+        ];
+
+        // --- 渲染函數 ---
+        
+        // 渲染整體介面
+        function renderAll() {
+            renderHeader();
+            renderTabs();
+            renderContent();
+            lucide.createIcons(); // 重新生成 Lucide 圖標
+        }
+
+        function renderHeader() {
+            const t = contentData[currentLang];
+            document.getElementById('nav-title').textContent = t.nav.title;
+            document.getElementById('nav-subtitle').textContent = t.nav.subtitle;
+            document.getElementById('lang-label').textContent = currentLang === 'zh' ? 'EN' : '中';
+            
+            const themeIcon = document.getElementById('theme-icon');
+            themeIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+        }
+
+        function renderTabs() {
+            const t = contentData[currentLang];
+            const container = document.getElementById('tabs-container');
+            container.innerHTML = '';
+
+            tabConfigs.forEach(tab => {
+                const btn = document.createElement('button');
+                const isActive = activeTab === tab.id;
+                
+                btn.onclick = () => {
+                    activeTab = tab.id;
+                    renderTabs();
+                    renderContent();
+                    lucide.createIcons();
+                };
+
+                btn.className = `flex items-center whitespace-nowrap py-3 px-1 border-b-2 text-sm font-medium transition-colors ${
+                    isActive 
+                        ? 'border-blue-500 text-blue-600 dark:text-blue-400' 
+                        : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 dark:text-slate-400 dark:hover:text-slate-200'
+                }`;
+
+                btn.innerHTML = `<i data-lucide="${tab.icon}" class="w-4 h-4 mr-2"></i> ${t.nav[tab.id]}`;
+                container.appendChild(btn);
+            });
+        }
+
+        // 判斷影響標籤顏色
+        function getImpactColorClass(impact) {
+            if (impact.includes('正向') || impact.includes('Positive')) {
+                return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200';
+            } else if (impact.includes('負向') || impact.includes('Negative')) {
+                return 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
+            }
+            return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200';
+        }
+
+        function renderContent() {
+            const t = contentData[currentLang];
+            const container = document.getElementById('main-content');
+            
+            // 觸發重新淡入動畫
+            container.classList.remove('animate-fade-in');
+            void container.offsetWidth; // trigger reflow
+            container.classList.add('animate-fade-in');
+
+            let html = '';
+
+            if (activeTab === 'pestel') {
+                html = `
+                    <div class="space-y-6">
+                        <h2 class="text-3xl font-bold mb-8 flex items-center">
+                            <i data-lucide="globe" class="w-8 h-8 mr-3 text-blue-500"></i>
+                            ${t.pestel.title}
+                        </h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            ${t.pestel.items.map(item => `
+                                <div class="p-6 rounded-2xl shadow-sm border bg-white border-slate-200 dark:bg-slate-800 dark:border-slate-700">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="p-3 rounded-lg bg-blue-50 text-blue-600 dark:bg-slate-700 dark:text-blue-400">
+                                                <i data-lucide="${item.icon}" class="w-6 h-6"></i>
+                                            </div>
+                                            <h3 class="text-xl font-bold">${item.title}</h3>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <span class="text-sm font-bold px-3 py-1 rounded-full ${getImpactColorClass(item.impact)}">
+                                            ${item.impact}
+                                        </span>
+                                    </div>
+                                    <p class="leading-relaxed text-slate-600 dark:text-slate-300">
+                                        ${item.desc}
+                                    </p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } 
+            else if (activeTab === 'valueChain') {
+                html = `
+                    <div class="space-y-8">
+                        <div class="mb-8">
+                            <h2 class="text-3xl font-bold mb-4 flex items-center">
+                                <i data-lucide="link" class="w-8 h-8 mr-3 text-purple-500"></i>
+                                ${t.valueChain.title}
+                            </h2>
+                            <p class="text-lg text-slate-600 dark:text-slate-300">${t.valueChain.desc}</p>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute left-8 top-0 bottom-0 w-1 bg-gradient-to-b from-blue-400 via-purple-400 to-green-400 rounded-full hidden md:block"></div>
+                            <div class="space-y-8">
+                                ${t.valueChain.stages.map(stage => `
+                                    <div class="relative flex flex-col md:flex-row items-start md:ml-16">
+                                        <div class="hidden md:flex absolute -left-12 top-6 w-6 h-6 rounded-full bg-white dark:bg-slate-800 border-4 border-purple-500 z-10"></div>
+                                        <div class="flex-1 p-6 rounded-2xl shadow-sm border w-full bg-white border-slate-200 dark:bg-slate-800 dark:border-slate-700">
+                                            <h3 class="text-2xl font-bold mb-2 text-purple-600 dark:text-purple-400">${stage.name}</h3>
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 mb-4">
+                                                <div>
+                                                    <p class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">${currentLang === 'zh' ? '角色' : 'Role'}</p>
+                                                    <p class="font-medium">${stage.role}</p>
+                                                </div>
+                                                <div>
+                                                    <p class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">${currentLang === 'zh' ? '台塑參與度' : 'Participation'}</p>
+                                                    <p class="font-bold ${(stage.participation.includes('高') || stage.participation.includes('High')) ? 'text-green-600 dark:text-green-400' : 'text-orange-600 dark:text-orange-400'}">${stage.participation}</p>
+                                                </div>
+                                            </div>
+                                            <div class="p-4 rounded-xl mt-4 bg-slate-50 dark:bg-slate-700/50">
+                                                <p class="text-sm mb-2"><strong class="text-slate-700 dark:text-slate-200">${currentLang === 'zh' ? '主要產品: ' : 'Products: '}</strong>${stage.products}</p>
+                                                <p class="text-sm text-slate-600 dark:text-slate-300">${stage.details}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            else if (activeTab === 'competitors') {
+                html = `
+                    <div class="space-y-8">
+                        <h2 class="text-3xl font-bold mb-6 flex items-center">
+                            <i data-lucide="swords" class="w-8 h-8 mr-3 text-red-500"></i>
+                            ${t.competitors.title}
+                        </h2>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            <div class="p-6 rounded-2xl border-l-4 border-l-green-500 shadow-sm bg-white border-slate-200 dark:bg-slate-800 dark:border-slate-700">
+                                <h3 class="text-xl font-bold mb-4 flex items-center"><i data-lucide="shield-check" class="w-5 h-5 mr-2 text-green-500"></i> ${currentLang === 'zh' ? '內部優勢 (Strengths)' : 'Internal Strengths'}</h3>
+                                <ul class="space-y-2 list-disc list-inside text-slate-600 dark:text-slate-300">
+                                    ${t.competitors.swot.strengths.map(s => `<li>${s}</li>`).join('')}
+                                </ul>
+                            </div>
+                            <div class="p-6 rounded-2xl border-l-4 border-l-orange-500 shadow-sm bg-white border-slate-200 dark:bg-slate-800 dark:border-slate-700">
+                                <h3 class="text-xl font-bold mb-4 flex items-center"><i data-lucide="alert-triangle" class="w-5 h-5 mr-2 text-orange-500"></i> ${currentLang === 'zh' ? '內部劣勢 (Weaknesses)' : 'Internal Weaknesses'}</h3>
+                                <ul class="space-y-2 list-disc list-inside text-slate-600 dark:text-slate-300">
+                                    ${t.competitors.swot.weaknesses.map(w => `<li>${w}</li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            ${t.competitors.matrix.map((item, idx) => `
+                                <div class="flex flex-col rounded-2xl shadow-sm border overflow-hidden bg-white border-slate-200 dark:bg-slate-800 dark:border-slate-700">
+                                    <div class="px-4 py-2 text-xs font-bold text-center tracking-wider text-white ${idx === 0 ? 'bg-red-600' : idx === 1 ? 'bg-blue-600' : 'bg-green-600'}">
+                                        ${item.type}
+                                    </div>
+                                    <div class="p-6 flex-1 flex flex-col">
+                                        <h4 class="text-lg font-bold mb-4 text-center">${item.competitor}</h4>
+                                        <div class="mb-4">
+                                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">${currentLang === 'zh' ? '敵方動態' : 'Competitor Action'}</span>
+                                            <p class="mt-1 text-sm text-slate-700 dark:text-slate-300 font-medium">${item.action}</p>
+                                        </div>
+                                        <div class="mt-auto pt-4 border-t border-slate-100 dark:border-slate-700">
+                                            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">${currentLang === 'zh' ? '台塑應對策略' : 'FPC Strategy'}</span>
+                                            <p class="mt-1 text-sm font-bold text-blue-600 dark:text-blue-400">${item.response}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            else if (activeTab === 'fiveForces') {
+                html = `
+                    <div class="space-y-6">
+                        <h2 class="text-3xl font-bold mb-8 flex items-center justify-center text-center">
+                            <i data-lucide="target" class="w-8 h-8 mr-3 text-orange-500"></i>
+                            ${t.fiveForces.title}
+                        </h2>
+
+                        <div class="max-w-4xl mx-auto flex flex-col items-center gap-6">
+                            <!-- Top -->
+                            <div class="w-full md:w-2/3 p-6 rounded-2xl text-center border-t-4 border-red-500 shadow-md bg-white border-slate-200 dark:bg-slate-800 dark:border-slate-700">
+                                <h3 class="text-xl font-bold mb-2">${t.fiveForces.forces[0].name}</h3>
+                                <span class="inline-block px-3 py-1 bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300 rounded-full text-sm font-bold mb-3">${t.fiveForces.forces[0].level}</span>
+                                <p class="text-sm text-slate-600 dark:text-slate-300">${t.fiveForces.forces[0].desc}</p>
+                            </div>
+
+                            <!-- Middle -->
+                            <div class="w-full flex flex-col md:flex-row gap-6">
+                                <div class="flex-1 p-6 rounded-2xl text-center shadow-sm border bg-white border-slate-200 dark:bg-slate-800 dark:border-slate-700">
+                                    <h3 class="text-lg font-bold mb-2">${t.fiveForces.forces[3].name}</h3>
+                                    <span class="inline-block px-3 py-1 bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300 rounded-full text-sm font-bold mb-3">${t.fiveForces.forces[3].level}</span>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300">${t.fiveForces.forces[3].desc}</p>
+                                </div>
+                                <div class="hidden md:flex flex-col justify-center items-center font-bold text-slate-400">
+                                    ${currentLang === 'zh' ? '核心產業' : 'Core Industry'}
+                                    <i data-lucide="zap" class="w-8 h-8 my-2 text-yellow-400"></i>
+                                </div>
+                                <div class="flex-1 p-6 rounded-2xl text-center shadow-sm border bg-white border-slate-200 dark:bg-slate-800 dark:border-slate-700">
+                                    <h3 class="text-lg font-bold mb-2">${t.fiveForces.forces[4].name}</h3>
+                                    <span class="inline-block px-3 py-1 bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300 rounded-full text-sm font-bold mb-3">${t.fiveForces.forces[4].level}</span>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300">${t.fiveForces.forces[4].desc}</p>
+                                </div>
+                            </div>
+
+                            <!-- Bottom -->
+                            <div class="w-full flex flex-col md:flex-row gap-6">
+                                <div class="flex-1 p-6 rounded-2xl text-center shadow-sm border bg-white border-slate-200 dark:bg-slate-800 dark:border-slate-700">
+                                    <h3 class="text-lg font-bold mb-2">${t.fiveForces.forces[2].name}</h3>
+                                    <span class="inline-block px-3 py-1 bg-yellow-100 text-yellow-800 dark:bg-yellow-900/50 dark:text-yellow-300 rounded-full text-sm font-bold mb-3">${t.fiveForces.forces[2].level}</span>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300">${t.fiveForces.forces[2].desc}</p>
+                                </div>
+                                <div class="flex-1 p-6 rounded-2xl text-center shadow-sm border bg-white border-slate-200 dark:bg-slate-800 dark:border-slate-700">
+                                    <h3 class="text-lg font-bold mb-2">${t.fiveForces.forces[1].name}</h3>
+                                    <span class="inline-block px-3 py-1 bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-300 rounded-full text-sm font-bold mb-3">${t.fiveForces.forces[1].level}</span>
+                                    <p class="text-sm text-slate-600 dark:text-slate-300">${t.fiveForces.forces[1].desc}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            else if (activeTab === 'lifecycle') {
+                html = `
+                    <div class="space-y-8">
+                        <h2 class="text-3xl font-bold mb-4 flex items-center">
+                            <i data-lucide="activity" class="w-8 h-8 mr-3 text-teal-500"></i>
+                            ${t.lifecycle.title}
+                        </h2>
+                        
+                        <div class="inline-block px-6 py-3 rounded-full font-bold text-lg mb-8 shadow-sm bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200">
+                            📍 ${currentLang === 'zh' ? '目前階段：' : 'Current Stage: '} ${t.lifecycle.stage}
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            ${t.lifecycle.news.map((item, idx) => `
+                                <div class="relative p-6 rounded-2xl shadow-sm border group overflow-hidden transition-all hover:-translate-y-1 hover:shadow-md bg-white border-slate-200 dark:bg-slate-800 dark:border-slate-700">
+                                    <div class="absolute top-0 left-0 w-1 h-full ${idx % 2 === 0 ? 'bg-blue-500' : 'bg-teal-500'}"></div>
+                                    <div class="pl-4">
+                                        <span class="text-sm font-bold tracking-widest text-slate-400 mb-2 block">
+                                            ${item.date}
+                                        </span>
+                                        <h3 class="text-xl font-bold mb-3 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+                                            ${item.title}
+                                        </h3>
+                                        <p class="text-sm text-slate-600 dark:text-slate-300">
+                                            ${item.desc}
+                                        </p>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // --- 互動事件 ---
+        function toggleLang() {
+            currentLang = currentLang === 'zh' ? 'en' : 'zh';
+            renderAll();
+        }
+
+        function toggleTheme() {
+            isDark = !isDark;
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+            renderHeader(); // 更新 Header 中的月亮/太陽 icon
+            lucide.createIcons();
+        }
+
+        // 初始化
+        window.onload = () => {
+            renderAll();
+        };
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,3400 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ASUSTeK Computer Inc. – TP Research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<style>
+/* ── ASUS Brand Tokens ─────────────────────────────────── */
+  :root {
+    --asus-blue:      #00539B;
+    --asus-blue-dk:   #003F7A;
+    --asus-blue-lt:   #E6EFF8;
+    --asus-red:       #E4002B;
+    --asus-gray:      #58585A;
+    --asus-light:     #F4F6F8;
+    --asus-border:    #D0D8E0;
+    --asus-white:     #FFFFFF;
+
+    --bg:             #FFFFFF;
+    --bg-alt:         #F4F6F8;
+    --surface:        #FFFFFF;
+    --surface-alt:    #EBF2F9;
+    --text-primary:   #1A1A2E;
+    --text-secondary: #58585A;
+    --text-label:     #8090A0;
+    --border:         #D0D8E0;
+    --header-bg:      #FFFFFF;
+    --header-shadow:  0 2px 12px rgba(0,83,155,.10);
+
+    --nav-w:          288px;
+    --header-h:       64px;
+    --footer-h:       56px;
+    --radius:         6px;
+    --transition:     .28s cubic-bezier(.4,0,.2,1);
+    --font-en:        'Barlow', sans-serif;
+    --font-zh:        'Noto Sans TC', sans-serif;
+  }
+
+  [data-theme="dark"] {
+    /* ── Professional Dark Mode ── deep black + ASUS blue accent ── */
+    --bg:             #000000;
+    --bg-alt:         #0A0F18;
+    --surface:        #0D1520;
+    --surface-alt:    #121D2E;
+    --text-primary:   #E8EDF5;
+    --text-secondary: #8FA8C8;
+    --text-label:     #4A6080;
+    --border:         #1A2A40;
+    --header-bg:      #020810;
+    --header-shadow:  0 2px 20px rgba(0,83,155,.25);
+    /* Keep ASUS blue accents */
+    --asus-blue:      #1A7FD4;
+    --asus-blue-dk:   #0D5FA0;
+    --asus-blue-lt:   #071428;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-en);
+    background: var(--bg);
+    color: var(--text-primary);
+    transition: background var(--transition), color var(--transition);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Skip link ──────────────────────────────────────────── */
+  .skip-link {
+    position: absolute; top:-40px; left:0;
+    background: var(--asus-blue); color: #fff;
+    padding: 8px 16px; z-index: 9999;
+    transition: top .2s;
+  }
+  .skip-link:focus { top: 0; }
+
+  /* ── HEADER ─────────────────────────────────────────────── */
+  header {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: var(--header-h);
+    background: var(--header-bg);
+    box-shadow: var(--header-shadow);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px;
+    z-index: 1000;
+    transition: background var(--transition), box-shadow var(--transition);
+    border-bottom: 2px solid var(--asus-blue);
+  }
+
+  .header-left { display: flex; align-items: center; gap: 14px; }
+
+  .hamburger {
+    background: none; border: none; cursor: pointer;
+    width: 40px; height: 40px;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center; gap: 5px;
+    border-radius: var(--radius);
+    transition: background var(--transition);
+  }
+  .hamburger:hover { background: var(--asus-blue-lt); }
+  [data-theme="dark"] .hamburger:hover { background: rgba(26,127,212,.18); }
+
+  .hamburger span {
+    display: block; width: 22px; height: 2px;
+    background: var(--text-primary);
+    border-radius: 2px;
+    transition: transform var(--transition), opacity var(--transition);
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .brand { display: flex; flex-direction: column; line-height: 1.15; text-decoration: none; align-items: flex-start; min-width: 0; }
+  .brand-name {
+    font-family: var(--font-en);
+    font-size: 16px; font-weight: 700; letter-spacing: .06em;
+    color: var(--asus-blue);
+    white-space: nowrap;
+  }
+  /* Logo image in header */
+  .brand-logo {
+    height: 28px;
+    width: auto;
+    max-width: 120px;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+    filter: none;
+    transition: filter var(--transition);
+  }
+  [data-theme="dark"] .brand-logo {
+    filter: brightness(0) invert(1);
+  }
+  .brand-sub {
+    font-family: var(--font-zh);
+    font-size: 10px; font-weight: 400;
+    color: var(--text-label);
+    letter-spacing: .06em;
+    white-space: nowrap;
+  }
+
+  .header-right { display: flex; align-items: center; gap: 8px; }
+
+  .lang-toggle {
+    display: flex; align-items: center;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: background var(--transition);
+  }
+  .lang-btn {
+    background: none; border: none; cursor: pointer;
+    font-family: var(--font-en);
+    font-size: 12px; font-weight: 600; letter-spacing: .05em;
+    color: var(--text-secondary);
+    padding: 5px 12px;
+    transition: background var(--transition), color var(--transition);
+    white-space: nowrap;
+  }
+  .lang-btn.active {
+    background: var(--asus-blue);
+    color: #fff;
+    border-radius: 20px;
+  }
+
+  .theme-toggle {
+    width: 40px; height: 40px;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+    transition: background var(--transition), border-color var(--transition), transform .2s;
+  }
+  .theme-toggle:hover { transform: rotate(20deg); }
+
+  /* ── SIDE NAV ───────────────────────────────────────────── */
+  .nav-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.35);
+    z-index: 900;
+    opacity: 0; pointer-events: none;
+    transition: opacity var(--transition);
+  }
+  .nav-overlay.visible { opacity: 1; pointer-events: all; }
+
+  nav.sidenav {
+    position: fixed;
+    top: var(--header-h); left: 0; bottom: 0;
+    width: var(--nav-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    z-index: 950;
+    transform: translateX(-100%);
+    transition: transform var(--transition), background var(--transition);
+    overflow-y: auto;
+    padding: 24px 0 32px;
+    display: flex; flex-direction: column;
+  }
+  nav.sidenav.open { transform: translateX(0); }
+
+  .nav-section-label {
+    font-size: 10px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-label);
+    padding: 18px 24px 6px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 24px;
+    cursor: pointer;
+    font-size: 13.5px; font-weight: 500;
+    color: var(--text-secondary);
+    border-left: 3px solid transparent;
+    transition: all .2s;
+    text-decoration: none;
+  }
+  .nav-item:hover {
+    color: var(--asus-blue);
+    background: var(--asus-blue-lt);
+    border-left-color: var(--asus-blue);
+  }
+  [data-theme="dark"] .nav-item:hover { background: rgba(26,127,212,.14); }
+  .nav-item.active {
+    color: var(--asus-blue);
+    background: var(--asus-blue-lt);
+    border-left-color: var(--asus-blue);
+    font-weight: 600;
+  }
+  [data-theme="dark"] .nav-item.active { background: rgba(26,127,212,.22); }
+
+  .nav-icon { width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .nav-badge {
+    margin-left: auto;
+    font-size: 10px; font-weight: 700;
+    background: var(--asus-blue-lt);
+    color: var(--asus-blue);
+    padding: 2px 7px;
+    border-radius: 10px;
+  }
+  .nav-divider { height: 1px; background: var(--border); margin: 10px 24px; }
+
+  /* ── HERO ───────────────────────────────────────────────── */
+  .hero {
+    background: url("https://dlcdnwebimgs.asus.com/gain/cee0c4f4-09eb-49a3-8502-2081c8781766/w1856/h928/fwebp") center/cover no-repeat;
+    color: #fff;
+    padding: 72px 48px 64px;
+    position: relative; overflow: hidden;
+    text-align: center;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  [data-theme="dark"] .hero {
+    background: url("https://dlcdnwebimgs.asus.com/gain/cee0c4f4-09eb-49a3-8502-2081c8781766/w1856/h928/fwebp") center/cover no-repeat;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.38);
+    pointer-events: none;
+  }
+  [data-theme="dark"] .hero::before {
+    background: rgba(0,0,0,0.50);
+  }
+  .hero::after {
+    content: '';
+    position: absolute; right: -60px; top: -60px;
+    width: 340px; height: 340px;
+    border: 40px solid rgba(255,255,255,.04);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hero-tag {
+    display: inline-block;
+    font-size: 11px; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.3);
+    color: #fff;
+    padding: 4px 14px; border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: var(--font-en);
+    font-size: clamp(26px, 4vw, 42px);
+    font-weight: 700; letter-spacing: -.01em;
+    line-height: 1.2; margin-bottom: 8px;
+  }
+  .hero h1 .zh {
+    display: block;
+    font-family: var(--font-zh);
+    font-size: clamp(16px, 2.5vw, 24px);
+    font-weight: 300;
+    opacity: .8; margin-bottom: 6px;
+  }
+  .hero-subtitle {
+    font-size: 14px; opacity: .75; max-width: 800px;
+    line-height: 1.6; margin-top: 14px; text-align: center;
+  }
+  .hero-subtitle .zh { font-family: var(--font-zh); }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .hero-chip {
+    font-size: 12px; font-weight: 600;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.25);
+    color: rgba(255,255,255,.9);
+    padding: 6px 16px; border-radius: 20px;
+  }
+
+  /* ── MAIN ───────────────────────────────────────────────── */
+  main {
+    margin-top: var(--header-h);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── TP1 Sections ───────────────────────────────────────── */
+
+  /* Landing overview page (Hero + 5 cards = 100vh) */
+  .overview-page {
+    height: calc(100vh - var(--header-h));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .hero {
+    height: 50%;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .chapters-grid {
+    height: 50%;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    background: var(--bg-alt);
+  }
+
+  .chapter-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px 16px;
+    border-right: 1px solid var(--border);
+    cursor: pointer;
+    transition: background var(--transition), box-shadow var(--transition);
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+    overflow: hidden;
+  }
+  .chapter-card:last-child { border-right: none; }
+  .chapter-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--asus-blue);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--transition);
+  }
+  .chapter-card:hover { background: var(--surface); box-shadow: inset 0 0 0 1px var(--asus-blue); }
+  .chapter-card:hover::before { transform: scaleX(1); }
+
+  .card-num { display: none; }
+  .card-icon { font-size: 26px; margin-bottom: 8px; }
+  .card-title-en {
+    font-family: var(--font-en);
+    font-size: 13px; font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.3; margin-bottom: 4px;
+  }
+  .card-title-zh {
+    font-family: var(--font-zh);
+    font-size: 13px; font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.3; margin-bottom: 6px;
+  }
+  .card-desc {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+  .card-desc.zh { font-family: var(--font-zh); }
+  .card-arrow {
+    margin-top: 10px;
+    font-size: 16px;
+    color: var(--asus-blue);
+    align-self: center;
+    transition: transform var(--transition);
+  }
+  .chapter-card:hover .card-arrow { transform: translateX(4px); }
+
+  /* ── Full-page sections ─────────────────────────────────── */
+  .tp-section {
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    scroll-margin-top: var(--header-h);
+  }
+
+  /* Left-side section navigation bar */
+  .section-nav-bar {
+    position: sticky;
+    top: var(--header-h);
+    left: 0;
+    width: 52px;
+    height: calc(100vh - var(--header-h));
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    z-index: 100;
+    flex-shrink: 0;
+    order: -1;
+  }
+
+  .snb-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    cursor: pointer;
+    transition: background var(--transition), transform var(--transition), width .2s, height .2s;
+    position: relative;
+  }
+  .snb-dot:hover, .snb-dot.active {
+    background: var(--asus-blue);
+    transform: scale(1.4);
+  }
+  .snb-dot[title]:hover::after {
+    content: attr(title);
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    font-size: 10px;
+    font-family: var(--font-en);
+    white-space: nowrap;
+    padding: 4px 8px;
+    border-radius: 4px;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,.12);
+  }
+
+  .section-body {
+    flex: 1;
+    padding: 56px 56px 56px 52px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Section header */
+  .sec-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 10px; font-weight: 700; letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--asus-blue);
+    background: var(--asus-blue-lt);
+    border: 1px solid var(--asus-blue);
+    padding: 4px 14px; border-radius: 20px;
+    margin-bottom: 20px;
+    font-family: var(--font-en);
+    width: fit-content;
+  }
+  [data-theme="dark"] .sec-tag { background: rgba(26,127,212,.12); border-color: rgba(26,127,212,.4); }
+
+  .sec-title {
+    font-family: var(--font-en);
+    font-size: clamp(22px, 3vw, 34px);
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+  .sec-title-zh {
+    font-family: var(--font-zh);
+    font-size: clamp(16px, 2vw, 22px);
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 28px;
+  }
+
+  .sec-divider {
+    width: 48px; height: 3px;
+    background: var(--asus-blue);
+    border-radius: 2px;
+    margin-bottom: 28px;
+  }
+
+  /* Content grid layouts */
+  .content-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+  .content-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 20px; }
+  .content-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 20px; }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    border-top: 3px solid var(--asus-blue);
+  }
+  [data-theme="dark"] .info-card { background: var(--surface-alt); border-top-color: var(--asus-blue); }
+
+  .info-card h4 {
+    font-family: var(--font-en);
+    font-size: 13px; font-weight: 700;
+    color: var(--asus-blue);
+    margin-bottom: 4px;
+    letter-spacing: .04em;
+  }
+  .info-card h4.zh { font-family: var(--font-zh); }
+  .info-card p, .info-card ul {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+  .info-card p.zh, .info-card ul.zh { font-family: var(--font-zh); }
+  .info-card ul { padding-left: 16px; }
+  .info-card ul li { margin-bottom: 4px; }
+
+  .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .badge {
+    font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 12px;
+    background: var(--asus-blue-lt);
+    color: var(--asus-blue);
+    border: 1px solid rgba(0,83,155,.2);
+    font-family: var(--font-en);
+  }
+  .badge.zh { font-family: var(--font-zh); font-size: 11px; }
+  .badge.red { background: rgba(228,0,43,.08); color: var(--asus-red); border-color: rgba(228,0,43,.2); }
+  .badge.green { background: rgba(0,150,80,.08); color: #006630; border-color: rgba(0,150,80,.2); }
+  [data-theme="dark"] .badge.green { color: #00cc66; }
+
+  /* Value chain flow */
+  .value-chain {
+    display: flex; align-items: stretch;
+    gap: 0; margin-bottom: 24px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .vc-stage {
+    flex: 1;
+    padding: 18px 14px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .vc-stage:last-child { border-right: none; }
+  .vc-stage-label {
+    font-size: 10px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .vc-stage-label.upstream { color: #1a6e3c; }
+  .vc-stage-label.midstream { color: var(--asus-blue); }
+  .vc-stage-label.downstream { color: #8B3A00; }
+  [data-theme="dark"] .vc-stage-label.upstream { color: #00cc66; }
+  [data-theme="dark"] .vc-stage-label.downstream { color: #ff9944; }
+  .vc-stage h5 {
+    font-family: var(--font-en);
+    font-size: 12px; font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+  }
+  .vc-stage h5.zh { font-family: var(--font-zh); font-size: 12px; }
+  .vc-item {
+    font-size: 11px; color: var(--text-secondary);
+    padding: 3px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .vc-item:last-child { border-bottom: none; }
+  .vc-item.zh { font-family: var(--font-zh); }
+
+  /* Competitor matrix */
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-bottom: 16px;
+  }
+  .comp-table th {
+    background: var(--asus-blue);
+    color: #fff;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 11px; letter-spacing: .06em;
+    font-family: var(--font-en);
+  }
+  .comp-table th.zh { font-family: var(--font-zh); }
+  .comp-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-secondary);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  .comp-table td.zh { font-family: var(--font-zh); }
+  .comp-table tr:nth-child(even) td { background: var(--bg-alt); }
+  .comp-table tr.asus-row td { font-weight: 700; color: var(--asus-blue); }
+
+  /* Five forces */
+  .force-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto auto;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .force-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .force-card.center {
+    grid-column: 2;
+    background: var(--asus-blue);
+    color: #fff;
+    border-color: var(--asus-blue);
+  }
+  .force-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .force-card.high::before { background: var(--asus-red); }
+  .force-card.medium::before { background: #E8A000; }
+  .force-card.low::before { background: #009950; }
+
+  .force-level {
+    font-size: 9px; font-weight: 800; letter-spacing: .15em;
+    text-transform: uppercase;
+    padding: 2px 8px; border-radius: 10px;
+    margin-bottom: 8px;
+    display: inline-block;
+    font-family: var(--font-en);
+  }
+  .force-level.high { background: rgba(228,0,43,.12); color: var(--asus-red); }
+  .force-level.medium { background: rgba(232,160,0,.12); color: #a07000; }
+  .force-level.low { background: rgba(0,153,80,.12); color: #006630; }
+  [data-theme="dark"] .force-level.medium { color: #ffcc44; }
+  [data-theme="dark"] .force-level.low { color: #00cc66; }
+
+  .force-title {
+    font-family: var(--font-en);
+    font-size: 13px; font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+  }
+  .force-title.zh { font-family: var(--font-zh); }
+  .force-card.center .force-title { color: #fff; }
+  .force-desc {
+    font-size: 11px; color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .force-desc.zh { font-family: var(--font-zh); }
+  .force-card.center .force-desc { color: rgba(255,255,255,.8); }
+
+  /* Lifecycle timeline */
+  .lifecycle-bar {
+    display: flex;
+    height: 36px;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+  }
+  .lc-stage {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.9);
+    transition: flex .4s ease;
+    font-family: var(--font-en);
+  }
+  .lc-stage.intro { background: #4A9EE0; flex: 1; }
+  .lc-stage.growth { background: #2E8B57; flex: 2; }
+  .lc-stage.maturity { background: var(--asus-blue); flex: 3; }
+  .lc-stage.decline { background: #8B4513; flex: 1.5; }
+
+  .lc-marker {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center;
+    margin-top: 8px;
+  }
+  .lc-arrow {
+    font-size: 20px; color: var(--asus-red);
+    line-height: 1;
+  }
+  .lc-label {
+    font-size: 11px; font-weight: 700;
+    color: var(--asus-red);
+    font-family: var(--font-en);
+  }
+  .lc-label.zh { font-family: var(--font-zh); }
+
+  /* News cards */
+  .news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+  .news-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    border-left: 3px solid var(--asus-blue);
+  }
+  .news-date {
+    font-size: 10px; font-weight: 700; letter-spacing: .1em;
+    color: var(--text-label);
+    font-family: var(--font-en);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .news-title {
+    font-size: 12.5px; font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .news-title.zh { font-family: var(--font-zh); }
+  .news-body {
+    font-size: 11.5px; color: var(--text-secondary);
+    line-height: 1.65;
+  }
+  .news-body.zh { font-family: var(--font-zh); }
+  .news-stat {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 11px; font-weight: 700;
+    color: var(--asus-blue);
+    background: var(--asus-blue-lt);
+    padding: 2px 8px; border-radius: 10px;
+    font-family: var(--font-en);
+  }
+
+  /* ── Section color theming ────────────────────────────────── */
+
+  /* Each section gets a unique accent color via CSS variable */
+  #s1-bizlines  { --sec-accent: #00539B; --sec-accent-lt: #E6EFF8; }
+  #s2-corpchain { --sec-accent: #2E8B57; --sec-accent-lt: #E6F4ED; }
+  #s3-resources { --sec-accent: #6A0DAD; --sec-accent-lt: #F3E8FD; }
+  #s4-competencies { --sec-accent: #C45000; --sec-accent-lt: #FDF0E6; }
+  #s5-dynamic   { --sec-accent: #C89B00; --sec-accent-lt: #FDF8E1; }
+
+  [data-theme="dark"] #s1-bizlines  { --sec-accent: #3A9FE8; --sec-accent-lt: #071428; }
+  [data-theme="dark"] #s2-corpchain { --sec-accent: #3EC87A; --sec-accent-lt: #06180E; }
+  [data-theme="dark"] #s3-resources { --sec-accent: #C084FC; --sec-accent-lt: #140820; }
+  [data-theme="dark"] #s4-competencies { --sec-accent: #FB923C; --sec-accent-lt: #1A0A02; }
+  [data-theme="dark"] #s5-dynamic   { --sec-accent: #FACC15; --sec-accent-lt: #1A1500; }
+
+  /* Top accent bar per section */
+  .tp-section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--sec-accent, var(--asus-blue));
+    z-index: 2;
+  }
+
+  /* Alternating section backgrounds */
+  #s1-bizlines .section-body  { background: var(--bg); }
+  #s2-corpchain .section-body { background: var(--bg-alt); }
+  #s3-resources .section-body { background: var(--bg); }
+  #s4-competencies .section-body { background: var(--bg-alt); }
+  #s5-dynamic .section-body   { background: var(--bg); }
+
+  /* Tint the left nav bar to match section accent */
+  .tp-section .section-nav-bar {
+    border-right: 1px solid var(--border);
+    border-top: 4px solid var(--sec-accent, var(--asus-blue));
+  }
+  .tp-section .snb-dot:hover,
+  .tp-section .snb-dot.active {
+    background: var(--sec-accent, var(--asus-blue));
+  }
+
+  /* Override .sec-tag to use section's own accent color */
+  .tp-section .sec-tag {
+    color: var(--sec-accent, var(--asus-blue));
+    background: var(--sec-accent-lt, var(--asus-blue-lt));
+    border-color: var(--sec-accent, var(--asus-blue));
+  }
+  .tp-section .sec-divider {
+    background: var(--sec-accent, var(--asus-blue));
+  }
+
+  /* Sub-section divider: horizontal rule between major blocks inside a section */
+  .sub-section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0 22px;
+  }
+  .sub-section-divider::before,
+  .sub-section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .sub-section-divider-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--text-label);
+    white-space: nowrap;
+    padding: 3px 10px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+  }
+
+  /* Section alt bg */
+  .tp-section:nth-child(even) .section-body { background: var(--bg-alt); }
+
+  @media (max-width: 1100px) {
+    .chapters-grid { grid-template-columns: repeat(3, 1fr); }
+    .chapter-card:nth-child(3) { border-right: none; }
+    .content-grid-5 { grid-template-columns: repeat(3, 1fr); }
+    .force-grid { grid-template-columns: 1fr 1fr; }
+    .force-card.center { grid-column: auto; background: var(--asus-blue); }
+    .news-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 768px) {
+    .chapters-grid { grid-template-columns: 1fr 1fr; }
+    .content-grid-2, .content-grid-3, .content-grid-5 { grid-template-columns: 1fr; }
+    .section-body { padding: 36px 28px 36px 24px; }
+    .section-nav-bar { width: 36px; }
+    .value-chain { flex-direction: column; }
+    .comp-table { font-size: 11px; }
+    .news-grid { grid-template-columns: 1fr; }
+    .force-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── FOOTER ─────────────────────────────────────────────── */
+  footer {
+    background: var(--surface);
+    border-top: 2px solid var(--asus-blue);
+    min-height: var(--footer-h);
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px; gap: 10px;
+    transition: background var(--transition);
+  }
+  .footer-left { font-size: 11.5px; color: var(--text-label); line-height: 1.6; }
+  .footer-left strong { color: var(--text-secondary); font-weight: 600; }
+  .footer-left .footer-copy { font-family: var(--font-zh); }
+  .footer-version {
+    display: inline-block;
+    font-size: 10px; font-weight: 700; letter-spacing: .1em;
+    background: var(--asus-blue);
+    color: #fff; padding: 2px 8px; border-radius: 10px;
+    margin-right: 6px; vertical-align: middle;
+  }
+
+  /* ── Footer right — horizontal professor + members ── */
+  .footer-right { display: flex; align-items: center; }
+  .footer-right-inner { display: flex; align-items: center; gap: 0; }
+  .footer-professor-block {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding-right: 16px;
+  }
+  .footer-members-block {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
+    padding-left: 16px;
+  }
+  .footer-vert-divider {
+    width: 1px; align-self: stretch; flex-shrink: 0;
+    background: linear-gradient(to bottom, transparent, var(--border), transparent);
+  }
+  .footer-right-label {
+    font-size: 10px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--text-label);
+  }
+  .footer-prof-label {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 9px; font-weight: 800; letter-spacing: .14em;
+    text-transform: uppercase; color: #c89b00;
+  }
+  [data-theme="dark"] .footer-prof-label { color: #f0c040; }
+  .prof-crown { font-size: 7px; opacity: .7; }
+
+  /* ── Member chips ── */
+  .members-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+  .member-chip {
+    font-size: 11.5px; font-weight: 500;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 3px 10px; border-radius: 20px;
+    font-family: var(--font-zh);
+  }
+  a.member-chip {
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition),
+                border-color var(--transition), transform .15s;
+    text-decoration: none;
+  }
+  a.member-chip:hover {
+    background: var(--asus-blue); color: #fff;
+    border-color: var(--asus-blue); transform: translateY(-1px);
+  }
+
+  /* ── Professor chip — gold ── */
+  .member-chip-professor {
+    font-family: var(--font-zh) !important;
+    font-weight: 700 !important; font-size: 12px !important;
+    letter-spacing: .03em;
+    background: linear-gradient(135deg, #fffbe6 0%, #fff3c4 100%) !important;
+    border: 1.5px solid #c89b00 !important;
+    color: #7a5c00 !important;
+    padding: 4px 14px !important;
+    box-shadow: 0 1px 6px rgba(200,155,0,.18);
+    transition: all .2s !important;
+  }
+  [data-theme="dark"] .member-chip-professor {
+    background: linear-gradient(135deg, #1a1200 0%, #2a1e00 100%) !important;
+    border-color: #c89b00 !important; color: #f0c040 !important;
+    box-shadow: 0 1px 8px rgba(200,155,0,.25);
+  }
+  a.member-chip-professor:hover {
+    background: linear-gradient(135deg, #c89b00 0%, #e8b800 100%) !important;
+    color: #fff !important; border-color: #a07800 !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 14px rgba(200,155,0,.35) !important;
+  }
+  [data-theme="dark"] a.member-chip-professor:hover {
+    background: linear-gradient(135deg, #c89b00 0%, #e8b800 100%) !important;
+    color: #fff !important;
+  }
+
+  /* ── Member Modal ── */
+  .member-avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--asus-blue); color: #fff;
+    font-size: 22px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px; font-family: var(--font-en);
+  }
+  .member-avatar-img {
+    width: 72px; height: 72px; border-radius: 50%;
+    object-fit: cover; border: 3px solid var(--asus-blue);
+    margin-bottom: 14px; display: block;
+  }
+  .member-modal-name {
+    font-size: 20px; font-weight: 700;
+    color: var(--asus-blue); margin-bottom: 16px;
+    font-family: var(--font-en);
+  }
+  .member-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13.5px; color: var(--text-secondary);
+    margin-bottom: 10px; font-family: var(--font-zh); line-height: 1.5;
+  }
+  .member-row-label {
+    font-weight: 700; color: var(--text-primary);
+    min-width: 72px; flex-shrink: 0;
+  }
+
+  /* ── RESPONSIVE ─────────────────────────────────────────── */
+  @media (max-width: 768px) {
+    .hero { padding: 48px 24px 44px; }
+    footer { padding: 12px 16px; }
+    .brand-sub { display: none; }
+    .footer-right { align-items: flex-start; }
+    .members-list { justify-content: flex-start; }
+  }
+  @media (max-width: 480px) {
+    .lang-btn { padding: 5px 8px; font-size: 11px; }
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--asus-blue); border-radius: 3px; }
+
+  /* bilingual show/hide */
+  body[data-lang="zh"] .en { display: none !important; }
+  body[data-lang="en"] .zh { display: none !important; }
+
+  /* ── Audio Guide CSS ────────────────────────────────────── */
+  .audio-guide-btn {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 12px;
+    cursor: pointer;
+    font-size: 12px; font-weight: 600;
+    color: var(--text-secondary);
+    transition: background var(--transition), color var(--transition), border-color var(--transition);
+    white-space: nowrap;
+    font-family: var(--font-en);
+  }
+  .audio-guide-btn:hover {
+    background: var(--asus-blue-lt);
+    border-color: var(--asus-blue);
+    color: var(--asus-blue);
+  }
+  .audio-guide-btn.playing {
+    background: var(--asus-blue);
+    border-color: var(--asus-blue);
+    color: #fff;
+  }
+  [data-theme="dark"] .audio-guide-btn:hover { background: rgba(0,83,155,.18); }
+
+  .audio-player-panel {
+    position: fixed; bottom: 80px; right: 24px;
+    background: var(--surface);
+    border: 1.5px solid var(--asus-blue);
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: 0 8px 32px rgba(0,83,155,.22);
+    z-index: 1500;
+    width: 300px;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .audio-player-panel.visible { display: flex; }
+  .audio-player-header {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .audio-player-title {
+    font-size: 12px; font-weight: 700;
+    color: var(--asus-blue);
+    letter-spacing: .05em;
+    font-family: var(--font-en);
+  }
+  .audio-player-close {
+    background: none; border: none; cursor: pointer;
+    font-size: 16px; color: var(--text-label);
+    line-height: 1; padding: 0 2px;
+  }
+  .audio-player-section-name {
+    font-size: 13px; font-weight: 700;
+    color: var(--text-primary);
+    font-family: var(--font-zh);
+    min-height: 18px;
+  }
+  .audio-player-text-preview {
+    font-size: 11.5px; color: var(--text-secondary);
+    font-family: var(--font-zh);
+    line-height: 1.55; min-height: 34px;
+    word-break: break-all;
+    background: var(--bg-alt);
+    border-radius: 6px; padding: 6px 10px;
+  }
+  .audio-player-progress {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .audio-progress-text {
+    font-size: 10px; color: var(--text-label);
+    font-family: var(--font-en); white-space: nowrap;
+  }
+  .audio-player-controls {
+    display: flex; align-items: center; gap: 8px; justify-content: center;
+  }
+  .audio-ctrl-btn {
+    background: var(--bg-alt);
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+    width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 15px;
+    transition: background .2s, border-color .2s;
+    color: var(--text-secondary);
+  }
+  .audio-ctrl-btn:hover {
+    background: var(--asus-blue-lt);
+    border-color: var(--asus-blue);
+    color: var(--asus-blue);
+  }
+  .audio-ctrl-btn.primary {
+    background: var(--asus-blue);
+    border-color: var(--asus-blue);
+    color: #fff;
+    width: 42px; height: 42px; font-size: 18px;
+  }
+  .audio-ctrl-btn.primary:hover { background: var(--asus-blue-dk); }
+  .audio-player-speed {
+    font-size: 11px; font-weight: 700;
+    color: var(--text-label);
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px 8px; cursor: pointer;
+    font-family: var(--font-en);
+    transition: background .2s;
+  }
+  .audio-player-speed:hover {
+    background: var(--asus-blue-lt);
+    color: var(--asus-blue);
+  }
+  .section-audio-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px 10px; cursor: pointer;
+    font-size: 11px; font-weight: 600;
+    color: var(--text-label);
+    white-space: nowrap;
+    font-family: var(--font-en);
+    flex-shrink: 0;
+    margin-left: auto; margin-right: 8px;
+    transition: background .2s, color .2s, border-color .2s;
+    position: relative; z-index: 2;
+  }
+  .section-audio-btn:hover {
+    background: var(--asus-blue-lt);
+    border-color: var(--asus-blue);
+    color: var(--asus-blue);
+  }
+  .section-audio-btn.playing {
+    background: var(--asus-blue);
+    border-color: var(--asus-blue);
+    color: #fff;
+  }
+  [data-theme="dark"] .section-audio-btn:hover { background: rgba(0,83,155,.18); }
+  @media (max-width: 600px) {
+    .audio-guide-btn { padding: 7px 9px; gap: 0; font-size: 16px; min-width: 36px; justify-content: center; }
+    .audio-guide-btn span { display: none; }
+  }
+
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet" />
+</head>
+<body data-lang="en">
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<!-- ── HEADER ──────────────────────────────────────────────── -->
+<header>
+  <div class="header-left">
+    <a class="brand" href="#" aria-label="ASUS TP Research">
+      <img class="brand-logo" src="https://upload.wikimedia.org/wikipedia/commons/d/de/AsusTek-black-logo.png" alt="ASUS Logo" />
+      <span class="brand-sub">
+        <span class="en">SMMC_G4_ASUS | TP Research</span>
+        <span class="zh">國際策略管理＿第四組＿ASUS | TP研究</span>
+      </span>
+    </a>
+  </div>
+  <div class="header-right">
+    <div class="lang-toggle" role="group" aria-label="Language selector">
+      <button class="lang-btn active" id="btnEN" onclick="setLang('en')" aria-pressed="true">EN</button>
+      <button class="lang-btn"        id="btnZH" onclick="setLang('zh')" aria-pressed="false">中文</button>
+    </div>
+    <button class="audio-guide-btn" id="globalAudioBtn" onclick="toggleGlobalAudio()" aria-label="Audio Guide">
+      🔊 <span class="en">Audio Guide</span><span class="zh">語音導覽</span>
+    </button>
+    <button class="theme-toggle" id="themeBtn" aria-label="Toggle dark/light mode">🌙</button>
+  </div>
+</header>
+
+<!-- ── NAV OVERLAY ──────────────────────────────────────────── -->
+<div class="nav-overlay" id="navOverlay" onclick="closeNav()"></div>
+
+<!-- ── SIDE NAV ─────────────────────────────────────────────── -->
+<!-- TODO: Add TP1 / TP2 navigation items here -->
+<nav class="sidenav" id="sideNav" aria-label="Main navigation">
+  <span class="nav-section-label">
+    <span class="en">TP1 — Navigation</span><span class="zh">TP1 — 目錄</span>
+  </span>
+  <a class="nav-item" href="#overview" onclick="navClick(this)">
+    <span class="nav-icon">🏠</span>
+    <span><span class="en">Overview</span><span class="zh">總覽</span></span>
+    <span class="nav-badge">0</span>
+  </a>
+  <a class="nav-item" href="#s1-bizlines" onclick="navClick(this)">
+    <span class="nav-icon">💼</span>
+    <span><span class="en">Core Businesses</span><span class="zh">核心業務與產品線</span></span>
+    <span class="nav-badge">1</span>
+  </a>
+  <a class="nav-item" href="#s2-corpchain" onclick="navClick(this)">
+    <span class="nav-icon">🔗</span>
+    <span><span class="en">Corporate Value Chain</span><span class="zh">企業價值鏈</span></span>
+    <span class="nav-badge">2</span>
+  </a>
+  <a class="nav-item" href="#s3-resources" onclick="navClick(this)">
+    <span class="nav-icon">🏗️</span>
+    <span><span class="en">Key Resources</span><span class="zh">關鍵資源</span></span>
+    <span class="nav-badge">3</span>
+  </a>
+  <a class="nav-item" href="#s4-competencies" onclick="navClick(this)">
+    <span class="nav-icon">⭐</span>
+    <span><span class="en">Core Competencies</span><span class="zh">核心能力與關鍵夥伴</span></span>
+    <span class="nav-badge">4</span>
+  </a>
+  <a class="nav-item" href="#s5-dynamic" onclick="navClick(this)">
+    <span class="nav-icon">⚡</span>
+    <span><span class="en">Dynamic Capabilities</span><span class="zh">動態能力</span></span>
+    <span class="nav-badge">5</span>
+  </a>
+</nav>
+
+<!-- ── MAIN ──────────────────────────────────────────────────── -->
+<main id="main-content" style="padding:0; align-items:stretch; justify-content:flex-start;">
+
+  <!-- ── OVERVIEW PAGE (Hero + 5 Chapter Cards = 100vh) ──── -->
+  <div class="overview-page" id="overview">
+
+    <!-- Hero -->
+    <div class="hero">
+      <h1 style="font-size:clamp(36px,5vw,64px);">
+        <span class="zh" style="font-size:clamp(24px,3.5vw,48px);display:block;margin-bottom:8px;">華碩電腦股份有限公司</span>
+        <span class="en">ASUSTeK Computer Inc.</span>
+        <span style="display:block;font-size:.38em;font-weight:400;margin-top:10px;opacity:.85;letter-spacing:.06em;">
+          SMMC_G4_ASUS | Term Project 2
+        </span>
+      </h1>
+    </div>
+
+    <!-- 5 Chapter Cards -->
+    <div class="chapters-grid">
+
+      <a class="chapter-card" href="#s1-bizlines" onclick="smoothNav(this,'s1-bizlines')">
+        <div class="card-num">Section 01</div>
+        <div class="card-icon">💼</div>
+        <div class="en">
+          <div class="card-title-en">Core Businesses / Product Lines</div>
+          <div class="card-desc en" style="font-size:13px;">Revenue streams and market share across ASUS's key business segments and product portfolios.</div>
+        </div>
+        <div class="zh">
+          <div class="card-title-zh">核心業務與產品線</div>
+          <div class="card-desc zh" style="font-size:13px;">華碩各主要業務部門與產品組合的營收來源與市場占有率分析。</div>
+        </div>
+        <div class="card-arrow">→</div>
+      </a>
+
+      <a class="chapter-card" href="#s2-corpchain" onclick="smoothNav(this,'s2-corpchain')">
+        <div class="card-num">Section 02</div>
+        <div class="card-icon">🔗</div>
+        <div class="en">
+          <div class="card-title-en">Corporate Value Chain</div>
+          <div class="card-desc en" style="font-size:13px;">Key primary and supporting activities that create and deliver value across ASUS's corporate operations.</div>
+        </div>
+        <div class="zh">
+          <div class="card-title-zh">企業價值鏈</div>
+          <div class="card-desc zh" style="font-size:13px;">華碩企業營運中創造與傳遞價值的主要與支援活動。</div>
+        </div>
+        <div class="card-arrow">→</div>
+      </a>
+
+      <a class="chapter-card" href="#s3-resources" onclick="smoothNav(this,'s3-resources')">
+        <div class="card-num">Section 03</div>
+        <div class="card-icon">🏗️</div>
+        <div class="en">
+          <div class="card-title-en">Key Resources</div>
+          <div class="card-desc en" style="font-size:13px;">Tangible assets (physical &amp; financial) and intangible capital (human, structural &amp; relational).</div>
+        </div>
+        <div class="zh">
+          <div class="card-title-zh">關鍵資源</div>
+          <div class="card-desc zh" style="font-size:13px;">有形資產（實體與財務）與無形資本（人力、結構與關係）。</div>
+        </div>
+        <div class="card-arrow">→</div>
+      </a>
+
+      <a class="chapter-card" href="#s4-competencies" onclick="smoothNav(this,'s4-competencies')">
+        <div class="card-num">Section 04</div>
+        <div class="card-icon">⭐</div>
+        <div class="en">
+          <div class="card-title-en">Core Competencies &amp; Key Partners</div>
+          <div class="card-desc en" style="font-size:13px;">Complementary assets and strategic partnerships identified from annual reports.</div>
+        </div>
+        <div class="zh">
+          <div class="card-title-zh">核心能力與關鍵夥伴</div>
+          <div class="card-desc zh" style="font-size:13px;">來自年報的互補資產與策略合作夥伴分析。</div>
+        </div>
+        <div class="card-arrow">→</div>
+      </a>
+
+      <a class="chapter-card" href="#s5-dynamic" onclick="smoothNav(this,'s5-dynamic')">
+        <div class="card-num">Section 05</div>
+        <div class="card-icon">⚡</div>
+        <div class="en">
+          <div class="card-title-en">Dynamic Capabilities</div>
+          <div class="card-desc en" style="font-size:13px;">ASUS's ability to sense, seize, and reconfigure resources — supported by recent news evidence.</div>
+        </div>
+        <div class="zh">
+          <div class="card-title-zh">動態能力</div>
+          <div class="card-desc zh" style="font-size:13px;">華碩感知、掌握與重組資源的能力——佐以最新新聞佐證。</div>
+        </div>
+        <div class="card-arrow">→</div>
+      </a>
+
+    </div><!-- /chapters-grid -->
+  </div><!-- /overview-page -->
+
+  <!-- ═══════════════════════════════════════════════════════
+       SHARED RIGHT-SIDE NAV BAR (sticky, overlays sections)
+       ═══════════════════════════════════════════════════════ -->
+  <!-- Embedded inside each section below for stickiness -->
+
+  <!-- ══════════════════════════════════════════════════════
+       SECTION 1 — CORE BUSINESSES / PRODUCT LINES
+       ══════════════════════════════════════════════════════ -->
+  <section class="tp-section" id="s1-bizlines">
+    <div class="section-body">
+      <div class="sec-tag">Section 01 · Core Businesses</div>
+      <h2 class="sec-title en">Core Businesses / Product Lines</h2>
+      <h2 class="sec-title zh">核心業務與產品線</h2>
+      <div class="sec-divider"></div>
+
+      <!-- Top row: Revenue Pie + Segment Cards -->
+      <div style="display:grid;grid-template-columns:420px 1fr;gap:24px;align-items:start;margin-bottom:24px;">
+
+        <!-- Interactive Pie Chart -->
+        <div class="info-card" style="padding:24px 20px;">
+          <h4 class="en" style="margin-bottom:2px;">2025 Full-Year Revenue Mix</h4>
+          <h4 class="zh" style="margin-bottom:12px;">2025 全年營收組合</h4>
+          <div style="font-size:10px;color:var(--text-label);margin-bottom:14px;" class="en">Source: 2025 Investor Conference Presentation</div>
+          <div style="font-size:10px;color:var(--text-label);margin-bottom:14px;" class="zh">資料來源：2025 法說會簡報</div>
+          <canvas id="revenuePie" width="340" height="240" style="display:block;margin:0 auto;max-width:100%;cursor:pointer;"></canvas>
+          <!-- Legend -->
+          <div id="pieLegend" style="margin-top:16px;display:flex;flex-direction:column;gap:7px;"></div>
+          <!-- Detail panel -->
+          <div id="pieDetail" style="margin-top:14px;background:var(--bg-alt);border-radius:6px;padding:12px 14px;display:none;border-left:3px solid var(--asus-blue);">
+            <div id="pieDetailTitle" style="font-size:13px;font-weight:700;color:var(--asus-blue);margin-bottom:4px;"></div>
+            <div id="pieDetailBody" style="font-size:12px;color:var(--text-secondary);line-height:1.65;"></div>
+          </div>
+        </div>
+
+        <!-- Segment Detail Cards -->
+        <div style="display:flex;flex-direction:column;gap:14px;">
+
+          <div class="info-card" style="border-top-color:#00539B;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+              <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#00539B;flex-shrink:0;"></span>
+              <h4 style="margin:0;" class="en">System Products — 52%</h4>
+              <h4 style="margin:0;" class="zh">系統產品 — 52%</h4>
+              <span class="badge" style="margin-left:auto;">Largest Segment</span>
+            </div>
+            <p class="en" style="font-size:12px;color:var(--text-secondary);line-height:1.65;">Notebooks, desktops, and smartphones. ASUS ranks among the <strong>top 3 global Windows consumer laptop vendors</strong> with ~12% consumer notebook market share (2024 estimate).</p>
+            <p class="zh" style="font-size:12px;color:var(--text-secondary);line-height:1.65;font-family:var(--font-zh);">筆記型電腦、桌上型電腦及智慧型手機。華碩為<strong>全球前三大 Windows 消費型筆電廠商</strong>，2024 年消費型筆電全球市佔率約 12%。</p>
+          </div>
+
+          <div class="info-card" style="border-top-color:#1A7FD4;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+              <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#1A7FD4;flex-shrink:0;"></span>
+              <h4 style="margin:0;" class="en">Open Platform — 28%</h4>
+              <h4 style="margin:0;" class="zh">開放式平台 — 28%</h4>
+              <span class="badge green">#1 Global Motherboard</span>
+            </div>
+            <p class="en" style="font-size:12px;color:var(--text-secondary);line-height:1.65;">Motherboards, graphics cards, monitors, routers, and servers. ASUS motherboard holds the <strong>No. 1 global market share for consecutive years</strong>; cumulative global shipments have surpassed 600 million units since 1989.</p>
+            <p class="zh" style="font-size:12px;color:var(--text-secondary);line-height:1.65;font-family:var(--font-zh);">主機板、顯示卡、螢幕、路由器、伺服器。華碩主機板<strong>連續數年維持全球市佔率第一</strong>；自 1989 年創立至今，全球主機板銷量突破 6 億片。</p>
+          </div>
+
+          <div class="info-card" style="border-top-color:#2E8B57;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+              <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#2E8B57;flex-shrink:0;"></span>
+              <h4 style="margin:0;" class="en">ISG (Infrastructure Solutions) — 18%</h4>
+              <h4 style="margin:0;" class="zh">ISG 智慧基礎設施 — 18%</h4>
+            </div>
+            <p class="en" style="font-size:12px;color:var(--text-secondary);line-height:1.65;">Enterprise servers, networking, and data centre solutions aligned with AI-driven infrastructure demand. Positioned as a key growth driver alongside the AI PC and edge computing wave.</p>
+            <p class="zh" style="font-size:12px;color:var(--text-secondary);line-height:1.65;font-family:var(--font-zh);">企業伺服器、網路設備與資料中心解決方案，受惠於 AI 基礎設施需求成長，為重要成長動能。</p>
+          </div>
+
+          <div class="info-card" style="border-top-color:#E8A000;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+              <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#E8A000;flex-shrink:0;"></span>
+              <h4 style="margin:0;" class="en">AIoT — 2%</h4>
+              <h4 style="margin:0;" class="zh">AIoT — 2%</h4>
+              <span class="badge" style="background:rgba(232,160,0,.12);color:#a07000;border-color:rgba(232,160,0,.3);">Emerging</span>
+            </div>
+            <p class="en" style="font-size:12px;color:var(--text-secondary);line-height:1.65;">AI solutions for smart manufacturing, smart healthcare, and smart retail. Part of ASUS's strategic pivot toward becoming a <strong>full-spectrum AI company</strong>.</p>
+            <p class="zh" style="font-size:12px;color:var(--text-secondary);line-height:1.65;font-family:var(--font-zh);">智慧製造、智慧醫療、智慧零售等 AI 解決方案。為華碩邁向<strong>全方位 AI 公司</strong>的策略轉型核心。</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Sub-section divider -->
+      <div class="sub-section-divider">
+        <span class="sub-section-divider-label en">Market Position &amp; Strategy</span>
+        <span class="sub-section-divider-label zh">市場地位與策略</span>
+      </div>
+
+      <!-- Bottom: Market Position & Strategic Direction -->
+      <div class="content-grid-2" style="margin-bottom:0;">
+        <div class="info-card">
+          <h4 class="en">Market Position & Brand Recognition</h4>
+          <h4 class="zh">市場地位與品牌認可</h4>
+          <p class="en" style="font-size:12px;line-height:1.7;">ASUS was named one of <em>Fortune</em>'s "World's Most Admired Companies" in 2025. Products span motherboards, GPUs, notebooks, smartphones, monitors, routers, servers, and AI solutions — actively expanding into gaming (ROG/TUF) and AIoT innovation.</p>
+          <p class="zh" style="font-size:12px;line-height:1.7;font-family:var(--font-zh);">華碩 2025 年續獲美國《財富》雜誌「全球最受推崇企業」殊榮。產品線橫跨主機板、顯示卡、筆電、智慧手機、螢幕、路由器、伺服器及 AI 解決方案，並積極拓展電競及 AIoT 創新。</p>
+        </div>
+        <div class="info-card">
+          <h4 class="en">Short-Term Strategic Focus</h4>
+          <h4 class="zh">短期發展重點</h4>
+          <p class="en" style="font-size:12px;line-height:1.7;">With AI and hybrid work proliferating, ASUS is launching next-gen <strong>AI PCs and Edge AI devices</strong> integrating cloud and local computing — targeting mobile computing, multimedia, and enterprise productivity, enhancing portability, connectivity, and service depth.</p>
+          <p class="zh" style="font-size:12px;line-height:1.7;font-family:var(--font-zh);">隨 AI 與混合工作模式普及，華碩將推出整合雲端與本地運算的<strong>新一代 AI PC 與 Edge AI 裝置</strong>，針對行動運算、多媒體娛樂及商務辦公設計專屬解決方案，強化可攜性、連線能力與服務深度。</p>
+        </div>
+      </div>
+
+    </div><!-- /section-body -->
+    <div class="section-nav-bar">
+      <div class="snb-dot" title="00 Overview" data-target="overview" onclick="scrollToSection('overview')"></div>
+      <div class="snb-dot active" title="01 Core Businesses" data-target="s1-bizlines" onclick="scrollToSection('s1-bizlines')"></div>
+      <div class="snb-dot" title="02 Corporate Value Chain" data-target="s2-corpchain" onclick="scrollToSection('s2-corpchain')"></div>
+      <div class="snb-dot" title="03 Key Resources" data-target="s3-resources" onclick="scrollToSection('s3-resources')"></div>
+      <div class="snb-dot" title="04 Core Competencies" data-target="s4-competencies" onclick="scrollToSection('s4-competencies')"></div>
+      <div class="snb-dot" title="05 Dynamic Capabilities" data-target="s5-dynamic" onclick="scrollToSection('s5-dynamic')"></div>
+    </div>
+  </section>
+
+  <script>
+  /* ── Revenue Pie Chart (Section 01) ─────────────────────── */
+  (function() {
+    const segments = [
+      { label_en: 'System Products', label_zh: '系統產品', pct: 52, color: '#00539B',
+        detail_en: 'Notebooks, desktops, smartphones. ~12% global consumer notebook market share (2024). Top 3 Windows consumer laptop vendor worldwide.',
+        detail_zh: '筆記型電腦、桌上型電腦、智慧型手機。消費型筆電全球市佔約 12%（2024），全球前三大 Windows 消費型筆電廠商。' },
+      { label_en: 'Open Platform',   label_zh: '開放式平台', pct: 28, color: '#1A7FD4',
+        detail_en: 'Motherboards, GPUs, monitors, routers, servers. #1 global motherboard market share for consecutive years. 600M+ cumulative units shipped since 1989.',
+        detail_zh: '主機板、顯示卡、螢幕、路由器、伺服器。連續數年全球主機板市佔第一，累計出貨突破 6 億片。' },
+      { label_en: 'ISG',             label_zh: 'ISG 智慧基礎設施', pct: 18, color: '#2E8B57',
+        detail_en: 'Enterprise servers, networking, data centre solutions. Key growth driver amid AI infrastructure demand.',
+        detail_zh: '企業伺服器、網路設備、資料中心解決方案。AI 基礎設施需求帶動的重要成長動能。' },
+      { label_en: 'AIoT',            label_zh: 'AIoT', pct: 2,  color: '#E8A000',
+        detail_en: 'AI solutions for smart manufacturing, smart healthcare, smart retail. Strategic pivot toward full-spectrum AI company.',
+        detail_zh: '智慧製造、智慧醫療、智慧零售 AI 解決方案。邁向全方位 AI 公司的策略轉型核心。' },
+    ];
+
+    function getLang() { return document.body.getAttribute('data-lang') || 'en'; }
+
+    const canvas = document.getElementById('revenuePie');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const cx = canvas.width / 2, cy = canvas.height / 2;
+    const R = Math.min(cx, cy) - 18;
+    const IR = R * 0.52; // donut hole
+
+    let hoveredIdx = -1;
+    let selectedIdx = -1;
+
+    function getArcs() {
+      let start = -Math.PI / 2;
+      return segments.map((s, i) => {
+        const sweep = (s.pct / 100) * 2 * Math.PI;
+        const arc = { start, end: start + sweep, mid: start + sweep / 2 };
+        start += sweep;
+        return arc;
+      });
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const arcs = getArcs();
+      const activeIdx = hoveredIdx >= 0 ? hoveredIdx : selectedIdx;
+
+      arcs.forEach((arc, i) => {
+        const explode = (i === activeIdx) ? 10 : 0;
+        const ex = Math.cos(arc.mid) * explode;
+        const ey = Math.sin(arc.mid) * explode;
+
+        // Shadow for active
+        if (i === activeIdx) {
+          ctx.save();
+          ctx.shadowColor = segments[i].color;
+          ctx.shadowBlur = 16;
+        }
+
+        // Slice
+        ctx.beginPath();
+        ctx.moveTo(cx + ex, cy + ey);
+        ctx.arc(cx + ex, cy + ey, R, arc.start, arc.end);
+        ctx.closePath();
+        ctx.fillStyle = segments[i].color;
+        ctx.globalAlpha = (activeIdx >= 0 && i !== activeIdx) ? 0.45 : 1;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        if (i === activeIdx) ctx.restore();
+
+        // Donut hole
+        ctx.beginPath();
+        ctx.arc(cx + ex, cy + ey, IR, arc.start, arc.end);
+        ctx.arc(cx + ex, cy + ey, IR - 1, arc.end, arc.start, true);
+        ctx.fillStyle = 'transparent';
+
+        // Percentage label inside slice
+        if (segments[i].pct >= 8) {
+          const lx = cx + ex + Math.cos(arc.mid) * (IR + (R - IR) * 0.55);
+          const ly = cy + ey + Math.sin(arc.mid) * (IR + (R - IR) * 0.55);
+          ctx.save();
+          ctx.fillStyle = '#fff';
+          ctx.font = `bold ${i === activeIdx ? 15 : 13}px Barlow, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.globalAlpha = (activeIdx >= 0 && i !== activeIdx) ? 0.5 : 1;
+          ctx.fillText(segments[i].pct + '%', lx, ly);
+          ctx.globalAlpha = 1;
+          ctx.restore();
+        }
+      });
+
+      // Center label
+      ctx.save();
+      const lang = getLang();
+      if (activeIdx >= 0) {
+        ctx.fillStyle = segments[activeIdx].color;
+        ctx.font = 'bold 22px Barlow, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(segments[activeIdx].pct + '%', cx, cy - 10);
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text-secondary') || '#58585A';
+        ctx.font = '11px Barlow, sans-serif';
+        const lbl = lang === 'zh' ? segments[activeIdx].label_zh : segments[activeIdx].label_en;
+        ctx.fillText(lbl.length > 14 ? lbl.substring(0,14)+'…' : lbl, cx, cy + 12);
+      } else {
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text-label') || '#8090A0';
+        ctx.font = '11px Barlow, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(lang === 'zh' ? '點擊查看詳情' : 'Click to explore', cx, cy);
+      }
+      ctx.restore();
+
+      // Build legend
+      buildLegend(activeIdx);
+    }
+
+    function buildLegend(activeIdx) {
+      const legend = document.getElementById('pieLegend');
+      const lang = getLang();
+      legend.innerHTML = '';
+      segments.forEach((s, i) => {
+        const row = document.createElement('div');
+        row.style.cssText = `display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:5px;cursor:pointer;transition:background .2s;opacity:${(activeIdx >= 0 && i !== activeIdx) ? '0.45' : '1'}`;
+        if (i === activeIdx) row.style.background = 'var(--bg-alt)';
+        row.innerHTML = `
+          <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${s.color};flex-shrink:0;"></span>
+          <span style="font-size:12px;font-weight:600;color:var(--text-primary);flex:1;">${lang === 'zh' ? s.label_zh : s.label_en}</span>
+          <span style="font-size:13px;font-weight:800;color:${s.color};">${s.pct}%</span>`;
+        row.addEventListener('mouseenter', () => { hoveredIdx = i; draw(); });
+        row.addEventListener('mouseleave', () => { hoveredIdx = -1; draw(); });
+        row.addEventListener('click', () => {
+          selectedIdx = (selectedIdx === i) ? -1 : i;
+          hoveredIdx = -1;
+          draw();
+          showDetail(selectedIdx);
+        });
+        legend.appendChild(row);
+      });
+    }
+
+    function showDetail(idx) {
+      const panel = document.getElementById('pieDetail');
+      const title = document.getElementById('pieDetailTitle');
+      const body  = document.getElementById('pieDetailBody');
+      const lang  = getLang();
+      if (idx < 0) { panel.style.display = 'none'; return; }
+      const s = segments[idx];
+      title.textContent = (lang === 'zh' ? s.label_zh : s.label_en) + ' — ' + s.pct + '%';
+      title.style.color = s.color;
+      body.textContent  = lang === 'zh' ? s.detail_zh : s.detail_en;
+      panel.style.borderLeftColor = s.color;
+      panel.style.display = 'block';
+    }
+
+    function getHoveredSlice(mx, my) {
+      const arcs = getArcs();
+      const dx = mx - cx, dy = my - cy;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < IR || dist > R + 12) return -1;
+      let angle = Math.atan2(dy, dx);
+      return arcs.findIndex(a => {
+        let s = a.start, e = a.end;
+        if (angle < s) angle += 2 * Math.PI;
+        return angle >= s && angle <= e;
+      });
+    }
+
+    canvas.addEventListener('mousemove', e => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const mx = (e.clientX - rect.left) * scaleX;
+      const my = (e.clientY - rect.top) * scaleY;
+      hoveredIdx = getHoveredSlice(mx, my);
+      canvas.style.cursor = hoveredIdx >= 0 ? 'pointer' : 'default';
+      draw();
+    });
+
+    canvas.addEventListener('mouseleave', () => { hoveredIdx = -1; draw(); });
+
+    canvas.addEventListener('click', e => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const mx = (e.clientX - rect.left) * scaleX;
+      const my = (e.clientY - rect.top) * scaleY;
+      const idx = getHoveredSlice(mx, my);
+      if (idx >= 0) {
+        selectedIdx = (selectedIdx === idx) ? -1 : idx;
+        draw();
+        showDetail(selectedIdx);
+      }
+    });
+
+    // Re-draw on language change
+    const _origSetLang = window.setLang;
+    // Patch after page load
+    window.addEventListener('load', () => {
+      draw();
+    });
+
+    // observe lang attribute change
+    const observer = new MutationObserver(() => { draw(); showDetail(selectedIdx); });
+    observer.observe(document.body, { attributes: true, attributeFilter: ['data-lang'] });
+
+    draw();
+  })();
+  </script>
+
+  <!-- ══════════════════════════════════════════════════════
+       SECTION 2 — CORPORATE VALUE CHAIN
+       ══════════════════════════════════════════════════════ -->
+  <section class="tp-section" id="s2-corpchain">
+    <div class="section-body">
+      <div class="sec-tag">Section 02 · Corporate Value Chain</div>
+      <h2 class="sec-title en">ASUS Internal Corporate Value Chain</h2>
+      <h2 class="sec-title zh">華碩內部企業價值鏈（關鍵活動）</h2>
+      <div class="sec-divider"></div>
+
+      <!-- ── PRIMARY ACTIVITIES ── -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <div style="width:5px;height:28px;background:#00539B;border-radius:3px;flex-shrink:0;"></div>
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#00539B;" class="en">Primary Activities — Core of Value Creation</div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#00539B;font-family:var(--font-zh);" class="zh">一、主要活動：價值創造核心</div>
+        </div>
+      </div>
+
+      <!-- Flow bar -->
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-bottom:20px;border-radius:8px;overflow:hidden;border:1px solid var(--border);">
+
+        <!-- 1 Inbound -->
+        <div style="background:var(--surface);padding:16px 14px;border-right:1px solid var(--border);position:relative;">
+          <div style="font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#00539B;margin-bottom:6px;">01</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:2px;" class="en">Inbound Logistics</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text-primary);margin-bottom:8px;font-family:var(--font-zh);" class="zh">進料物流</div>
+          <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin-bottom:8px;">Coordinating global suppliers, inventory systems, and component integration processes.</p>
+          <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin-bottom:8px;font-family:var(--font-zh);">整合全球供應商、庫存系統與零組件管理。</p>
+          <div style="background:rgba(0,83,155,.08);border-radius:5px;padding:7px 9px;">
+            <div style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#00539B;margin-bottom:3px;">🔑 KEY CAPABILITY</div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--text-primary);" class="en">Supply Chain Integration</div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--text-primary);font-family:var(--font-zh);" class="zh">供應鏈整合能力</div>
+          </div>
+        </div>
+
+        <!-- 2 Operations -->
+        <div style="background:var(--surface);padding:16px 14px;border-right:1px solid var(--border);">
+          <div style="font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#00539B;margin-bottom:6px;">02</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:2px;" class="en">Operations</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text-primary);margin-bottom:8px;font-family:var(--font-zh);" class="zh">營運／製造</div>
+          <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin-bottom:8px;">Product design, engineering, and outsourced manufacturing via OEM/ODM collaboration.</p>
+          <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin-bottom:8px;font-family:var(--font-zh);">產品設計、工程開發，透過 OEM/ODM 進行製造外包。</p>
+          <div style="background:rgba(0,83,155,.08);border-radius:5px;padding:7px 9px;">
+            <div style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#00539B;margin-bottom:3px;">⚡ STRATEGIC ADVANTAGE</div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--text-primary);" class="en">Asset-Light Model</div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--text-primary);font-family:var(--font-zh);" class="zh">輕資產模式</div>
+            <div style="font-size:10px;color:var(--text-secondary);margin-top:2px;" class="en">High flexibility + low capital intensity</div>
+            <div style="font-size:10px;color:var(--text-secondary);margin-top:2px;font-family:var(--font-zh);" class="zh">高彈性＋低資本密集</div>
+          </div>
+        </div>
+
+        <!-- 3 Outbound -->
+        <div style="background:var(--surface);padding:16px 14px;border-right:1px solid var(--border);">
+          <div style="font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#00539B;margin-bottom:6px;">03</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:2px;" class="en">Outbound Logistics</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text-primary);margin-bottom:8px;font-family:var(--font-zh);" class="zh">出貨物流</div>
+          <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin-bottom:8px;">Warehousing, order fulfillment, and delivery scheduling, tightly linked with external logistics systems.</p>
+          <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin-bottom:8px;font-family:var(--font-zh);">倉儲管理、訂單處理與出貨安排，與外部物流系統緊密連結。</p>
+          <div style="background:rgba(0,83,155,.08);border-radius:5px;padding:7px 9px;">
+            <div style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#00539B;margin-bottom:3px;">📌 FOCUS</div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--text-primary);" class="en">Efficiency &amp; Accuracy</div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--text-primary);font-family:var(--font-zh);" class="zh">效率與精準度</div>
+          </div>
+        </div>
+
+        <!-- 4 Marketing & Sales -->
+        <div style="background:var(--surface);padding:16px 14px;border-right:1px solid var(--border);">
+          <div style="font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#00539B;margin-bottom:6px;">04</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:2px;" class="en">Marketing &amp; Sales</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text-primary);margin-bottom:8px;font-family:var(--font-zh);" class="zh">行銷與銷售</div>
+          <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin-bottom:8px;">Branding strategies, pricing, and global market segmentation — converting product into brand value.</p>
+          <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin-bottom:8px;font-family:var(--font-zh);">品牌策略、定價與全球市場區隔規劃，將產品轉化為品牌價值。</p>
+          <div style="background:rgba(0,83,155,.08);border-radius:5px;padding:7px 9px;">
+            <div style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#00539B;margin-bottom:3px;">🔄 VALUE CONVERSION</div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--text-primary);" class="en">Product → Brand</div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--text-primary);font-family:var(--font-zh);" class="zh">產品 → 品牌轉化</div>
+          </div>
+        </div>
+
+        <!-- 5 Service -->
+        <div style="background:var(--surface);padding:16px 14px;">
+          <div style="font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#00539B;margin-bottom:6px;">05</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:2px;" class="en">Service</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text-primary);margin-bottom:8px;font-family:var(--font-zh);" class="zh">售後服務</div>
+          <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin-bottom:8px;">Warranty management, technical support, and standardized customer service operations.</p>
+          <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin-bottom:8px;font-family:var(--font-zh);">保固管理、技術支援與客服系統標準化。</p>
+          <div style="background:rgba(0,83,155,.08);border-radius:5px;padding:7px 9px;">
+            <div style="font-size:9px;font-weight:700;letter-spacing:.08em;color:#00539B;margin-bottom:3px;">⭐ OUTCOME</div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--text-primary);" class="en">Service Standardization</div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--text-primary);font-family:var(--font-zh);" class="zh">服務流程標準化</div>
+          </div>
+        </div>
+
+      </div><!-- /primary flow -->
+
+      <!-- ── SUPPORTING ACTIVITIES ── -->
+      <div class="sub-section-divider">
+        <span class="sub-section-divider-label en">Supporting Activities</span>
+        <span class="sub-section-divider-label zh">支援活動</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;margin-top:8px;">
+        <div style="width:5px;height:28px;background:#E8A000;border-radius:3px;flex-shrink:0;"></div>
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#a07000;" class="en">Supporting Activities — Source of Competitive Advantage</div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#a07000;font-family:var(--font-zh);" class="zh">二、支援活動：競爭優勢來源</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;">
+
+        <div class="info-card" style="border-top-color:#E8A000;">
+          <div style="font-size:18px;margin-bottom:6px;">🏛️</div>
+          <h4 class="en">Firm Infrastructure</h4>
+          <h4 class="zh">企業基礎設施</h4>
+          <p class="en" style="font-size:11.5px;line-height:1.65;">Organizational structure, corporate governance, financial control, and strategic planning — determining resource allocation efficiency.</p>
+          <p class="zh" style="font-size:11.5px;line-height:1.65;font-family:var(--font-zh);">組織架構、公司治理、財務控制與策略規劃，決定企業資源配置效率與整體決策品質。</p>
+        </div>
+
+        <div class="info-card" style="border-top-color:#E8A000;">
+          <div style="font-size:18px;margin-bottom:6px;">👥</div>
+          <h4 class="en">Human Resource Management</h4>
+          <h4 class="zh">人力資源管理</h4>
+          <p class="en" style="font-size:11.5px;line-height:1.65;">Talent recruitment, R&amp;D workforce development, and leadership cultivation — engineers and design teams as the core driver of innovation.</p>
+          <p class="zh" style="font-size:11.5px;line-height:1.65;font-family:var(--font-zh);">人才招募、研發人員培養與領導力發展，工程師與設計團隊是創新能力的核心動力。</p>
+          <div class="badge-row"><span class="badge en">Key Driver: Innovation</span><span class="badge zh">創新能力驅動</span></div>
+        </div>
+
+        <div class="info-card" style="border-top-color:#E4002B;position:relative;">
+          <div style="position:absolute;top:10px;right:10px;background:var(--asus-red);color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:10px;letter-spacing:.08em;">🔥 CORE</div>
+          <div style="font-size:18px;margin-bottom:6px;">🔬</div>
+          <h4 class="en" style="color:var(--asus-red);">Technology Development</h4>
+          <h4 class="zh" style="color:var(--asus-red);">技術研發</h4>
+          <p class="en" style="font-size:11.5px;line-height:1.65;">Continuous R&amp;D in hardware design, AI integration, thermal engineering, and product innovation — ASUS's most critical core competence, determining product differentiation.</p>
+          <p class="zh" style="font-size:11.5px;line-height:1.65;font-family:var(--font-zh);">持續投入硬體設計、AI整合、散熱技術與產品創新研發——華碩最重要的核心能力，決定產品差異化。</p>
+          <div class="badge-row"><span class="badge red en">Innovation &amp; Engineering Excellence</span><span class="badge red zh">創新與工程卓越</span></div>
+        </div>
+
+        <div class="info-card" style="border-top-color:#E8A000;">
+          <div style="font-size:18px;margin-bottom:6px;">🛒</div>
+          <h4 class="en">Procurement</h4>
+          <h4 class="zh">採購</h4>
+          <p class="en" style="font-size:11.5px;line-height:1.65;">Strategic sourcing of high-quality components and supplier relationship management — directly impacting cost, quality, and lead time, highly linked with technology development.</p>
+          <p class="zh" style="font-size:11.5px;line-height:1.65;font-family:var(--font-zh);">採購高品質零組件並管理供應商關係，直接影響成本、品質與交期，與技術發展高度連動。</p>
+        </div>
+
+      </div>
+
+      <!-- ── CORE LOGIC SUMMARY ── -->
+      <div class="sub-section-divider">
+        <span class="sub-section-divider-label en">Core Logic</span>
+        <span class="sub-section-divider-label zh">核心邏輯</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <div style="width:5px;height:28px;background:#2E8B57;border-radius:3px;flex-shrink:0;"></div>
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#2E8B57;" class="en">Internal Value Chain — Core Logic</div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#2E8B57;font-family:var(--font-zh);" class="zh">三、內部價值鏈核心邏輯</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:0;">
+
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px;border-top:3px solid #2E8B57;">
+          <div style="font-size:22px;margin-bottom:8px;">🪶</div>
+          <div style="font-size:13px;font-weight:800;color:#2E8B57;margin-bottom:4px;" class="en">Asset-Light Strategy</div>
+          <div style="font-size:12px;font-weight:800;color:#2E8B57;margin-bottom:8px;font-family:var(--font-zh);" class="zh">輕資產策略</div>
+          <p class="en" style="font-size:11.5px;color:var(--text-secondary);line-height:1.65;">ASUS focuses on <strong>Design + Brand + R&amp;D</strong> rather than heavy manufacturing — delivering higher flexibility and lower fixed costs.</p>
+          <p class="zh" style="font-size:11.5px;color:var(--text-secondary);line-height:1.65;font-family:var(--font-zh);">華碩聚焦於<strong>設計＋品牌＋研發</strong>，而非大量自製——帶來更高彈性與更低固定成本。</p>
+        </div>
+
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px;border-top:3px solid #2E8B57;">
+          <div style="font-size:22px;margin-bottom:8px;">🔬</div>
+          <div style="font-size:13px;font-weight:800;color:#2E8B57;margin-bottom:4px;" class="en">R&amp;D-Driven Value Creation</div>
+          <div style="font-size:12px;font-weight:800;color:#2E8B57;margin-bottom:8px;font-family:var(--font-zh);" class="zh">研發導向價值創造</div>
+          <p class="en" style="font-size:11.5px;color:var(--text-secondary);line-height:1.65;">Value originates from <strong>innovation, not scale</strong>. Unlike low-price competitors, ASUS emphasizes high performance and design differentiation.</p>
+          <p class="zh" style="font-size:11.5px;color:var(--text-secondary);line-height:1.65;font-family:var(--font-zh);">價值來自<strong>創新而非規模</strong>，不走低價路線，強調高性能與設計差異化。</p>
+        </div>
+
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px;border-top:3px solid #2E8B57;">
+          <div style="font-size:22px;margin-bottom:8px;">🔗</div>
+          <div style="font-size:13px;font-weight:800;color:#2E8B57;margin-bottom:4px;" class="en">Integration Capability</div>
+          <div style="font-size:12px;font-weight:800;color:#2E8B57;margin-bottom:8px;font-family:var(--font-zh);" class="zh">整合能力</div>
+          <p class="en" style="font-size:11.5px;color:var(--text-secondary);line-height:1.65;">Unifying <strong>supply chain + design + marketing</strong> into a seamless system — the true source of sustainable competitive advantage.</p>
+          <p class="zh" style="font-size:11.5px;color:var(--text-secondary);line-height:1.65;font-family:var(--font-zh);">將<strong>供應鏈＋設計＋行銷</strong>整合成一完整系統——才是真正可持續競爭優勢的來源。</p>
+        </div>
+
+      </div>
+
+    </div><!-- /section-body -->
+    <div class="section-nav-bar">
+      <div class="snb-dot" title="00 Overview" data-target="overview" onclick="scrollToSection('overview')"></div>
+      <div class="snb-dot" title="01 Core Businesses" data-target="s1-bizlines" onclick="scrollToSection('s1-bizlines')"></div>
+      <div class="snb-dot active" title="02 Corporate Value Chain" data-target="s2-corpchain" onclick="scrollToSection('s2-corpchain')"></div>
+      <div class="snb-dot" title="03 Key Resources" data-target="s3-resources" onclick="scrollToSection('s3-resources')"></div>
+      <div class="snb-dot" title="04 Core Competencies" data-target="s4-competencies" onclick="scrollToSection('s4-competencies')"></div>
+      <div class="snb-dot" title="05 Dynamic Capabilities" data-target="s5-dynamic" onclick="scrollToSection('s5-dynamic')"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════
+       SECTION 3 — KEY RESOURCES
+       ══════════════════════════════════════════════════════ -->
+  <section class="tp-section" id="s3-resources">
+    <div class="section-body">
+      <div class="sec-tag">Section 03 · Key Resources</div>
+      <h2 class="sec-title en">Key Resources – Tangible &amp; Intangible</h2>
+      <h2 class="sec-title zh">關鍵資源分析——有形與無形</h2>
+      <div class="sec-divider"></div>
+
+      <!-- Strategy banner -->
+      <div style="background:linear-gradient(135deg,rgba(0,83,155,.08),rgba(0,83,155,.03));border:1px solid rgba(0,83,155,.2);border-left:4px solid var(--asus-blue);border-radius:8px;padding:14px 18px;margin-bottom:24px;display:flex;align-items:flex-start;gap:14px;">
+        <div style="font-size:26px;flex-shrink:0;">🪶</div>
+        <div>
+          <div style="font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--asus-blue);margin-bottom:4px;" class="en">Asset-Light Strategic Premise</div>
+          <div style="font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--asus-blue);margin-bottom:4px;font-family:var(--font-zh);" class="zh">輕資產策略前提</div>
+          <p class="en" style="font-size:12px;color:var(--text-secondary);line-height:1.7;margin:0;">ASUS has fully separated its brand from manufacturing. Competitive advantage is not built on production facilities but on <strong>strategic financial assets</strong> and <strong>global operational infrastructure</strong> — the bedrock supporting high-value products such as ROG and ISG servers.</p>
+          <p class="zh" style="font-size:12px;color:var(--text-secondary);line-height:1.7;margin:0;font-family:var(--font-zh);">華碩已完成品牌與代工分家，徹底貫徹輕資產策略。競爭優勢並非建立在製造廠房，而是高度集中的<strong>戰略性財務資產</strong>與<strong>全球運籌實體設施</strong>，作為支撐 ROG 與 ISG 伺服器等高附加價值產品的基石。</p>
+        </div>
+      </div>
+
+      <!-- ── TANGIBLE RESOURCES ── -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <div style="width:5px;height:28px;background:#00539B;border-radius:3px;flex-shrink:0;"></div>
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#00539B;" class="en">Tangible Resources — Physical &amp; Financial Assets</div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#00539B;font-family:var(--font-zh);" class="zh">有形資源——實體與財務資產</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px;">
+
+        <!-- Resource 1: Strategic Inventory -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px 22px;border-top:3px solid #00539B;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
+            <div>
+              <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text-label);margin-bottom:4px;">CORE RESOURCE 01</div>
+              <div style="font-size:15px;font-weight:800;color:var(--text-primary);" class="en">Strategic Inventory</div>
+              <div style="font-size:14px;font-weight:800;color:var(--text-primary);font-family:var(--font-zh);" class="zh">戰略性存貨</div>
+            </div>
+            <div style="background:rgba(0,83,155,.1);border:1px solid rgba(0,83,155,.25);border-radius:6px;padding:4px 10px;text-align:center;flex-shrink:0;">
+              <div style="font-size:9px;font-weight:800;letter-spacing:.08em;color:#00539B;" class="en">VRIN</div>
+              <div style="font-size:11px;font-weight:800;color:#00539B;" class="en">Inimitable</div>
+              <div style="font-size:10px;font-weight:800;color:#00539B;font-family:var(--font-zh);" class="zh">難以模仿</div>
+            </div>
+          </div>
+          <!-- Mini bar chart -->
+          <div style="background:var(--bg-alt);border-radius:6px;padding:12px 14px;margin-bottom:12px;">
+            <div style="font-size:10px;font-weight:700;color:var(--text-label);margin-bottom:8px;letter-spacing:.06em;" class="en">FY 2025 (年 114) Inventory Breakdown</div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-label);margin-bottom:8px;letter-spacing:.06em;font-family:var(--font-zh);" class="zh">114 年度存貨結構</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <div style="font-size:11px;font-weight:600;color:var(--text-secondary);width:80px;flex-shrink:0;" class="en">Merchandise</div>
+              <div style="font-size:11px;font-weight:600;color:var(--text-secondary);width:80px;flex-shrink:0;font-family:var(--font-zh);" class="zh">商品存貨</div>
+              <div style="flex:1;background:var(--border);border-radius:4px;height:14px;overflow:hidden;">
+                <div style="width:53%;height:100%;background:#00539B;border-radius:4px;"></div>
+              </div>
+              <div style="font-size:12px;font-weight:800;color:#00539B;flex-shrink:0;min-width:60px;text-align:right;">NT$888億</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="font-size:11px;font-weight:600;color:var(--text-secondary);width:80px;flex-shrink:0;" class="en">Raw Materials</div>
+              <div style="font-size:11px;font-weight:600;color:var(--text-secondary);width:80px;flex-shrink:0;font-family:var(--font-zh);" class="zh">原料庫存</div>
+              <div style="flex:1;background:var(--border);border-radius:4px;height:14px;overflow:hidden;">
+                <div style="width:46%;height:100%;background:#1A7FD4;border-radius:4px;"></div>
+              </div>
+              <div style="font-size:12px;font-weight:800;color:#1A7FD4;flex-shrink:0;min-width:60px;text-align:right;">NT$774億</div>
+            </div>
+          </div>
+          <p class="en" style="font-size:11.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:8px;">High merchandise inventory confirms the asset-light outsourcing model. The NT$77.4B raw material stockpile reveals a powerful <strong>"Buy-and-Sell" strategy</strong>: in an era of extreme AI GPU scarcity, ASUS directly secures critical components (e.g., NVIDIA GPUs) from upstream suppliers, then distributes to contract manufacturers.</p>
+          <p class="zh" style="font-size:11.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:8px;font-family:var(--font-zh);">高額商品存貨印證輕資產外包戰略；高達 774 億的原料庫存展現了強大的<strong>「Buy-and-Sell 代購物料」策略</strong>——在 AI 伺服器晶片（如 NVIDIA GPU）極度缺貨的環境下，華碩親自向上游搶下關鍵零組件，再發料給代工廠。</p>
+          <div style="background:rgba(228,0,43,.06);border-left:3px solid var(--asus-red);border-radius:0 5px 5px 0;padding:8px 12px;">
+            <div style="font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--asus-red);margin-bottom:3px;">🔍 WHY INIMITABLE</div>
+            <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin:0;">This "procurement hegemony" relies on 30+ years of supplier negotiation status and trust (historical causal ambiguity). Competitors cannot easily replicate OEM priority allocation rights, even with equal capital.</p>
+            <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin:0;font-family:var(--font-zh);">「叫貨霸權」依賴華碩過去 30 年在全球 PC 市場累積的供應商談判地位與信任（歷史因果模糊性），競爭對手即使有相同資金，也無法輕易複製原廠的優先配貨權。</p>
+          </div>
+        </div>
+
+        <!-- Resource 2: Cash & Equivalents -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px 22px;border-top:3px solid #2E8B57;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
+            <div>
+              <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text-label);margin-bottom:4px;">CORE RESOURCE 02</div>
+              <div style="font-size:15px;font-weight:800;color:var(--text-primary);" class="en">Cash &amp; Equivalents</div>
+              <div style="font-size:14px;font-weight:800;color:var(--text-primary);font-family:var(--font-zh);" class="zh">充沛現金與約當現金</div>
+            </div>
+            <div style="background:rgba(46,139,87,.1);border:1px solid rgba(46,139,87,.25);border-radius:6px;padding:4px 10px;text-align:center;flex-shrink:0;">
+              <div style="font-size:9px;font-weight:800;letter-spacing:.08em;color:#2E8B57;" class="en">VRIN</div>
+              <div style="font-size:11px;font-weight:800;color:#2E8B57;" class="en">Rare</div>
+              <div style="font-size:10px;font-weight:800;color:#2E8B57;font-family:var(--font-zh);" class="zh">市場稀有</div>
+            </div>
+          </div>
+          <div style="background:var(--bg-alt);border-radius:6px;padding:12px 14px;margin-bottom:12px;text-align:center;">
+            <div style="font-size:10px;font-weight:700;color:var(--text-label);margin-bottom:6px;letter-spacing:.06em;" class="en">Sustained High Cash Reserves — Dynamic Capability Fuel</div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-label);margin-bottom:6px;letter-spacing:.06em;font-family:var(--font-zh);" class="zh">長年維持高水位現金池——動態能力的燃料</div>
+            <div style="font-size:11px;color:var(--text-secondary);font-style:italic;" class="en">Chart placeholder — Cash &amp; equivalents FY112–114 bar chart (to be filled with actual financial report figures)</div>
+            <div style="font-size:11px;color:var(--text-secondary);font-style:italic;font-family:var(--font-zh);" class="zh">【圖表預留位置】112–114 年度現金與約當現金長條圖（待填入財報實際數字）</div>
+          </div>
+          <p class="en" style="font-size:11.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:8px;">As AI transformation drives extreme hardware procurement costs requiring large prepayments, a deep cash pool is the fuel for ASUS's dynamic capabilities — enabling rapid resource reallocation. Brand manufacturers simultaneously holding sufficient cash <em>and</em> OEM direct-procurement rights are extremely rare, effectively excluding second-tier competitors.</p>
+          <p class="zh" style="font-size:11.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:8px;font-family:var(--font-zh);">面臨 AI 轉型，高階硬體採購成本極高且需大量預付款。充沛現金池是華碩展現動態能力的燃料，使其擁有快速調整資源配置的餘裕。在 AI 晶片荒時，同時擁有足夠現金且具備原廠直接採購權的品牌廠極度稀有，直接排除了二線品牌的競爭威脅。</p>
+          <div style="background:rgba(46,139,87,.06);border-left:3px solid #2E8B57;border-radius:0 5px 5px 0;padding:8px 12px;">
+            <div style="font-size:10px;font-weight:800;letter-spacing:.08em;color:#2E8B57;margin-bottom:3px;">🔍 WHY RARE</div>
+            <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin:0;">Very few brand vendors can simultaneously maintain high cash reserves AND hold direct upstream OEM procurement priority — making this combination strategically rare.</p>
+            <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin:0;font-family:var(--font-zh);">能同時維持高現金水位、又具備上游原廠直接採購優先權的品牌廠極度稀少，此組合具備高度策略稀有性。</p>
+          </div>
+        </div>
+
+        <!-- Resource 3: R&D Labs -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px 22px;border-top:3px solid #E8A000;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
+            <div>
+              <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text-label);margin-bottom:4px;">CORE RESOURCE 03</div>
+              <div style="font-size:15px;font-weight:800;color:var(--text-primary);" class="en">R&amp;D Laboratories</div>
+              <div style="font-size:14px;font-weight:800;color:var(--text-primary);font-family:var(--font-zh);" class="zh">尖端研發實驗室</div>
+            </div>
+            <div style="background:rgba(232,160,0,.1);border:1px solid rgba(232,160,0,.3);border-radius:6px;padding:4px 10px;text-align:center;flex-shrink:0;">
+              <div style="font-size:9px;font-weight:800;letter-spacing:.08em;color:#a07000;" class="en">VRIN</div>
+              <div style="font-size:11px;font-weight:800;color:#a07000;" class="en">Valuable</div>
+              <div style="font-size:10px;font-weight:800;color:#a07000;font-family:var(--font-zh);" class="zh">創造絕對價值</div>
+            </div>
+          </div>
+          <p class="en" style="font-size:11.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:8px;">With production fully outsourced, ASUS must ensure final products command a premium. The costly physical test chambers and cutting-edge labs at HQ and Ligong Building are the hardware bedrock ensuring ROG gaming laptops and AI servers pass rigorous environmental testing.</p>
+          <p class="zh" style="font-size:11.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:8px;font-family:var(--font-zh);">由於生產線全面外包，華碩必須確保最終產品具備溢價能力。企總與立功大樓的造價高昂實體測試艙與尖端實驗室，是確保 ROG 電競筆電與 AI 伺服器能通過嚴苛環境測試的硬體基石。</p>
+          <div style="background:rgba(232,160,0,.06);border-left:3px solid #E8A000;border-radius:0 5px 5px 0;padding:8px 12px;">
+            <div style="font-size:10px;font-weight:800;letter-spacing:.08em;color:#a07000;margin-bottom:3px;">🔍 WHY VALUABLE</div>
+            <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin:0;">These facilities directly create product value (Valuable) — enabling ASUS to maintain premium pricing unaffected by contract manufacturer quality variance.</p>
+            <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin:0;font-family:var(--font-zh);">這些設施直接創造產品的價值性，使華碩能維持高毛利定價，不受代工廠品質波動影響。</p>
+          </div>
+        </div>
+
+        <!-- Resource 4: Global Hubs -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px 22px;border-top:3px solid #8B3A00;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
+            <div>
+              <div style="font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text-label);margin-bottom:4px;">CORE RESOURCE 04</div>
+              <div style="font-size:15px;font-weight:800;color:var(--text-primary);" class="en">Global Logistics Hubs</div>
+              <div style="font-size:14px;font-weight:800;color:var(--text-primary);font-family:var(--font-zh);" class="zh">全球備品發貨倉</div>
+            </div>
+            <div style="background:rgba(139,58,0,.08);border:1px solid rgba(139,58,0,.2);border-radius:6px;padding:4px 10px;text-align:center;flex-shrink:0;">
+              <div style="font-size:9px;font-weight:800;letter-spacing:.08em;color:#8B3A00;" class="en">VRIN</div>
+              <div style="font-size:11px;font-weight:800;color:#8B3A00;" class="en">Non-substitutable</div>
+              <div style="font-size:10px;font-weight:800;color:#8B3A00;font-family:var(--font-zh);" class="zh">不可替代性</div>
+            </div>
+          </div>
+          <!-- Revenue geo breakdown -->
+          <div style="background:var(--bg-alt);border-radius:6px;padding:10px 14px;margin-bottom:12px;">
+            <div style="font-size:10px;font-weight:700;color:var(--text-label);margin-bottom:8px;" class="en">Global Revenue Distribution</div>
+            <div style="font-size:10px;font-weight:700;color:var(--text-label);margin-bottom:8px;font-family:var(--font-zh);" class="zh">全球營收分布</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <div style="text-align:center;flex:1;min-width:60px;">
+                <div style="font-size:20px;font-weight:800;color:#8B3A00;">30%</div>
+                <div style="font-size:10px;color:var(--text-label);" class="en">Europe</div>
+                <div style="font-size:10px;color:var(--text-label);font-family:var(--font-zh);" class="zh">歐洲</div>
+              </div>
+              <div style="text-align:center;flex:1;min-width:60px;">
+                <div style="font-size:20px;font-weight:800;color:#8B3A00;">22%</div>
+                <div style="font-size:10px;color:var(--text-label);" class="en">Americas</div>
+                <div style="font-size:10px;color:var(--text-label);font-family:var(--font-zh);" class="zh">美洲</div>
+              </div>
+              <div style="text-align:center;flex:1;min-width:60px;">
+                <div style="font-size:20px;font-weight:800;color:var(--asus-blue);">52%+</div>
+                <div style="font-size:10px;color:var(--text-label);" class="en">Overseas Total</div>
+                <div style="font-size:10px;color:var(--text-label);font-family:var(--font-zh);" class="zh">海外合計</div>
+              </div>
+            </div>
+          </div>
+          <p class="en" style="font-size:11.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:8px;">For B2B enterprise clients (ISG), server failures cannot rely on international shipping for repairs. ASUS's physical logistics nodes and warehouses across three continents deliver on-site 24-hour spare part replacement SLAs. For enterprise clients, the server hardware can be replaced — but this global real-time repair network built with physical warehousing dramatically raises switching costs.</p>
+          <p class="zh" style="font-size:11.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:8px;font-family:var(--font-zh);">面對 B2B 企業級客戶（ISG 事業群），產品故障不能僅靠跨國郵寄送修。華碩遍佈三大洲的實體物流節點與發貨倉，能確保提供在地 24 小時內的備品替換服務 (SLA)，大幅提高客戶轉換成本。</p>
+          <div style="background:rgba(139,58,0,.05);border-left:3px solid #8B3A00;border-radius:0 5px 5px 0;padding:8px 12px;">
+            <div style="font-size:10px;font-weight:800;letter-spacing:.08em;color:#8B3A00;margin-bottom:3px;">🔍 WHY NON-SUBSTITUTABLE</div>
+            <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin:0;">Server hardware itself is replaceable, but a globally distributed immediate-repair network tied to physical warehousing is non-substitutable — creating deep lock-in for enterprise accounts.</p>
+            <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.6;margin:0;font-family:var(--font-zh);">伺服器硬體本身可被替換，但結合實體倉儲建構的「全球即時維修網絡」具高度不可替代性，形成企業客戶的深度鎖定效果。</p>
+          </div>
+        </div>
+
+      </div><!-- /tangible grid -->
+
+      <!-- ── INTANGIBLE RESOURCES ── -->
+      <div class="sub-section-divider">
+        <span class="sub-section-divider-label en">Intangible Resources</span>
+        <span class="sub-section-divider-label zh">無形資源</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <div style="width:5px;height:28px;background:#6A0DAD;border-radius:3px;flex-shrink:0;"></div>
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#6A0DAD;" class="en">Intangible Resources — Human / Structural / Relational Capital</div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6A0DAD;font-family:var(--font-zh);" class="zh">無形資源——人力、結構、關係資本</div>
+        </div>
+      </div>
+
+      <!-- Human Capital -->
+      <div style="margin-bottom:16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px;border-left:4px solid #6A0DAD;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+          <span style="font-size:20px;">👥</span>
+          <div>
+            <div style="font-size:13px;font-weight:800;color:#6A0DAD;" class="en">Human Capital</div>
+            <div style="font-size:12px;font-weight:800;color:#6A0DAD;font-family:var(--font-zh);" class="zh">人力資本</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:var(--text-primary);margin-bottom:4px;" class="en">Professional Talent &amp; Management System</div>
+            <div style="font-size:11px;font-weight:700;color:var(--text-primary);margin-bottom:4px;font-family:var(--font-zh);" class="zh">專業人才與管理制度</div>
+            <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.65;">ASUS emphasizes employee engagement and development through a systematic professional manager system as a core business driver.</p>
+            <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.65;font-family:var(--font-zh);">華碩強調員工發展，建立系統化專業經理人制度作為業務運營的核心驅動力。</p>
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:700;color:var(--text-primary);margin-bottom:4px;" class="en">Massive Investment in Personnel</div>
+            <div style="font-size:11px;font-weight:700;color:var(--text-primary);margin-bottom:4px;font-family:var(--font-zh);" class="zh">鉅額人員投資</div>
+            <div style="background:var(--bg-alt);border-radius:6px;padding:10px;text-align:center;">
+              <div style="font-size:22px;font-weight:800;color:#6A0DAD;">NT$41,348,365K</div>
+              <div style="font-size:10px;color:var(--text-label);margin-top:2px;" class="en">FY2025 Employee Benefit Expenses<br>(salaries, insurance, pensions)</div>
+              <div style="font-size:10px;color:var(--text-label);margin-top:2px;font-family:var(--font-zh);" class="zh">114 年度員工福利費用<br>（薪資、勞健保、退休金）</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Structural Capital -->
+      <div style="margin-bottom:16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px;border-left:4px solid #E8A000;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+          <span style="font-size:20px;">🏗️</span>
+          <div>
+            <div style="font-size:13px;font-weight:800;color:#a07000;" class="en">Structural / Organizational Capital</div>
+            <div style="font-size:12px;font-weight:800;color:#a07000;font-family:var(--font-zh);" class="zh">結構性組織資本</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+          <div class="info-card" style="border-top-color:#E8A000;">
+            <h4 class="en" style="color:#a07000;">Corporate Culture</h4>
+            <h4 class="zh" style="color:#a07000;">企業文化</h4>
+            <p class="en" style="font-size:11px;line-height:1.65;">Chairman Jonney Shih's "Inspiring Innovation, Persistent Perfection" (崇本務實) culture — solid technical skills + precise management — serves as crucial structural capital for sustainable development.</p>
+            <p class="zh" style="font-size:11px;line-height:1.65;font-family:var(--font-zh);">施崇棠董事長主導的「崇本務實」文化，強調紮實技術與精準管理，是可持續發展的重要結構資本。</p>
+          </div>
+          <div class="info-card" style="border-top-color:#E8A000;position:relative;">
+            <div style="position:absolute;top:8px;right:8px;background:var(--asus-red);color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:8px;">🔥</div>
+            <h4 class="en" style="color:#a07000;">R&amp;D &amp; Innovation Tech</h4>
+            <h4 class="zh" style="color:#a07000;">研發與創新技術</h4>
+            <p class="en" style="font-size:11px;line-height:1.65;">Pivoted toward "Physical AI" (smart robotics, AI PCs) and IoT/cybersecurity (IEC 62443-4-1 certified). R&amp;D expenses FY2025: <strong>NT$24,846,804K</strong>.</p>
+            <p class="zh" style="font-size:11px;line-height:1.65;font-family:var(--font-zh);">資源轉向「實體 AI」（智慧機器人、AI PC）及 IoT/資安（持有 IEC 62443-4-1 認證）。114 年研發費用：<strong>NT$24,846,804K</strong>。</p>
+          </div>
+          <div class="info-card" style="border-top-color:#E8A000;">
+            <h4 class="en" style="color:#a07000;">Patents, Software &amp; Goodwill</h4>
+            <h4 class="zh" style="color:#a07000;">專利、軟體與商譽</h4>
+            <p class="en" style="font-size:11px;line-height:1.65;">Total intangible assets: <strong>NT$13,282,961K</strong> — including Goodwill NT$8,889,595K (TECHPOINT acquisition), Trademarks NT$794,187K, Computer Software NT$687,867K.</p>
+            <p class="zh" style="font-size:11px;line-height:1.65;font-family:var(--font-zh);">無形資產合計：<strong>NT$13,282,961K</strong>——商譽 NT$8,889,595K（含 TECHPOINT 收購）、商標 NT$794,187K、電腦軟體 NT$687,867K。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Relational Capital -->
+      <div class="sub-section-divider" style="margin-top:0;">
+        <span class="sub-section-divider-label en">Relational Capital</span>
+        <span class="sub-section-divider-label zh">關係性社會資本</span>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px;border-left:4px solid #2E8B57;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+          <span style="font-size:20px;">🤝</span>
+          <div>
+            <div style="font-size:13px;font-weight:800;color:#2E8B57;" class="en">Relational / Social Capital</div>
+            <div style="font-size:12px;font-weight:800;color:#2E8B57;font-family:var(--font-zh);" class="zh">關係性社會資本</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+          <div class="info-card" style="border-top-color:#2E8B57;">
+            <h4 class="en" style="color:#2E8B57;">Brand Value &amp; Reputation</h4>
+            <h4 class="zh" style="color:#2E8B57;">品牌價值與聲譽</h4>
+            <p class="en" style="font-size:11px;line-height:1.65;">The ASUS master brand and ROG gaming sub-brand enjoy exceptionally high international recognition — generating invaluable social capital and pricing power.</p>
+            <p class="zh" style="font-size:11px;line-height:1.65;font-family:var(--font-zh);">ASUS 主品牌與 ROG 電競子品牌享有極高的國際知名度，創造無可估量的社會資本與定價能力。</p>
+          </div>
+          <div class="info-card" style="border-top-color:#2E8B57;">
+            <h4 class="en" style="color:#2E8B57;">Customer &amp; Supply Chain Networks</h4>
+            <h4 class="zh" style="color:#2E8B57;">客戶與供應鏈網絡</h4>
+            <p class="en" style="font-size:11px;line-height:1.65;">ESG-driven sustainable supply chain with strong circular economy influence. Financial reports explicitly recognize <strong>Customer Relations</strong> as an intangible asset valued at <strong>NT$2,296,144K</strong>.</p>
+            <p class="zh" style="font-size:11px;line-height:1.65;font-family:var(--font-zh);">ESG 驅動的永續供應鏈，具強大循環經濟影響力。財報明確將<strong>客戶關係</strong>列為無形資產，價值 <strong>NT$2,296,144K</strong>。</p>
+          </div>
+          <div class="info-card" style="border-top-color:#2E8B57;">
+            <h4 class="en" style="color:#2E8B57;">Key Ecosystem Partners</h4>
+            <h4 class="zh" style="color:#2E8B57;">生態圈關鍵夥伴</h4>
+            <p class="en" style="font-size:11px;line-height:1.65;">Through equity and business investments, ASUS cultivates a vast associate ecosystem: <strong>ASMedia (祥碩)</strong>, <strong>AAEON (研揚)</strong>, <strong>IBASE (廣積)</strong>, <strong>WT Microelectronics (文曄)</strong> — complementary assets greatly strengthening relational capital.</p>
+            <p class="zh" style="font-size:11px;line-height:1.65;font-family:var(--font-zh);">透過股權與業務投資，培育廣大關聯企業生態圈：<strong>祥碩（ASMedia）</strong>、<strong>研揚（AAEON）</strong>、<strong>廣積（IBASE）</strong>、<strong>文曄（WT Microelectronics）</strong>——互補資產大幅強化關係資本。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- References -->
+      <div style="margin-top:20px;background:var(--bg-alt);border-radius:6px;padding:12px 16px;border:1px solid var(--border);">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-label);margin-bottom:8px;">References</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <a href="https://www.asus.com/tw/" target="_blank" style="font-size:10.5px;color:var(--asus-blue);text-decoration:none;background:var(--asus-blue-lt);padding:3px 9px;border-radius:10px;border:1px solid rgba(0,83,155,.2);">ASUS Taiwan</a>
+          <a href="https://press.asus.com/tw/leaders/jonney-shih/" target="_blank" style="font-size:10.5px;color:var(--asus-blue);text-decoration:none;background:var(--asus-blue-lt);padding:3px 9px;border-radius:10px;border:1px solid rgba(0,83,155,.2);">ASUS Pressroom — Jonney Shih</a>
+          <a href="https://www.deloitte.com/tw/tc/about/press-room/pr20250424-t-t.html" target="_blank" style="font-size:10.5px;color:var(--asus-blue);text-decoration:none;background:var(--asus-blue-lt);padding:3px 9px;border-radius:10px;border:1px solid rgba(0,83,155,.2);">Deloitte × ASUS IEC 62443-4-1</a>
+          <a href="https://esg.asus.com/zh/resource/reports" target="_blank" style="font-size:10.5px;color:var(--asus-blue);text-decoration:none;background:var(--asus-blue-lt);padding:3px 9px;border-radius:10px;border:1px solid rgba(0,83,155,.2);">2024 ESG Report</a>
+          <a href="https://www.inside.com.tw/article/40522-asus-phone-nomore" target="_blank" style="font-size:10.5px;color:var(--asus-blue);text-decoration:none;background:var(--asus-blue-lt);padding:3px 9px;border-radius:10px;border:1px solid rgba(0,83,155,.2);">ASUS Physical AI Pivot</a>
+          <a href="https://esg.asus.com/zh/philosophy/goals" target="_blank" style="font-size:10.5px;color:var(--asus-blue);text-decoration:none;background:var(--asus-blue-lt);padding:3px 9px;border-radius:10px;border:1px solid rgba(0,83,155,.2);">2025 Sustainability Goals</a>
+          <span style="font-size:10.5px;color:var(--text-label);background:var(--bg-alt);padding:3px 9px;border-radius:10px;border:1px solid var(--border);">ASUS 114 Annual Report (Financial Statements)</span>
+        </div>
+      </div>
+
+    </div><!-- /section-body -->
+    <div class="section-nav-bar">
+      <div class="snb-dot" title="00 Overview" data-target="overview" onclick="scrollToSection('overview')"></div>
+      <div class="snb-dot" title="01 Core Businesses" data-target="s1-bizlines" onclick="scrollToSection('s1-bizlines')"></div>
+      <div class="snb-dot" title="02 Corporate Value Chain" data-target="s2-corpchain" onclick="scrollToSection('s2-corpchain')"></div>
+      <div class="snb-dot active" title="03 Key Resources" data-target="s3-resources" onclick="scrollToSection('s3-resources')"></div>
+      <div class="snb-dot" title="04 Core Competencies" data-target="s4-competencies" onclick="scrollToSection('s4-competencies')"></div>
+      <div class="snb-dot" title="05 Dynamic Capabilities" data-target="s5-dynamic" onclick="scrollToSection('s5-dynamic')"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════
+       SECTION 4 — CORE COMPETENCIES & KEY PARTNERS
+       ══════════════════════════════════════════════════════ -->
+  <section class="tp-section" id="s4-competencies">
+    <div class="section-body">
+      <div class="sec-tag">Section 04 · Core Competencies &amp; Key Partners</div>
+      <h2 class="sec-title en">Core Competencies, Complementary Assets &amp; Key Partners</h2>
+      <h2 class="sec-title zh">核心能力、互補資產與關鍵合作夥伴</h2>
+      <div class="sec-divider"></div>
+
+      <!-- ── CORE COMPETENCIES ── -->
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <div style="width:5px;height:28px;background:#00539B;border-radius:3px;flex-shrink:0;"></div>
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#00539B;" class="en">Core Competencies — From Annual Reports</div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#00539B;font-family:var(--font-zh);" class="zh">核心競爭力——年報佐證</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;">
+
+        <!-- CC1: Hardware R&D -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px;border-top:3px solid #00539B;">
+          <div style="font-size:24px;margin-bottom:8px;">🔬</div>
+          <div style="font-size:13px;font-weight:800;color:#00539B;margin-bottom:2px;" class="en">Top-Tier Hardware R&amp;D &amp; Premium Market Leadership</div>
+          <div style="font-size:12px;font-weight:800;color:#00539B;margin-bottom:10px;font-family:var(--font-zh);" class="zh">頂尖硬體研發底蘊與高階市場領導力</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <div style="text-align:center;background:var(--bg-alt);border-radius:6px;padding:8px 12px;flex:1;min-width:80px;">
+              <div style="font-size:20px;font-weight:800;color:#00539B;">~5,000</div>
+              <div style="font-size:9px;color:var(--text-label);" class="en">World-Class R&amp;D Elites</div>
+              <div style="font-size:9px;color:var(--text-label);font-family:var(--font-zh);" class="zh">世界級研發菁英</div>
+            </div>
+            <div style="text-align:center;background:var(--bg-alt);border-radius:6px;padding:8px 12px;flex:1;min-width:80px;">
+              <div style="font-size:20px;font-weight:800;color:var(--asus-red);">40%+</div>
+              <div style="font-size:9px;color:var(--text-label);" class="en">ROG High-End Gaming Market Share</div>
+              <div style="font-size:9px;color:var(--text-label);font-family:var(--font-zh);" class="zh">ROG 高階電競市佔率</div>
+            </div>
+          </div>
+          <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.65;">Holds #1 global market share in motherboards and GPUs. Incorporates <strong>Design Thinking</strong> to launch leapfrog innovations (e.g., Zenbook DUO dual-screen). Possesses <strong>Full-Stack AI Infrastructure Capability</strong>.</p>
+          <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.65;font-family:var(--font-zh);">主機板與顯示卡全球市佔第一。導入<strong>設計思維</strong>推出躍進式創新（如 Zenbook DUO 雙螢幕），並具備<strong>全端 AI 基礎設施能力</strong>。</p>
+        </div>
+
+        <!-- CC2: Software-Hardware Integration -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px;border-top:3px solid #6A0DAD;">
+          <div style="font-size:24px;margin-bottom:8px;">🤖</div>
+          <div style="font-size:13px;font-weight:800;color:#6A0DAD;margin-bottom:2px;" class="en">Software-Hardware Integration &amp; "Full-Spectrum AI" Capability</div>
+          <div style="font-size:12px;font-weight:800;color:#6A0DAD;margin-bottom:10px;font-family:var(--font-zh);" class="zh">軟硬整合與「全方位 AI 公司」量能</div>
+          <div style="background:rgba(106,13,173,.07);border-radius:6px;padding:10px 12px;margin-bottom:10px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <div style="font-size:11px;font-weight:700;color:#6A0DAD;" class="en">Generative AI Committee</div>
+              <div style="font-size:11px;font-weight:700;color:#6A0DAD;font-family:var(--font-zh);" class="zh">生成式 AI 委員會</div>
+              <div style="font-size:11px;font-weight:700;color:#6A0DAD;" class="en">Proprietary AI Hub + LLM</div>
+              <div style="font-size:11px;font-weight:700;color:#6A0DAD;font-family:var(--font-zh);" class="zh">專屬 AI Hub + 大型語言模型</div>
+              <div style="font-size:11px;font-weight:700;color:#6A0DAD;" class="en">500+ AI Assistants Built</div>
+              <div style="font-size:11px;font-weight:700;color:#6A0DAD;font-family:var(--font-zh);" class="zh">逾 500 個 AI 小幫手</div>
+              <div style="font-size:11px;font-weight:700;color:#6A0DAD;" class="en">AISVision + AISEHS</div>
+              <div style="font-size:11px;font-weight:700;color:#6A0DAD;font-family:var(--font-zh);" class="zh">機器視覺與工業安全平台</div>
+            </div>
+          </div>
+          <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.65;">On the smart manufacturing front, ASUS developed <strong>AISVision</strong> machine vision and <strong>AISEHS</strong> smart industrial safety platform — fully realizing AIoT solutions across factory floors.</p>
+          <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.65;font-family:var(--font-zh);">在智慧製造端成功開發 <strong>AISVision</strong> 機器視覺與 <strong>AISEHS</strong> 智慧工業安全防護平台，全面實現 AIoT 解決方案。</p>
+        </div>
+
+        <!-- CC3: Green & Cybersecurity -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px 20px;border-top:3px solid #2E8B57;">
+          <div style="font-size:24px;margin-bottom:8px;">🌱</div>
+          <div style="font-size:13px;font-weight:800;color:#2E8B57;margin-bottom:2px;" class="en">Industry-Leading Green &amp; Cybersecurity Design</div>
+          <div style="font-size:12px;font-weight:800;color:#2E8B57;margin-bottom:10px;font-family:var(--font-zh);" class="zh">領先業界的綠色永續與資安設計能力</div>
+          <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px;">
+            <div style="display:flex;align-items:flex-start;gap:8px;">
+              <span style="color:#2E8B57;font-weight:800;flex-shrink:0;">🔒</span>
+              <div>
+                <div style="font-size:11px;font-weight:700;color:var(--text-primary);" class="en">SSDLC + SHDLC Security Dev Lifecycle</div>
+                <div style="font-size:11px;font-weight:700;color:var(--text-primary);font-family:var(--font-zh);" class="zh">全面導入 SSDLC + SHDLC 安全開發生命週期</div>
+                <div style="font-size:10px;color:var(--text-secondary);" class="en">CISA-authorized CVE Numbering Authority</div>
+                <div style="font-size:10px;color:var(--text-secondary);font-family:var(--font-zh);" class="zh">美國 CISA 授權 CVE 漏洞編號機構</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:8px;">
+              <span style="color:#2E8B57;font-weight:800;flex-shrink:0;">♻️</span>
+              <div>
+                <div style="font-size:11px;font-weight:700;color:var(--text-primary);" class="en">World's First Carbon-Neutral Certified Commercial Laptop</div>
+                <div style="font-size:11px;font-weight:700;color:var(--text-primary);font-family:var(--font-zh);" class="zh">全球首款取得碳足跡與碳中和認證商用筆電</div>
+                <div style="font-size:10px;color:var(--text-secondary);" class="en">PCR plastics + PIR metals + Ocean-bound plastics in design</div>
+                <div style="font-size:10px;color:var(--text-secondary);font-family:var(--font-zh);" class="zh">設計中大量導入 PCR、PIR 及海廢塑膠</div>
+              </div>
+            </div>
+          </div>
+          <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.65;">ASUS leads industry in embedding sustainability and security by design — creating durable competitive differentiation that is extremely difficult to replicate.</p>
+          <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.65;font-family:var(--font-zh);">華碩領先業界將永續與資安嵌入設計流程，形成極難複製的持久競爭差異化。</p>
+        </div>
+
+      </div>
+
+      <!-- ── COMPLEMENTARY ASSETS ── -->
+      <div class="sub-section-divider">
+        <span class="sub-section-divider-label en">Complementary Assets</span>
+        <span class="sub-section-divider-label zh">互補性資產</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <div style="width:5px;height:28px;background:#E8A000;border-radius:3px;flex-shrink:0;"></div>
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#a07000;" class="en">Complementary Assets — Technology Monetization Moats</div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#a07000;font-family:var(--font-zh);" class="zh">互補性資產——技術變現的關鍵護城河</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;">
+
+        <div class="info-card" style="border-top-color:#E8A000;">
+          <div style="font-size:20px;margin-bottom:6px;">🏆</div>
+          <h4 class="en" style="color:#a07000;">International Brand Value</h4>
+          <h4 class="zh" style="color:#a07000;">國際品牌價值</h4>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="badge" style="background:rgba(232,160,0,.1);color:#a07000;border-color:rgba(232,160,0,.3);" >
+              <span class="en">11× Taiwan's Most Valuable International Brand</span>
+              <span class="zh">11 度台灣最具價值國際品牌</span>
+            </span>
+            <span class="badge" style="background:rgba(232,160,0,.1);color:#a07000;border-color:rgba(232,160,0,.3);">
+              <span class="en">10× Fortune Most Admired Companies</span>
+              <span class="zh">10 度《財富》最受推崇公司</span>
+            </span>
+          </div>
+          <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.65;">ROG firmly holds #1 in the premium gaming ecosystem — delivering exceptional customer trust and pricing power that underpins premium margins.</p>
+          <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.65;font-family:var(--font-zh);">ROG 穩居頂尖電競生態系第一地位，享有極高客戶信任度與定價優勢，支撐高毛利空間。</p>
+        </div>
+
+        <div class="info-card" style="border-top-color:#E8A000;">
+          <div style="font-size:20px;margin-bottom:6px;">⛓️</div>
+          <h4 class="en" style="color:#a07000;">Resilient Sustainable Supply Chain</h4>
+          <h4 class="zh" style="color:#a07000;">高韌性永續供應鏈</h4>
+          <div style="background:rgba(232,160,0,.07);border-radius:5px;padding:7px 10px;margin-bottom:8px;">
+            <div style="font-size:10px;font-weight:700;color:#a07000;" class="en">SGS ISO 20400 — World's First ⭐⭐⭐⭐⭐ Perfect Score</div>
+            <div style="font-size:10px;font-weight:700;color:#a07000;font-family:var(--font-zh);" class="zh">SGS 全球首張 ISO 20400 永續採購指南績效評核 五星滿分</div>
+          </div>
+          <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.65;">Strictly enforces RBA Code of Conduct audits; guides suppliers in formulating climate change Business Continuity Plans (BCP) to ensure supply chain resilience.</p>
+          <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.65;font-family:var(--font-zh);">嚴格執行 RBA 行為準則稽核，輔導供應商制定氣候變遷 BCP，確保供應鏈韌性。</p>
+        </div>
+
+        <div class="info-card" style="border-top-color:#E8A000;">
+          <div style="font-size:20px;margin-bottom:6px;">💡</div>
+          <h4 class="en" style="color:#a07000;">Innovative Green Value-Added Services</h4>
+          <h4 class="zh" style="color:#a07000;">創新綠色加值服務</h4>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div style="font-size:11px;color:var(--text-secondary);line-height:1.55;">
+              <span style="font-weight:700;color:var(--text-primary);" class="en">📋 Digital Product Passport (DPP):</span>
+              <span style="font-weight:700;color:var(--text-primary);font-family:var(--font-zh);" class="zh">📋 數位產品護照 (DPP)：</span>
+              <span class="en"> ExpertBook leads in full lifecycle &amp; carbon footprint disclosure.</span>
+              <span class="zh" style="font-family:var(--font-zh);"> ExpertBook 領先導入，揭露完整生命週期與碳足跡資訊。</span>
+            </div>
+            <div style="font-size:11px;color:var(--text-secondary);line-height:1.55;">
+              <span style="font-weight:700;color:var(--text-primary);" class="en">🌿 Carbon Partner Service:</span>
+              <span style="font-weight:700;color:var(--text-primary);font-family:var(--font-zh);" class="zh">🌿 碳合作夥伴服務：</span>
+              <span class="en"> Offers B2B carbon credit purchases — creating non-hardware revenue.</span>
+              <span class="zh" style="font-family:var(--font-zh);"> 提供 B2B 碳權加購，創造硬體外附加服務營收。</span>
+            </div>
+            <div style="font-size:11px;color:var(--text-secondary);line-height:1.55;">
+              <span style="font-weight:700;color:var(--text-primary);" class="en">🔄 DaaS &amp; Global Recycling:</span>
+              <span style="font-weight:700;color:var(--text-primary);font-family:var(--font-zh);" class="zh">🔄 裝置即服務 &amp; 全球回收：</span>
+              <span class="en"> Leasing, subscription, trade-in replacing outright purchase.</span>
+              <span class="zh" style="font-family:var(--font-zh);"> 租賃、訂閱、舊換新取代傳統買斷，配合全球廢電子回收網絡。</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ── KEY PARTNERS ── -->
+      <div class="sub-section-divider">
+        <span class="sub-section-divider-label en">Key Partners</span>
+        <span class="sub-section-divider-label zh">關鍵合作夥伴</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <div style="width:5px;height:28px;background:#2E8B57;border-radius:3px;flex-shrink:0;"></div>
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#2E8B57;" class="en">Key Partners — Strategic Alliance Ecosystem</div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#2E8B57;font-family:var(--font-zh);" class="zh">關鍵合作夥伴——策略聯盟生態系</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:0;">
+
+        <!-- Partner 1: Tech Giants -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 18px;border-left:3px solid #00539B;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span style="font-size:16px;">💻</span>
+            <div style="font-size:12px;font-weight:800;color:#00539B;" class="en">Core Chip &amp; System Technology Giants</div>
+            <div style="font-size:12px;font-weight:800;color:#00539B;font-family:var(--font-zh);" class="zh">核心晶片與系統技術巨頭</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+            <span class="badge">Intel</span><span class="badge">AMD</span><span class="badge">NVIDIA</span><span class="badge">Microsoft</span><span class="badge">Google</span><span class="badge">IBM</span><span class="badge">Micron</span><span class="badge">Weka</span>
+          </div>
+          <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.65;">Partnered with NVIDIA to build AI supercomputers (NCHC Taiwania 4). Co-developed AI/HPC optimized storage solutions with IBM, Micron, and Weka.</p>
+          <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.65;font-family:var(--font-zh);">與 NVIDIA 結盟打造 AI 超級電腦（NCHC 台灣杉四號），並與 IBM、Micron、Weka 共同開發 AI/HPC 最佳化儲存解決方案。</p>
+        </div>
+
+        <!-- Partner 2: EMS & Supply Chain -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 18px;border-left:3px solid #00539B;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span style="font-size:16px;">🏭</span>
+            <div style="font-size:12px;font-weight:800;color:#00539B;" class="en">EMS Giants &amp; Supply Chain</div>
+            <div style="font-size:12px;font-weight:800;color:#00539B;font-family:var(--font-zh);" class="zh">EMS 代工大廠與供應鏈</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+            <span class="badge en">Pegatron 和碩</span><span class="badge zh">和碩</span>
+            <span class="badge en">Quanta 廣達</span><span class="badge zh">廣達</span>
+            <span class="badge en">Foxconn 鴻海</span><span class="badge zh">鴻海</span>
+          </div>
+          <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.65;">Relies on assembly capacity to execute manufacturing. Simultaneously guides EMS plants in Chongqing and elsewhere to establish low-carbon indicators and <strong>Science Based Targets (SBTi)</strong>.</p>
+          <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.65;font-family:var(--font-zh);">高度依賴組裝廠產能執行製造，同時深入輔導重慶等地 EMS 廠建立低碳指標與<strong>科學減碳目標 (SBTi)</strong>。</p>
+        </div>
+
+        <!-- Partner 3: Infrastructure & AI Partners -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 18px;border-left:3px solid #6A0DAD;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span style="font-size:16px;">🌐</span>
+            <div style="font-size:12px;font-weight:800;color:#6A0DAD;" class="en">Advanced Infrastructure &amp; AI Partners</div>
+            <div style="font-size:12px;font-weight:800;color:#6A0DAD;font-family:var(--font-zh);" class="zh">先進基礎設施與 AI 夥伴</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+            <span class="badge" style="background:rgba(106,13,173,.08);color:#6A0DAD;border-color:rgba(106,13,173,.2);">Vertiv</span>
+            <span class="badge" style="background:rgba(106,13,173,.08);color:#6A0DAD;border-color:rgba(106,13,173,.2);">Schneider</span>
+            <span class="badge" style="background:rgba(106,13,173,.08);color:#6A0DAD;border-color:rgba(106,13,173,.2);">Auras</span>
+            <span class="badge" style="background:rgba(106,13,173,.08);color:#6A0DAD;border-color:rgba(106,13,173,.2);">Google Cloud TW</span>
+            <span class="badge" style="background:rgba(106,13,173,.08);color:#6A0DAD;border-color:rgba(106,13,173,.2);">TWS 台灣智慧雲端</span>
+          </div>
+          <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.65;">Alliance on data center liquid cooling and thermal solutions (Vertiv, Schneider, Auras). Collaborates closely with Google Cloud Taiwan and TWS on generative AI development.</p>
+          <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.65;font-family:var(--font-zh);">在資料中心液冷與散熱解決方案上與 Vertiv、Schneider、Auras 結盟；在生成式 AI 開發上與 Google Cloud Taiwan 及台灣智慧雲端密切協作。</p>
+        </div>
+
+        <!-- Partner 4: Academia, Startups & Alliances -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 18px;border-left:3px solid #2E8B57;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span style="font-size:16px;">🎓</span>
+            <div style="font-size:12px;font-weight:800;color:#2E8B57;" class="en">Academia, Startups &amp; International Alliances</div>
+            <div style="font-size:12px;font-weight:800;color:#2E8B57;font-family:var(--font-zh);" class="zh">頂尖產學研機構、新創生態圈與國際倡議組織</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+            <span class="badge green">NTU Joint R&amp;D Center</span>
+            <span class="badge green en">NYCU + NTUST</span>
+            <span class="badge green">AI+ Taipei</span>
+            <span class="badge green">Green Tech Startup Competition</span>
+            <span class="badge green">FIRST</span>
+            <span class="badge green">RBA Full Member</span>
+            <span class="badge green en">Taiwan Climate Partnership</span>
+          </div>
+          <p class="en" style="font-size:11px;color:var(--text-secondary);line-height:1.65;">Joint R&amp;D Center with NTU for frontier tech. Matches startups (e.g., long-life battery) via "AI+ Taipei." Official member of FIRST (world's largest cybersecurity IR org) and RBA Full Member for global supply chain standards.</p>
+          <p class="zh" style="font-size:11px;color:var(--text-secondary);line-height:1.65;font-family:var(--font-zh);">與臺大設立聯合研發中心，透過「AI+ Taipei」媒合外部新創（如長壽命電池）。正式加入 FIRST（全球最大資安事件應變組織）及成為 RBA 全責會員，強化全球聯防與供應鏈標準。</p>
+        </div>
+
+      </div>
+
+    </div><!-- /section-body -->
+    <div class="section-nav-bar">
+      <div class="snb-dot" title="00 Overview" data-target="overview" onclick="scrollToSection('overview')"></div>
+      <div class="snb-dot" title="01 Core Businesses" data-target="s1-bizlines" onclick="scrollToSection('s1-bizlines')"></div>
+      <div class="snb-dot" title="02 Corporate Value Chain" data-target="s2-corpchain" onclick="scrollToSection('s2-corpchain')"></div>
+      <div class="snb-dot" title="03 Key Resources" data-target="s3-resources" onclick="scrollToSection('s3-resources')"></div>
+      <div class="snb-dot active" title="04 Core Competencies" data-target="s4-competencies" onclick="scrollToSection('s4-competencies')"></div>
+      <div class="snb-dot" title="05 Dynamic Capabilities" data-target="s5-dynamic" onclick="scrollToSection('s5-dynamic')"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════
+       SECTION 5 — DYNAMIC CAPABILITIES
+       ══════════════════════════════════════════════════════ -->
+  <section class="tp-section" id="s5-dynamic">
+    <div class="section-body">
+      <div class="sec-tag">Section 05 · Dynamic Capabilities</div>
+      <h2 class="sec-title en">Dynamic Capabilities — Internal Reconstruction Logic</h2>
+      <h2 class="sec-title zh">動態能力——由內而外的企業重構邏輯</h2>
+      <div class="sec-divider"></div>
+
+      <!-- Intro banner -->
+      <div style="background:linear-gradient(135deg,rgba(0,83,155,.07),rgba(106,13,173,.05));border:1px solid rgba(0,83,155,.2);border-left:4px solid var(--asus-blue);border-radius:8px;padding:14px 18px;margin-bottom:22px;display:flex;align-items:flex-start;gap:14px;">
+        <div style="font-size:26px;flex-shrink:0;">⚡</div>
+        <div>
+          <div style="font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--asus-blue);margin-bottom:4px;" class="en">Internal Dynamic Capabilities Framework</div>
+          <div style="font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--asus-blue);margin-bottom:4px;font-family:var(--font-zh);" class="zh">內部動態能力分析框架</div>
+          <p class="en" style="font-size:12px;color:var(--text-secondary);line-height:1.7;margin:0;">ASUS's internal dynamic capabilities operate as an evolving internal mechanism — not single-point product innovation, but a system-level ability to restructure its operational logic from the inside out. Through organizational restructuring, talent redeployment, and technological platformization, ASUS continuously converts dispersed resources into integrated, scalable, and reusable capability systems.</p>
+          <p class="zh" style="font-size:12px;color:var(--text-secondary);line-height:1.7;margin:0;font-family:var(--font-zh);">ASUS 的內部動態能力是一種持續演化的內部機制——並非單純的產品創新，而是由內而外重構企業運作邏輯的系統性能力。透過組織重組、人才再配置與技術平台化，把原本分散的資源轉化為可整合、可擴展、可重複利用的能力體系。</p>
+        </div>
+      </div>
+
+      <!-- ── 4 CAPABILITY CARDS ── -->
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px;">
+
+        <!-- Cap 1: Resource Orchestration -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px 22px;border-top:3px solid #00539B;">
+          <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;">
+            <div style="background:#00539B;color:#fff;border-radius:8px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🧩</div>
+            <div>
+              <div style="font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text-label);">CAPABILITY 01</div>
+              <div style="font-size:14px;font-weight:800;color:#00539B;line-height:1.2;" class="en">Resource Orchestration</div>
+              <div style="font-size:13px;font-weight:800;color:#00539B;line-height:1.2;font-family:var(--font-zh);" class="zh">資源編排能力</div>
+              <div style="font-size:10px;color:var(--text-label);margin-top:2px;" class="en">Cross-departmental integration &amp; knowledge recombination</div>
+              <div style="font-size:10px;color:var(--text-label);margin-top:2px;font-family:var(--font-zh);" class="zh">跨部門整合與知識重組</div>
+            </div>
+          </div>
+          <p class="en" style="font-size:11.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:10px;">The newly established <strong>Infrastructure Solutions Business Group (IS BG)</strong> reorganizes capabilities previously scattered across IoT, server, and solution divisions into three major units: data centers, edge computing, and integrated solutions. This transforms internal tech knowledge from isolated product capabilities into <strong>modular, recombinable solution capabilities</strong> — allowing AI servers, AI PCs, and edge AI to interact and scale together.</p>
+          <p class="zh" style="font-size:11.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:10px;font-family:var(--font-zh);">新成立的<strong>基礎方案事業群（IS BG）</strong>把原本分散在物聯網、伺服器、解決方案等不同單位的能力重新編排，形成資料中心、邊緣運算與解決方案三大事業單位，讓技術知識從「單點產品能力」轉變為<strong>模組化、可組合的解決方案能力</strong>。</p>
+          <div style="background:rgba(0,83,155,.07);border-radius:5px;padding:8px 10px;display:flex;align-items:flex-start;gap:6px;">
+            <span style="color:#00539B;font-size:12px;flex-shrink:0;">📰</span>
+            <div>
+              <div style="font-size:9px;font-weight:800;letter-spacing:.08em;color:#00539B;margin-bottom:2px;">SOURCE</div>
+              <div style="font-size:10.5px;color:var(--text-secondary);" class="en">經濟日報 — IS BG organizational restructuring</div>
+              <div style="font-size:10.5px;color:var(--text-secondary);font-family:var(--font-zh);" class="zh">經濟日報——IS BG 組織架構調整報導</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cap 2: Capability Redeployment -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px 22px;border-top:3px solid #6A0DAD;">
+          <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;">
+            <div style="background:#6A0DAD;color:#fff;border-radius:8px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🔀</div>
+            <div>
+              <div style="font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text-label);">CAPABILITY 02</div>
+              <div style="font-size:14px;font-weight:800;color:#6A0DAD;line-height:1.2;" class="en">Capability Redeployment</div>
+              <div style="font-size:13px;font-weight:800;color:#6A0DAD;line-height:1.2;font-family:var(--font-zh);" class="zh">能力再部署</div>
+              <div style="font-size:10px;color:var(--text-label);margin-top:2px;" class="en">Rapid reconfiguration of talent &amp; organizational memory</div>
+              <div style="font-size:10px;color:var(--text-label);margin-top:2px;font-family:var(--font-zh);" class="zh">人才與組織記憶的快速重配置</div>
+            </div>
+          </div>
+          <p class="en" style="font-size:11.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:10px;">Justin Zhao (趙國維) and his team — originally focused on NUC and IoT — were transitioned into the data center business to directly serve sovereign AI infrastructure and enterprise AI needs. ASUS is not building capabilities from scratch externally, but <strong>redeploying existing expertise</strong> into high-growth areas. This allows rapid entry into the AI infrastructure market without full reliance on external recruitment.</p>
+          <p class="zh" style="font-size:11.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:10px;font-family:var(--font-zh);">趙國維帶領原本 NUC 與物聯網相關團隊轉入資料中心業務，直接承接主權 AI 機房與企業 AI 基礎設施需求。公司不是從外部重新打造能力，而是<strong>將既有團隊的技術與經驗重新部署</strong>到高成長領域，在不完全依賴外部資源的情況下快速切入 AI 基礎設施市場。</p>
+          <div style="background:rgba(106,13,173,.07);border-radius:5px;padding:8px 10px;display:flex;align-items:flex-start;gap:6px;">
+            <span style="color:#6A0DAD;font-size:12px;flex-shrink:0;">📰</span>
+            <div>
+              <div style="font-size:9px;font-weight:800;letter-spacing:.08em;color:#6A0DAD;margin-bottom:2px;">SOURCE</div>
+              <div style="font-size:10.5px;color:var(--text-secondary);" class="en">經濟日報 — Justin Zhao team redeployment</div>
+              <div style="font-size:10.5px;color:var(--text-secondary);font-family:var(--font-zh);" class="zh">經濟日報——趙國維團隊轉入資料中心業務報導</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cap 3: Internal Platformization -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px 22px;border-top:3px solid #2E8B57;">
+          <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;">
+            <div style="background:#2E8B57;color:#fff;border-radius:8px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🏗️</div>
+            <div>
+              <div style="font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text-label);">CAPABILITY 03</div>
+              <div style="font-size:14px;font-weight:800;color:#2E8B57;line-height:1.2;" class="en">Internal Platformization</div>
+              <div style="font-size:13px;font-weight:800;color:#2E8B57;line-height:1.2;font-family:var(--font-zh);" class="zh">內部平台化能力</div>
+              <div style="font-size:10px;color:var(--text-label);margin-top:2px;" class="en">Unified AI architecture across all product lines</div>
+              <div style="font-size:10px;color:var(--text-label);margin-top:2px;font-family:var(--font-zh);" class="zh">跨產品線統一 AI 架構整合</div>
+            </div>
+          </div>
+          <!-- Tech chain visual -->
+          <div style="display:flex;align-items:center;gap:4px;margin-bottom:10px;font-size:10px;font-weight:700;">
+            <div style="background:rgba(46,139,87,.12);color:#2E8B57;border:1px solid rgba(46,139,87,.3);border-radius:4px;padding:4px 8px;" class="en">Data Center</div>
+            <div style="background:rgba(46,139,87,.12);color:#2E8B57;border:1px solid rgba(46,139,87,.3);border-radius:4px;padding:4px 8px;font-family:var(--font-zh);" class="zh">資料中心</div>
+            <div style="color:var(--text-label);">→</div>
+            <div style="background:rgba(46,139,87,.12);color:#2E8B57;border:1px solid rgba(46,139,87,.3);border-radius:4px;padding:4px 8px;" class="en">Edge Computing</div>
+            <div style="background:rgba(46,139,87,.12);color:#2E8B57;border:1px solid rgba(46,139,87,.3);border-radius:4px;padding:4px 8px;font-family:var(--font-zh);" class="zh">邊緣運算</div>
+            <div style="color:var(--text-label);">→</div>
+            <div style="background:rgba(46,139,87,.12);color:#2E8B57;border:1px solid rgba(46,139,87,.3);border-radius:4px;padding:4px 8px;" class="en">AI PC</div>
+            <div style="background:rgba(46,139,87,.12);color:#2E8B57;border:1px solid rgba(46,139,87,.3);border-radius:4px;padding:4px 8px;font-family:var(--font-zh);" class="zh">終端 AI PC</div>
+          </div>
+          <p class="en" style="font-size:11.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:10px;">Different product lines are integrated into a <strong>unified AI architecture</strong> rather than operating in isolation. This shared internal tech chain supports the full process from model training to deployment and application. Resources are not just used, but <strong>reused and scaled</strong> — enhancing organizational learning speed and innovation efficiency.</p>
+          <p class="zh" style="font-size:11.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:10px;font-family:var(--font-zh);">不同產品線被整合進<strong>統一的 AI 架構</strong>而非各自獨立。從資料中心到邊緣運算再到終端 AI PC，形成一條內部可共享的技術鏈，支援模型訓練、部署到應用全流程。內部資源不只是被使用，而是可以<strong>重複利用與擴展</strong>，提升組織學習速度與創新效率。</p>
+          <div style="background:rgba(46,139,87,.07);border-radius:5px;padding:8px 10px;display:flex;align-items:flex-start;gap:6px;">
+            <span style="color:#2E8B57;font-size:12px;flex-shrink:0;">📰</span>
+            <div>
+              <div style="font-size:9px;font-weight:800;letter-spacing:.08em;color:#2E8B57;margin-bottom:2px;">SOURCE</div>
+              <div style="font-size:10.5px;color:var(--text-secondary);" class="en">CIO Taiwan — ASUS AI architecture &amp; full-stack AI layout</div>
+              <div style="font-size:10.5px;color:var(--text-secondary);font-family:var(--font-zh);" class="zh">CIO Taiwan——華碩 AI 架構與全端 AI 布局報導</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cap 4: System-Level Coordination -->
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px 22px;border-top:3px solid #E4002B;">
+          <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;">
+            <div style="background:#E4002B;color:#fff;border-radius:8px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🔗</div>
+            <div>
+              <div style="font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--text-label);">CAPABILITY 04</div>
+              <div style="font-size:14px;font-weight:800;color:#E4002B;line-height:1.2;" class="en">System-Level Coordination</div>
+              <div style="font-size:13px;font-weight:800;color:#E4002B;line-height:1.2;font-family:var(--font-zh);" class="zh">內部系統協同能力</div>
+              <div style="font-size:10px;color:var(--text-label);margin-top:2px;" class="en">Breaking silos via unified multi-layer AI architecture</div>
+              <div style="font-size:10px;color:var(--text-label);margin-top:2px;font-family:var(--font-zh);" class="zh">透過統一多層 AI 架構打破部門壁壘</div>
+            </div>
+          </div>
+          <p class="en" style="font-size:11.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:10px;">In AI City and enterprise AI solutions, ASUS employs <strong>unified architectures</strong> (multi-layer AI frameworks + integrated platforms) to break boundaries between products, business units, and application scenarios. Different internal units operate and collaborate under a <strong>common logic</strong>, shifting from traditional functional silos toward a <strong>solution- and scenario-driven</strong> operating model with continuous self-optimization capability.</p>
+          <p class="zh" style="font-size:11.5px;color:var(--text-secondary);line-height:1.7;margin-bottom:10px;font-family:var(--font-zh);">在 AI City 與企業 AI 方案中，公司透過<strong>統一架構</strong>（多層 AI 架構與整合平台）打破不同產品、事業群與應用場景之間的邊界，使內部各單位能在同一套邏輯下運作與協作，從傳統功能分工轉向以<strong>解決方案與場景</strong>為核心的運作模式，讓組織具備持續調整與自我優化的能力。</p>
+          <div style="background:rgba(228,0,43,.06);border-radius:5px;padding:8px 10px;display:flex;align-items:flex-start;gap:6px;">
+            <span style="color:#E4002B;font-size:12px;flex-shrink:0;">📰</span>
+            <div>
+              <div style="font-size:9px;font-weight:800;letter-spacing:.08em;color:#E4002B;margin-bottom:2px;">SOURCE</div>
+              <div style="font-size:10.5px;color:var(--text-secondary);" class="en">ASUS Pressroom — AI City &amp; enterprise AI unified architecture</div>
+              <div style="font-size:10.5px;color:var(--text-secondary);font-family:var(--font-zh);" class="zh">ASUS Pressroom——AI City 與企業 AI 方案統一架構報導</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /capability grid -->
+
+      <!-- ── SYNTHESIS BANNER ── -->
+      <div class="sub-section-divider">
+        <span class="sub-section-divider-label en">Synthesis</span>
+        <span class="sub-section-divider-label zh">綜合結論</span>
+      </div>
+      <div style="background:linear-gradient(135deg,rgba(0,83,155,.06),rgba(46,139,87,.06));border:1px solid rgba(0,83,155,.2);border-radius:8px;padding:18px 22px;margin-bottom:22px;">
+        <div style="font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--asus-blue);margin-bottom:10px;" class="en">🔑 Synthesis — Evolving Internal Mechanism</div>
+        <div style="font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--asus-blue);margin-bottom:10px;font-family:var(--font-zh);" class="zh">🔑 綜合結論——持續演化的內部機制</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+          <div style="text-align:center;padding:12px 8px;background:var(--surface);border-radius:6px;border:1px solid var(--border);">
+            <div style="font-size:22px;margin-bottom:6px;">🧩</div>
+            <div style="font-size:11px;font-weight:700;color:var(--text-primary);margin-bottom:3px;" class="en">Organizational Restructuring</div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--text-primary);margin-bottom:3px;font-family:var(--font-zh);" class="zh">組織重組</div>
+            <div style="font-size:10px;color:var(--text-secondary);" class="en">IS BG — from scattered to integrated</div>
+            <div style="font-size:10px;color:var(--text-secondary);font-family:var(--font-zh);" class="zh">IS BG 從分散到整合</div>
+          </div>
+          <div style="text-align:center;padding:12px 8px;background:var(--surface);border-radius:6px;border:1px solid var(--border);">
+            <div style="font-size:22px;margin-bottom:6px;">🔀</div>
+            <div style="font-size:11px;font-weight:700;color:var(--text-primary);margin-bottom:3px;" class="en">Talent Redeployment</div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--text-primary);margin-bottom:3px;font-family:var(--font-zh);" class="zh">人才再配置</div>
+            <div style="font-size:10px;color:var(--text-secondary);" class="en">NUC/IoT team → Data Center</div>
+            <div style="font-size:10px;color:var(--text-secondary);font-family:var(--font-zh);" class="zh">NUC/IoT 團隊 → 資料中心</div>
+          </div>
+          <div style="text-align:center;padding:12px 8px;background:var(--surface);border-radius:6px;border:1px solid var(--border);">
+            <div style="font-size:22px;margin-bottom:6px;">🏗️</div>
+            <div style="font-size:11px;font-weight:700;color:var(--text-primary);margin-bottom:3px;" class="en">Tech Platformization</div>
+            <div style="font-size:10.5px;font-weight:700;color:var(--text-primary);margin-bottom:3px;font-family:var(--font-zh);" class="zh">技術平台化</div>
+            <div style="font-size:10px;color:var(--text-secondary);" class="en">Unified AI chain: DC → Edge → PC</div>
+            <div style="font-size:10px;color:var(--text-secondary);font-family:var(--font-zh);" class="zh">統一 AI 鏈：DC → 邊緣 → PC</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text-secondary);line-height:1.7;" class="en">→ Dispersed resources → <strong>Integrated, scalable, reusable</strong> capability system → Sustainable competitive advantage in rapidly changing AI environment</div>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text-secondary);line-height:1.7;font-family:var(--font-zh);" class="zh">→ 分散資源 → <strong>可整合、可擴展、可重複利用</strong>的能力體系 → 在 AI 快速變動環境中的長期競爭優勢</div>
+      </div>
+
+    </div><!-- /section-body -->
+    <div class="section-nav-bar">
+      <div class="snb-dot" title="00 Overview" data-target="overview" onclick="scrollToSection('overview')"></div>
+      <div class="snb-dot" title="01 Core Businesses" data-target="s1-bizlines" onclick="scrollToSection('s1-bizlines')"></div>
+      <div class="snb-dot" title="02 Corporate Value Chain" data-target="s2-corpchain" onclick="scrollToSection('s2-corpchain')"></div>
+      <div class="snb-dot" title="03 Key Resources" data-target="s3-resources" onclick="scrollToSection('s3-resources')"></div>
+      <div class="snb-dot" title="04 Core Competencies" data-target="s4-competencies" onclick="scrollToSection('s4-competencies')"></div>
+      <div class="snb-dot active" title="05 Dynamic Capabilities" data-target="s5-dynamic" onclick="scrollToSection('s5-dynamic')"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── FOOTER ────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-left">
+    <span class="footer-version">v1.0.0</span>
+    <strong>G4 ASUSTeK Computer TP Research SPA</strong><br>
+    <span class="footer-copy">
+      <span class="en">© 2026 All Rights Reserved. For academic use only.</span>
+      <span class="zh">© 2026 版權所有，僅供學術研究用途。</span>
+    </span>
+  </div>
+  <div class="footer-right">
+    <div class="footer-right-inner">
+      <!-- Professor -->
+      <div class="footer-professor-block">
+        <span class="footer-prof-label">
+          <span class="prof-crown">✦</span>
+          <span class="en">Prof.</span><span class="zh">教授</span>
+          <span class="prof-crown">✦</span>
+        </span>
+        <a onclick="profChipClick(event)" class="member-chip member-chip-professor" style="position:relative;overflow:hidden;">駱世民 Jimmy Lo</a>
+      </div>
+      <!-- Vertical divider -->
+      <div class="footer-vert-divider"></div>
+      <!-- Members -->
+      <div class="footer-members-block">
+        <span class="footer-right-label">
+          <span class="en">Group Members</span><span class="zh">小組成員</span>
+        </span>
+        <div class="members-list">
+          <a onclick="openMember('May')"         class="member-chip">May</a>
+          <a onclick="openMember('Atherine')"    class="member-chip">Atherine</a>
+          <a onclick="openMember('Fanny')"       class="member-chip">Fanny</a>
+          <a onclick="openMember('Allen Huang')" class="member-chip">Allen Huang</a>
+          <a onclick="openMember('Wesley')"      class="member-chip">Wesley</a>
+          <a onclick="openMember('Datou')"       class="member-chip">Datou</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ── PROFESSOR GRAND MODAL ───────────────────────────────── -->
+<div id="professorModal" style="display:none; position:fixed; inset:0; z-index:3000; align-items:center; justify-content:center; overflow:hidden;">
+  <!-- Particle canvas background -->
+  <canvas id="profParticleCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;"></canvas>
+  <!-- Dark overlay with radial glow -->
+  <div id="profOverlayBg" style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%, rgba(30,15,0,0.92) 0%, rgba(0,0,0,0.97) 100%);z-index:1;"></div>
+  <!-- Gold scanline lines -->
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(200,155,0,0.015) 3px,rgba(200,155,0,0.015) 4px);z-index:2;pointer-events:none;"></div>
+
+  <!-- The card -->
+  <div id="profCard" style="
+    position:relative; z-index:10;
+    width:min(660px,95vw);
+    background: linear-gradient(160deg, #0e0b00 0%, #1a1200 40%, #0a0800 100%);
+    border: 1px solid rgba(200,155,0,0.35);
+    border-radius: 20px;
+    padding: 56px 52px 48px;
+    box-shadow:
+      0 0 0 1px rgba(200,155,0,0.12),
+      0 0 60px rgba(200,155,0,0.12),
+      0 0 120px rgba(200,155,0,0.06),
+      0 32px 80px rgba(0,0,0,0.8);
+    overflow: hidden;
+    transform: scale(0.6) translateY(60px);
+    opacity: 0;
+    transition: transform 0.55s cubic-bezier(.17,.67,.29,1.4), opacity 0.4s ease;
+  ">
+    <!-- Top gold decorative bar -->
+    <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent 0%,#c89b00 30%,#f0d060 50%,#c89b00 70%,transparent 100%);"></div>
+
+    <!-- Corner ornaments -->
+    <div style="position:absolute;top:14px;left:14px;width:28px;height:28px;border-top:1.5px solid rgba(200,155,0,0.5);border-left:1.5px solid rgba(200,155,0,0.5);border-radius:3px 0 0 0;"></div>
+    <div style="position:absolute;top:14px;right:14px;width:28px;height:28px;border-top:1.5px solid rgba(200,155,0,0.5);border-right:1.5px solid rgba(200,155,0,0.5);border-radius:0 3px 0 0;"></div>
+    <div style="position:absolute;bottom:14px;left:14px;width:28px;height:28px;border-bottom:1.5px solid rgba(200,155,0,0.5);border-left:1.5px solid rgba(200,155,0,0.5);border-radius:0 0 0 3px;"></div>
+    <div style="position:absolute;bottom:14px;right:14px;width:28px;height:28px;border-bottom:1.5px solid rgba(200,155,0,0.5);border-right:1.5px solid rgba(200,155,0,0.5);border-radius:0 0 3px 0;"></div>
+
+    <!-- Close button -->
+    <button onclick="closeProfessor()" style="
+      position:absolute; top:18px; right:20px;
+      background:rgba(200,155,0,0.1); border:1px solid rgba(200,155,0,0.3);
+      color:rgba(200,155,0,0.7); font-size:14px; cursor:pointer;
+      width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+      transition:all .2s; line-height:1;
+    " onmouseover="this.style.background='rgba(200,155,0,0.25)';this.style.color='#f0d060';" onmouseout="this.style.background='rgba(200,155,0,0.1)';this.style.color='rgba(200,155,0,0.7)';" aria-label="Close">✕</button>
+
+    <!-- Header section -->
+    <div style="display:flex; align-items:center; gap:28px; margin-bottom:36px;">
+      <!-- Avatar with gold ring -->
+      <div style="position:relative;flex-shrink:0;">
+        <div style="
+          width:96px; height:96px; border-radius:50%;
+          background: conic-gradient(from 0deg, #c89b00, #f0d060, #c89b00, #8a6a00, #c89b00);
+          padding:3px;
+          box-shadow: 0 0 30px rgba(200,155,0,0.4), 0 0 60px rgba(200,155,0,0.15);
+          animation: profRingPulse 3s ease-in-out infinite;
+        ">
+          <div style="width:100%;height:100%;border-radius:50%;overflow:hidden;background:#111;">
+            <img id="profAvatarImg" src="https://res.cloudinary.com/dqijqhwjo/image/upload/q_auto/f_auto/v1777281754/%E6%88%AA%E5%9C%96_2026-04-27_%E4%B8%8B%E5%8D%885.21.57_mk1orv.png" alt="Prof. Jimmy Lo" style="width:100%;height:100%;object-fit:cover;display:block;" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Name & title block -->
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:rgba(200,155,0,0.6);margin-bottom:8px;font-family:var(--font-en);">
+          ✦ &nbsp;Professor &nbsp;✦
+        </div>
+        <div style="font-family:var(--font-zh);font-size:28px;font-weight:800;
+          background:linear-gradient(135deg,#f0d060 0%,#ffffff 45%,#c89b00 100%);
+          -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+          line-height:1.15;margin-bottom:4px;letter-spacing:.02em;
+          text-shadow:none;
+        ">駱世民</div>
+        <div style="font-family:var(--font-en);font-size:16px;font-weight:600;
+          color:rgba(240,208,96,0.75);letter-spacing:.06em;margin-bottom:10px;">
+          Jimmy Lo
+        </div>
+        <!-- Gold separator -->
+        <div style="height:1px;background:linear-gradient(90deg,rgba(200,155,0,0.6),rgba(200,155,0,0.1));width:180px;"></div>
+      </div>
+    </div>
+
+    <!-- Info rows -->
+    <div id="profInfoRows" style="display:flex;flex-direction:column;gap:0;">
+
+      <div class="prof-info-row" style="display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid rgba(200,155,0,0.1);">
+        <div style="width:36px;height:36px;border-radius:8px;background:rgba(200,155,0,0.1);border:1px solid rgba(200,155,0,0.25);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🏛️</div>
+        <div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(200,155,0,0.5);margin-bottom:4px;font-family:var(--font-en);" id="prof-label-pos"></div>
+          <div style="font-family:var(--font-zh);font-size:13.5px;color:rgba(240,220,160,0.9);line-height:1.5;" id="prof-val-pos"></div>
+        </div>
+      </div>
+
+      <div class="prof-info-row" style="display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid rgba(200,155,0,0.1);">
+        <div style="width:36px;height:36px;border-radius:8px;background:rgba(200,155,0,0.1);border:1px solid rgba(200,155,0,0.25);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">📖</div>
+        <div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(200,155,0,0.5);margin-bottom:4px;font-family:var(--font-en);" id="prof-label-course"></div>
+          <div style="font-family:var(--font-zh);font-size:13.5px;color:rgba(240,220,160,0.9);line-height:1.5;" id="prof-val-course"></div>
+        </div>
+      </div>
+
+      <div class="prof-info-row" style="display:flex;align-items:flex-start;gap:14px;padding:14px 0;">
+        <div style="width:36px;height:36px;border-radius:8px;background:rgba(200,155,0,0.1);border:1px solid rgba(200,155,0,0.25);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🔗</div>
+        <div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(200,155,0,0.5);margin-bottom:4px;font-family:var(--font-en);" id="prof-label-link"></div>
+          <div style="font-size:13.5px;color:rgba(240,220,160,0.9);">
+            <a href="https://moodle.ncnu.edu.tw/user/view.php?id=26659&course=5969" target="_blank" rel="noopener" style="
+              color:#f0d060; text-decoration:none;
+              display:inline-flex;align-items:center;gap:6px;
+              padding:6px 16px; border-radius:20px;
+              background:rgba(200,155,0,0.12); border:1px solid rgba(200,155,0,0.3);
+              font-family:var(--font-en); font-size:12px; font-weight:600;letter-spacing:.05em;
+              transition:all .2s;
+            "
+            onmouseover="this.style.background='rgba(200,155,0,0.25)';this.style.boxShadow='0 0 16px rgba(200,155,0,0.3)';"
+            onmouseout="this.style.background='rgba(200,155,0,0.12)';this.style.boxShadow='none';"
+            id="prof-link-el">Moodle Profile &nbsp;→</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom glow line -->
+    <div style="position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent 0%,rgba(200,155,0,0.4) 30%,rgba(240,192,64,0.6) 50%,rgba(200,155,0,0.4) 70%,transparent 100%);"></div>
+  </div>
+</div>
+
+<!-- ── MEMBER MODAL ──────────────────────────────────────────── -->
+<div id="memberModal" style="
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,.5); z-index:2000;
+  align-items:center; justify-content:center;
+">
+  <div style="
+    background:var(--surface); border-radius:14px;
+    padding:44px 44px 36px; max-width:520px; width:95%;
+    position:relative;
+    box-shadow:0 12px 48px rgba(0,0,0,.28);
+    border-top: 4px solid var(--asus-blue);
+  ">
+    <button onclick="closeMember()" style="
+      position:absolute; top:14px; right:16px;
+      background:none; border:none; font-size:20px;
+      cursor:pointer; color:var(--text-label);
+      line-height:1;
+    " aria-label="Close">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<style>
+@keyframes profChipRipple {
+  from { transform: scale(0); opacity:1; }
+  to   { transform: scale(1); opacity:0; }
+}
+@keyframes profRingPulse {
+  0%,100% { box-shadow: 0 0 30px rgba(200,155,0,0.4), 0 0 60px rgba(200,155,0,0.15); }
+  50% { box-shadow: 0 0 45px rgba(200,155,0,0.65), 0 0 90px rgba(200,155,0,0.28); }
+}
+@keyframes profCardIn {
+  from { transform: scale(0.6) translateY(60px); opacity:0; }
+  to   { transform: scale(1) translateY(0); opacity:1; }
+}
+@keyframes profOverlayIn {
+  from { opacity:0; }
+  to   { opacity:1; }
+}
+#professorModal.open { display:flex !important; }
+#professorModal.open #profOverlayBg { animation: profOverlayIn 0.3s ease forwards; }
+#professorModal.open #profCard { animation: profCardIn 0.55s cubic-bezier(.17,.67,.29,1.4) forwards; }
+</style>
+
+<!-- ── AUDIO PLAYER PANEL ────────────────────────────────────── -->
+<div class="audio-player-panel" id="audioPlayerPanel">
+  <div class="audio-player-header">
+    <div class="audio-player-title">🔊 <span class="en">Audio Guide</span><span class="zh">語音導覽</span></div>
+    <button class="audio-player-close" onclick="closeAudioPanel()" aria-label="Close">✕</button>
+  </div>
+  <div class="audio-player-section-name" id="audioSectionName"></div>
+  <div class="audio-player-text-preview" id="audioTextPreview">—</div>
+  <div class="audio-player-progress">
+    <span class="audio-progress-text" id="audioProgressText">0 / 0</span>
+  </div>
+  <div class="audio-player-controls">
+    <button class="audio-ctrl-btn" id="audioRestartBtn" onclick="restartAudio()" title="Restart">⏮</button>
+    <button class="audio-ctrl-btn primary" id="audioPlayPauseBtn" onclick="togglePlayPause()">▶</button>
+    <button class="audio-ctrl-btn" id="audioStopBtn" onclick="stopAudio()" title="Stop">⏹</button>
+    <button class="audio-player-speed" id="audioSpeedBtn" onclick="cycleSpeed()">1×</button>
+  </div>
+</div>
+
+<script>
+/* ── Theme ─────────────────────────────────────────────── */
+  const themeBtn = document.getElementById('themeBtn');
+  let dark = false;
+  themeBtn.addEventListener('click', () => {
+    dark = !dark;
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : '');
+    themeBtn.textContent = dark ? '☀️' : '🌙';
+  });
+
+  /* ── Language ───────────────────────────────────────────── */
+  function setLang(lang) {
+    document.body.setAttribute('data-lang', lang);
+    document.getElementById('btnEN').classList.toggle('active', lang === 'en');
+    document.getElementById('btnZH').classList.toggle('active', lang === 'zh');
+    document.getElementById('btnEN').setAttribute('aria-pressed', lang === 'en');
+    document.getElementById('btnZH').setAttribute('aria-pressed', lang === 'zh');
+  }
+
+  /* ── Nav (side drawer) ──────────────────────────────────── */
+  const menuBtn    = document.getElementById('menuBtn');
+  const sideNav    = document.getElementById('sideNav');
+  const navOverlay = document.getElementById('navOverlay');
+  let navOpen = false;
+
+  if (menuBtn) {
+    menuBtn.addEventListener('click', () => {
+      navOpen = !navOpen;
+      sideNav.classList.toggle('open', navOpen);
+      navOverlay.classList.toggle('visible', navOpen);
+      menuBtn.classList.toggle('open', navOpen);
+      menuBtn.setAttribute('aria-expanded', navOpen);
+    });
+  }
+
+  function closeNav() {
+    navOpen = false;
+    if (sideNav) sideNav.classList.remove('open');
+    if (navOverlay) navOverlay.classList.remove('visible');
+    if (menuBtn) { menuBtn.classList.remove('open'); menuBtn.setAttribute('aria-expanded', false); }
+  }
+
+  function navClick(el) {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+    if (window.innerWidth < 900) closeNav();
+  }
+
+  /* ── Scroll to section helper ──────────────────────────── */
+  function scrollToSection(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function smoothNav(anchorEl, id) {
+    navClick(anchorEl);
+    setTimeout(() => scrollToSection(id), 10);
+  }
+
+  /* ── Bilingual competitor tables & lifecycle bar ─────── */
+  function syncSpecialElements() {
+    const lang = document.body.getAttribute('data-lang') || 'en';
+    document.querySelectorAll('.comp-table.en').forEach(t => { t.style.display = (lang === 'en') ? '' : 'none'; });
+    document.querySelectorAll('.comp-table.zh').forEach(t => { t.style.display = (lang === 'zh') ? '' : 'none'; });
+    document.querySelectorAll('.lc-stage.en').forEach(t => { t.style.display = (lang === 'en') ? '' : 'none'; });
+    document.querySelectorAll('.lc-stage.zh').forEach(t => { t.style.display = (lang === 'zh') ? '' : 'none'; });
+  }
+
+  /* ── Left dot nav ──────────────────────────────────────── */
+  function updateDots() {
+    const scrollY = window.scrollY + window.innerHeight * 0.45;
+    const sIds = ['overview','s1-bizlines','s2-corpchain','s3-resources','s4-competencies','s5-dynamic'];
+    let activeId = 'overview';
+    for (const id of sIds) {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top + window.scrollY <= scrollY) activeId = id;
+    }
+    document.querySelectorAll('.snb-dot[data-target]').forEach(dot => {
+      dot.classList.toggle('active', dot.getAttribute('data-target') === activeId);
+    });
+  }
+  window.addEventListener('scroll', updateDots, { passive: true });
+
+  /* ── Escape to close nav / modal ───────────────────────── */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeMember(); closeAudioPanel(); }
+  });
+
+  /* ── Member Modal ───────────────────────────────────────── */
+  /* 負責章節保留 TP2 原始內容 */
+  const members = {
+    'May':        { id: '114212501', chapters: { en: 'Dynamic Capabilities', zh: '動態能力' }, intro: 'https://youtu.be/Otlapcx6XgQ', photo: 'https://res.cloudinary.com/dqijqhwjo/image/upload/q_auto/f_auto/v1777281199/%E6%88%AA%E5%9C%96_2026-04-27_%E4%B8%8B%E5%8D%884.17.32_jnw2ox.png' },
+    'Atherine':   { id: '113212513', chapters: { en: 'Key Resources', zh: '關鍵資源' }, intro: 'https://youtu.be/F2b4cfav9Gs', photo: 'https://res.cloudinary.com/dqijqhwjo/image/upload/q_auto/f_auto/v1777281199/%E6%88%AA%E5%9C%96_2026-04-27_%E4%B8%8B%E5%8D%884.13.46_tkxnrr.png' },
+    'Fanny':      { id: '111212002', chapters: { en: 'Core Competencies, Complementary Assets & Key Partners', zh: '核心競爭力、互補性資產與關鍵合作夥伴' }, intro: 'https://youtu.be/KH_Vc1Q-HRQ', photo: 'https://res.cloudinary.com/dqijqhwjo/image/upload/q_auto/f_auto/v1777281199/%E6%88%AA%E5%9C%96_2026-04-27_%E4%B8%8B%E5%8D%884.16.57_oslyka.png' },
+    'Allen Huang':{ id: '111212021', chapters: { en: 'Key Resources', zh: '關鍵資源' }, intro: 'https://youtu.be/0nQ1Z9M3CjI', photo: 'https://res.cloudinary.com/dqijqhwjo/image/upload/q_auto/f_auto/v1777281199/%E6%88%AA%E5%9C%96_2026-04-27_%E4%B8%8B%E5%8D%884.20.56_oxgdod.png' },
+    'Wesley':     { id: '113212522', chapters: { en: 'Corporate Value Chain', zh: '企業價值鏈' }, intro: 'https://youtu.be/gA13ak9cHeM', photo: 'https://res.cloudinary.com/dqijqhwjo/image/upload/q_auto/f_auto/v1777281199/%E6%88%AA%E5%9C%96_2026-04-27_%E4%B8%8B%E5%8D%884.16.28_e4bays.png' },
+    'Datou':      { id: '111212011', chapters: { en: 'Core Businesses / Product Lines', zh: '核心業務與產品線' }, intro: 'https://youtu.be/xoqapUGvzQA', photo: 'https://res.cloudinary.com/dqijqhwjo/image/upload/q_auto/f_auto/v1777281018/%E6%88%AA%E5%9C%96_2026-04-27_%E4%B8%8B%E5%8D%884.06.16_kjrwrb.png' },
+  };
+
+  const modalLabels = {
+    id:       { en: '🎓 Student ID',          zh: '🎓 學號' },
+    chapters: { en: '📋 Responsible Sections', zh: '📋 負責章節' },
+    intro:    { en: '🎬 Self Introduction',    zh: '🎬 自我介紹' },
+  };
+
+  function openMember(name) {
+    const m    = members[name];
+    const lang = document.body.getAttribute('data-lang') || 'en';
+    const L    = (key) => modalLabels[key][lang];
+
+    const avatarHTML = m.photo
+      ? `<img src="${m.photo}" alt="${name}" class="member-avatar-img" />`
+      : `<div class="member-avatar">${name.charAt(0).toUpperCase()}</div>`;
+
+    const introHTML = m.intro
+      ? `<div class="member-row">
+          <span class="member-row-label">${L('intro')}</span>
+          <a href="${m.intro}" target="_blank" rel="noopener" style="color:var(--asus-blue);text-decoration:underline;">▶ ${lang === 'zh' ? '觀看自我介紹' : 'Watch Introduction'}</a>
+        </div>`
+      : `<div class="member-row">
+          <span class="member-row-label">${L('intro')}</span>
+          <span style="color:var(--text-label);font-style:italic;">${lang === 'zh' ? '（影片待上傳）' : '(Video coming soon)'}</span>
+        </div>`;
+
+    document.getElementById('modalContent').innerHTML = `
+      ${avatarHTML}
+      <div class="member-modal-name">${name}</div>
+      <div class="member-row">
+        <span class="member-row-label">${L('id')}</span>
+        <span>${m.id}</span>
+      </div>
+      <div class="member-row">
+        <span class="member-row-label">${L('chapters')}</span>
+        <span>${typeof m.chapters === 'object' ? m.chapters[lang] : m.chapters}</span>
+      </div>
+      ${introHTML}
+    `;
+    document.getElementById('memberModal').style.display = 'flex';
+  }
+
+  function profChipClick(e) {
+    // Ripple shockwave on the chip
+    const chip = e.currentTarget;
+    const rect = chip.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    const size = Math.max(rect.width, rect.height) * 3;
+    ripple.style.cssText = `
+      position:fixed; border-radius:50%; pointer-events:none;
+      width:${size}px; height:${size}px;
+      left:${e.clientX - size/2}px; top:${e.clientY - size/2}px;
+      background:radial-gradient(circle, rgba(240,192,64,0.55) 0%, rgba(200,155,0,0.2) 40%, transparent 70%);
+      transform:scale(0); z-index:9999;
+      animation: profChipRipple 0.7s cubic-bezier(.2,.8,.4,1) forwards;
+    `;
+    document.body.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 750);
+    setTimeout(() => openProfessor(), 120);
+  }
+
+  function openProfessor() {
+    const lang = document.body.getAttribute('data-lang') || 'en';
+    // Fill bilingual labels
+    document.getElementById('prof-label-pos').textContent    = lang === 'zh' ? '任職單位' : 'INSTITUTION';
+    document.getElementById('prof-val-pos').textContent      = lang === 'zh' ? '國立暨南國際大學　管理學院' : 'National Chi Nan University, School of Management';
+    document.getElementById('prof-label-course').textContent = lang === 'zh' ? '授課課程' : 'COURSE';
+    document.getElementById('prof-val-course').textContent   = lang === 'zh' ? '國際策略管理' : 'International Strategic Management';
+    document.getElementById('prof-label-link').textContent   = lang === 'zh' ? '個人頁面' : 'PROFILE LINK';
+
+    const modal = document.getElementById('professorModal');
+    modal.style.display = 'flex';
+    // Trigger animation on next frame
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        modal.classList.add('open');
+        startProfParticles();
+      });
+    });
+  }
+
+  function closeProfessor() {
+    const modal = document.getElementById('professorModal');
+    const card  = document.getElementById('profCard');
+    card.style.transition = 'transform 0.3s ease, opacity 0.25s ease';
+    card.style.transform  = 'scale(0.85) translateY(30px)';
+    card.style.opacity    = '0';
+    setTimeout(() => {
+      modal.style.display = 'none';
+      modal.classList.remove('open');
+      card.style.transform = '';
+      card.style.opacity   = '';
+      card.style.transition = '';
+      stopProfParticles();
+    }, 280);
+  }
+
+  function closeMember() {
+    document.getElementById('memberModal').style.display = 'none';
+  }
+
+  document.getElementById('memberModal').addEventListener('click', function(e) {
+    if (e.target === this) closeMember();
+  });
+
+  document.getElementById('professorModal').addEventListener('click', function(e) {
+    if (e.target === this || e.target === document.getElementById('profOverlayBg')) closeProfessor();
+  });
+
+  /* ── Professor Fireworks + Petal Engine ────────────────────── */
+  let _profAnimId = null;
+  let _profParticles = [];
+  let _profFireworks = [];
+  let _profTick = 0;
+
+  const PETAL_COLORS = ['#f0d060','#f5c842','#ffd700','#e8b800','#fff0a0','#fce877','#f0c030','#ffe066','#ffd84d','#ffed99'];
+
+  function spawnPetals(canvas) {
+    const count = 14 + Math.floor(Math.random() * 10);
+    for (let i = 0; i < count; i++) {
+      _profParticles.push({
+        type: 'petal',
+        x: Math.random() * canvas.width,
+        y: canvas.height * 0.4 - 20 - Math.random() * 60,
+        vx: (Math.random() - 0.5) * 3,
+        vy: 1.5 + Math.random() * 2.5,
+        rot: Math.random() * Math.PI * 2,
+        rotV: (Math.random() - 0.5) * 0.18,
+        size: 9 + Math.random() * 12,
+        alpha: 0.85 + Math.random() * 0.15,
+        color: PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)],
+        swing: Math.random() * Math.PI * 2,
+        swingSpeed: 0.04 + Math.random() * 0.04
+      });
+    }
+  }
+
+  function drawPetal(ctx, x, y, size, rot, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.beginPath();
+    ctx.ellipse(0, -size * 0.5, size * 0.38, size * 0.58, 0, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 6;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.ellipse(-size * 0.06, -size * 0.55, size * 0.13, size * 0.24, -0.3, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function startProfParticles() {
+    // Use a canvas OUTSIDE the modal so it sits above everything
+    let canvas = document.getElementById('profFxCanvas');
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.id = 'profFxCanvas';
+      canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2999;';
+      document.body.appendChild(canvas);
+    }
+    const ctx = canvas.getContext('2d');
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+    _profParticles = [];
+    _profTick = 0;
+
+    // Big opening salvo of petals
+    for (let i = 0; i < 4; i++) spawnPetals(canvas);
+
+    function tick() {
+      _profTick++;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (_profTick % 15 === 0) spawnPetals(canvas);
+
+      for (let i = _profParticles.length - 1; i >= 0; i--) {
+        const p = _profParticles[i];
+
+        if (p.type === 'petal') {
+          p.swing += p.swingSpeed;
+          p.x   += p.vx + Math.sin(p.swing) * 1.2;
+          p.y   += p.vy;
+          p.rot += p.rotV;
+          if (p.y > canvas.height + 30) { _profParticles.splice(i, 1); continue; }
+          drawPetal(ctx, p.x, p.y, p.size, p.rot, p.color, p.alpha);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      _profAnimId = requestAnimationFrame(tick);
+    }
+    tick();
+  }
+
+  function stopProfParticles() {
+    if (_profAnimId) { cancelAnimationFrame(_profAnimId); _profAnimId = null; }
+    const canvas = document.getElementById('profFxCanvas');
+    if (canvas) { canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height); canvas.remove(); }
+    _profParticles = [];
+  }
+
+  /* ── Audio Guide Engine ─────────────────────────────────── */
+  var audioScripts = {
+    en: {
+      'overview': [
+        "Welcome to the ASUS TP2 Research Report.",
+        "This report covers the internal analysis of ASUSTeK Computer, including core businesses, value chain, key resources, core competencies, and dynamic capabilities.",
+        "Use the Audio Guide button in the header to play all sections, or click the audio button in each section to listen individually."
+      ],
+      's1-bizlines': [
+        "Section 1: Core Businesses and Product Lines.",
+        "ASUS operates across multiple major business lines, including consumer notebooks and desktops, commercial and enterprise solutions, gaming products under the ROG and TUF brands, components and peripherals, and an emerging AI infrastructure division.",
+        "The consumer segment remains the largest revenue contributor, while the AI and data center segment represents the highest growth opportunity."
+      ],
+      's2-corpchain': [
+        "Section 2: Corporate Value Chain.",
+        "ASUS's value chain spans R&D and product design, component procurement, manufacturing coordination, marketing, and after-sales service.",
+        "The company leverages a fabless model, outsourcing production to contract manufacturers while retaining control over design, brand, and software integration."
+      ],
+      's3-resources': [
+        "Section 3: Key Resources.",
+        "ASUS's key resources include its strong R&D capabilities, established global brand equity, and deep relationships with component suppliers such as NVIDIA and Intel.",
+        "Additional critical resources include its global distribution network, proprietary software platforms, and experienced engineering talent."
+      ],
+      's4-competencies': [
+        "Section 4: Core Competencies, Complementary Assets, and Key Partners.",
+        "ASUS's core competencies lie in hardware design excellence, system integration, and the ability to deliver high-performance products across multiple price tiers.",
+        "Key strategic partners include NVIDIA for GPU supply, major ODM manufacturers, and cloud platform providers for enterprise AI solutions."
+      ],
+      's5-dynamic': [
+        "Section 5: Dynamic Capabilities.",
+        "ASUS demonstrates dynamic capabilities through three major mechanisms: organizational restructuring of its IS Business Group, redeployment of existing talent into new high-growth areas, and internal platformization across product lines.",
+        "These capabilities allow ASUS to sense emerging opportunities in AI infrastructure, seize them through rapid organizational pivots, and reconfigure resources to sustain competitive advantage in a fast-changing environment."
+      ]
+    },
+    zh: {
+      'overview': [
+        "歡迎閱覽 ASUS TP2 研究報告。",
+        "本報告涵蓋華碩電腦的內部分析，包括核心業務、企業價值鏈、關鍵資源、核心競爭力與動態能力。",
+        "您可以點擊頁首的「語音導覽」按鈕播放全部章節，或在各章節內點擊導覽按鈕個別收聽。"
+      ],
+      's1-bizlines': [
+        "第一節：核心業務與產品線。",
+        "華碩的主要業務涵蓋消費型筆電與桌機、商務企業解決方案、ROG 與 TUF 電競品牌、零組件與周邊，以及新興的 AI 基礎設施業務。",
+        "消費性產品仍是最大營收來源，AI 與資料中心業務則代表最高成長潛力。"
+      ],
+      's2-corpchain': [
+        "第二節：企業價值鏈。",
+        "華碩的價值鏈涵蓋研發設計、零組件採購、製造協調、行銷與售後服務。",
+        "公司採用無廠模式，將生產外包給代工廠商，同時保留設計、品牌與軟體整合的核心主導權。"
+      ],
+      's3-resources': [
+        "第三節：關鍵資源。",
+        "華碩的關鍵資源包括強大的研發能力、成熟的全球品牌資產，以及與 NVIDIA、Intel 等零組件供應商的深厚合作關係。",
+        "其他重要資源還包括全球配銷網路、自有軟體平台，以及豐富的工程人才。"
+      ],
+      's4-competencies': [
+        "第四節：核心競爭力、互補性資產與關鍵合作夥伴。",
+        "華碩的核心競爭力在於硬體設計卓越性、系統整合能力，以及跨多個價位區間提供高效能產品的能力。",
+        "關鍵策略合作夥伴包括 NVIDIA 的 GPU 供應、主要 ODM 製造商，以及企業 AI 解決方案的雲端平台夥伴。"
+      ],
+      's5-dynamic': [
+        "第五節：動態能力。",
+        "華碩透過三大機制展現動態能力：IS 事業群的組織重組、將既有人才重新部署至高成長領域，以及跨產品線的內部平台化。",
+        "這些能力讓華碩得以感知 AI 基礎設施的新興機會，透過快速的組織轉型加以掌握，並重新配置資源，在快速變動的市場中維持競爭優勢。"
+      ]
+    }
+  };
+
+  var agSectionOrder = ['overview', 's1-bizlines', 's2-corpchain', 's3-resources', 's4-competencies', 's5-dynamic'];
+
+  var ag = {
+    active: false, playing: false, paused: false,
+    sectionId: null, idx: 0, speed: 1.0,
+    globalMode: false, utterance: null
+  };
+  var agSpeeds = [0.8, 1.0, 1.25, 1.5];
+
+  function agLang() { return document.body.getAttribute('data-lang') || 'en'; }
+
+  function agScript(sid) {
+    var lang = agLang();
+    return (audioScripts[lang] && audioScripts[lang][sid]) ? audioScripts[lang][sid] : [];
+  }
+
+  function agSectionName(sid) {
+    var names = {
+      'overview':        { en: 'Overview',             zh: '概覽' },
+      's1-bizlines':     { en: 'Core Businesses',      zh: '核心業務' },
+      's2-corpchain':    { en: 'Corporate Value Chain', zh: '企業價值鏈' },
+      's3-resources':    { en: 'Key Resources',        zh: '關鍵資源' },
+      's4-competencies': { en: 'Core Competencies',    zh: '核心競爭力' },
+      's5-dynamic':      { en: 'Dynamic Capabilities', zh: '動態能力' }
+    };
+    return names[sid] ? names[sid][agLang()] : sid;
+  }
+
+  function agUpdateUI() {
+    var gbtn = document.getElementById('globalAudioBtn');
+    if (gbtn) {
+      if (ag.playing && !ag.paused) gbtn.classList.add('playing');
+      else gbtn.classList.remove('playing');
+    }
+    var ppbtn = document.getElementById('audioPlayPauseBtn');
+    if (ppbtn) ppbtn.textContent = (ag.playing && !ag.paused) ? '⏸' : '▶';
+    document.querySelectorAll('.section-audio-btn').forEach(function(btn) {
+      var sid = btn.getAttribute('data-section');
+      if (sid === ag.sectionId && ag.playing && !ag.paused) btn.classList.add('playing');
+      else btn.classList.remove('playing');
+    });
+    var script = agScript(ag.sectionId);
+    var prog = document.getElementById('audioProgressText');
+    if (prog) prog.textContent = (script.length ? (ag.idx + 1) + ' / ' + script.length : '0 / 0');
+  }
+
+  function agUpdatePreview(text) {
+    var el = document.getElementById('audioTextPreview');
+    if (el) el.textContent = text || '—';
+  }
+
+  function agUpdateSectionName() {
+    var el = document.getElementById('audioSectionName');
+    if (el && ag.sectionId) el.textContent = agSectionName(ag.sectionId);
+  }
+
+  function agSpeak(idx) {
+    var script = agScript(ag.sectionId);
+    if (!script.length || idx >= script.length) {
+      if (ag.globalMode) {
+        var curPos = agSectionOrder.indexOf(ag.sectionId);
+        if (curPos >= 0 && curPos < agSectionOrder.length - 1) {
+          ag.sectionId = agSectionOrder[curPos + 1];
+          ag.idx = 0;
+          agUpdateSectionName(); agUpdateUI();
+          setTimeout(function() { agSpeak(0); }, 80);
+          return;
+        }
+      }
+      ag.playing = false; ag.paused = false; ag.idx = 0; ag.globalMode = false;
+      agUpdateUI(); agUpdatePreview('');
+      return;
+    }
+    ag.idx = idx;
+    var text = script[idx];
+    agUpdatePreview(text); agUpdateUI();
+    var utter = new SpeechSynthesisUtterance(text);
+    utter.lang = (agLang() === 'zh') ? 'zh-TW' : 'en-US';
+    utter.rate = ag.speed;
+    utter.onend = function() { if (ag.playing && !ag.paused) agSpeak(idx + 1); };
+    utter.onerror = function(e) { if (e.error !== 'interrupted') console.warn('SpeechSynthesis error:', e.error); };
+    ag.utterance = utter;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function agStart(sectionId, fromIdx, globalMode) {
+    window.speechSynthesis.cancel();
+    ag.sectionId  = sectionId;
+    ag.idx        = fromIdx || 0;
+    ag.playing    = true;
+    ag.paused     = false;
+    ag.globalMode = globalMode || false;
+    var panel = document.getElementById('audioPlayerPanel');
+    if (panel) panel.classList.add('visible');
+    ag.active = true;
+    agUpdateSectionName(); agUpdateUI();
+    window.speechSynthesis.cancel();
+    setTimeout(function() { agSpeak(ag.idx); }, 50);
+  }
+
+  function openAudioPanel() {
+    var panel = document.getElementById('audioPlayerPanel');
+    if (panel) panel.classList.add('visible');
+    ag.active = true;
+  }
+
+  function closeAudioPanel() {
+    stopAudio();
+    var panel = document.getElementById('audioPlayerPanel');
+    if (panel) panel.classList.remove('visible');
+    ag.active = false; ag.sectionId = null;
+    agUpdateUI(); agUpdatePreview('');
+    var el = document.getElementById('audioSectionName');
+    if (el) el.textContent = '';
+  }
+
+  function toggleGlobalAudio() {
+    if (ag.playing && !ag.paused) {
+      window.speechSynthesis.pause();
+      ag.paused = true; ag.playing = false; agUpdateUI();
+    } else if (ag.paused) {
+      window.speechSynthesis.resume();
+      ag.paused = false; ag.playing = true; agUpdateUI();
+    } else {
+      agStart('overview', 0, true);
+    }
+  }
+
+  function playSectionAudio(sectionId, event) {
+    if (event) { event.stopPropagation(); event.preventDefault(); }
+    if (ag.active && ag.sectionId === sectionId) {
+      if (ag.playing && !ag.paused) {
+        window.speechSynthesis.pause();
+        ag.paused = true; ag.playing = false; agUpdateUI(); return;
+      } else if (ag.paused) {
+        window.speechSynthesis.resume();
+        ag.paused = false; ag.playing = true; agUpdateUI(); return;
+      }
+    }
+    agStart(sectionId, 0);
+  }
+
+  function togglePlayPause() {
+    if (!ag.sectionId) return;
+    if (ag.playing && !ag.paused) {
+      window.speechSynthesis.pause();
+      ag.paused = true; ag.playing = false;
+    } else if (ag.paused) {
+      window.speechSynthesis.resume();
+      ag.paused = false; ag.playing = true;
+    } else {
+      ag.playing = true; ag.paused = false;
+      window.speechSynthesis.cancel();
+      setTimeout(function() { agSpeak(ag.idx); }, 50);
+    }
+    agUpdateUI();
+  }
+
+  function stopAudio() {
+    window.speechSynthesis.cancel();
+    ag.playing = false; ag.paused = false; ag.idx = 0;
+    agUpdateUI(); agUpdatePreview('');
+  }
+
+  function restartAudio() {
+    if (!ag.sectionId) return;
+    window.speechSynthesis.cancel();
+    ag.playing = true; ag.paused = false; ag.idx = 0;
+    agUpdateUI();
+    setTimeout(function() { agSpeak(0); }, 50);
+  }
+
+  function cycleSpeed() {
+    var ci = agSpeeds.indexOf(ag.speed);
+    var ni = (ci + 1) % agSpeeds.length;
+    ag.speed = agSpeeds[ni];
+    document.getElementById('audioSpeedBtn').textContent = ag.speed + '\u00d7';
+    if (ag.playing && !ag.paused) {
+      var curIdx = ag.idx;
+      window.speechSynthesis.cancel();
+      setTimeout(function() { agSpeak(curIdx); }, 50);
+    }
+  }
+
+  /* Patch setLang: sync special elements + stop audio on language switch */
+  const _basSetLang = setLang;
+  setLang = function(lang) {
+    if (ag.playing || ag.paused) stopAudio();
+    _basSetLang(lang);
+    syncSpecialElements();
+    agUpdateSectionName();
+  };
+
+  /* Chrome keep-alive */
+  setInterval(function() {
+    if (ag.playing && !ag.paused && window.speechSynthesis.paused) window.speechSynthesis.resume();
+  }, 5000);
+
+  window.addEventListener('pagehide', function() { window.speechSynthesis.cancel(); });
+
+</script>
+
+</body>
+</html>
