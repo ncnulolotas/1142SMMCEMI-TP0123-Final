@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國際策略管理 - 專案評分總表</title>
+    <style>
+        /* 極簡配色與排版變數 */
+        :root {
+            --bg-color: #f8f9fa;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --border-color: #e0e0e0;
+            --accent-color: #2c3e50;
+            --hover-bg: #e9ecef;
+            --tp-active: #0056b3; /* 已有連結時的顏色 */
+            --tp-active-bg: #e6f2ff;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 40px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+        
+        header {
+            margin-bottom: 40px;
+            border-bottom: 2px solid var(--text-main);
+            padding-bottom: 15px;
+        }
+        
+        h1 {
+            font-size: 26px;
+            margin: 0 0 8px 0;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        
+        p.subtitle {
+            color: var(--text-muted);
+            margin: 0;
+            font-size: 15px;
+        }
+        
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .project-card {
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            border-radius: 6px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .project-card:hover {
+            border-color: #b0b0b0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        
+        .project-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0 0 20px 0;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .group-badge {
+            background-color: var(--text-main);
+            color: white;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-right: 12px;
+            font-weight: normal;
+        }
+        
+        .task-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        /* 尚未繳交/未連結的作業按鈕 */
+        .task-link {
+            text-decoration: none;
+            color: var(--text-muted);
+            background-color: var(--bg-color);
+            border: 1px dashed var(--border-color);
+            padding: 8px 20px;
+            font-size: 14px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* 已有連結的作業按鈕 */
+        .task-link.active {
+            color: var(--tp-active);
+            border: 1px solid var(--tp-active);
+            background-color: transparent;
+            cursor: pointer;
+            opacity: 1;
+        }
+        
+        .task-link.active:hover {
+            background-color: var(--tp-active-bg);
+        }
+        
+        /* Final 成果按鈕 */
+        .task-link.final {
+            background-color: var(--text-main);
+            color: #ffffff;
+            border: 1px solid var(--text-main);
+            margin-left: auto;
+            cursor: pointer;
+            opacity: 1;
+        }
+        
+        .task-link.final:hover {
+            background-color: #555555;
+            border-color: #555555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>國際策略管理 - 專案評分總表</h1>
+            <p class="subtitle">TP0 - TP3 過程紀錄與 Final 最終成果展示</p>
+        </header>
+
+        <div class="project-list">
+            
+            <!-- 第 1 組 -->
+            <div class="project-card">
+                <h2 class="project-title"><span class="group-badge">Group 1</span> FCFC (台化)</h2>
+                <div class="task-links">
+                    <a href="TP0_FCFC_SPA.html" target="_blank" class="task-link active">TP0 報告</a>
+                    <a href="SMMC-EMI_G1_TP Progress Report 1– External Environmental Analysis.html" target="_blank" class="task-link active">TP1 報告</a>
+                    <a href="SMMC-EMI_G1_TP Progress Report 2 – Internal Analysis.html" target="_blank" class="task-link active">TP2 報告</a>
+                    <a href="SMMC-EMI_G1_TP Progress Report 3 – Growth and Challenges (1).html" target="_blank" class="task-link active">TP3 報告</a>
+                    <a href="https://dmlwjd0407.github.io/FCFC_TP/" target="_blank" class="task-link final">Final 最終成果</a>
+                </div>
+            </div>
+
+            <!-- 第 2 組 -->
+            <div class="project-card">
+                <h2 class="project-title"><span class="group-badge">Group 2</span> EVA Air (長榮航空)</h2>
+                <div class="task-links">
+                    <a href="SMMC-EMI_G2_EVA Air_Overview Financial Performance.html.html" target="_blank" class="task-link active">TP0 報告</a>
+                    <a href="eva_air_strategic_management_spa.html" target="_blank" class="task-link active">TP1 報告</a>
+                    <a href="SMMC-EMI_G2_TP Progress Report 2 – Internal Analysis.html" target="_blank" class="task-link active">TP2 報告</a>
+                    <a href="SMMC-EMI_G2_TP Progress Report 3 – Growth and Challenges (1).html" target="_blank" class="task-link active">TP3 報告</a>
+                    <a href="https://bloompas.github.io/TP-Final/" target="_blank" class="task-link final">Final 最終成果</a>
+                </div>
+            </div>
+
+            <!-- 第 3 組 -->
+            <div class="project-card">
+                <h2 class="project-title"><span class="group-badge">Group 3</span> Kura Sushi (藏壽司)</h2>
+                <div class="task-links">
+                    <a href="https://viii9328.github.io/G3_TP0_KuraSushi/" target="_blank" class="task-link active">TP0 報告</a>
+                    <a href="SMMC-EMI_G3_TP Progress Report 1– External Environmental Analysis.html" target="_blank" class="task-link active">TP1 報告</a>
+                    <a href="SMMC-EMI_G3_TP Progress Report 2 – Internal Analysis.html" target="_blank" class="task-link active">TP2 報告</a>
+                    <a href="SMMC-EMI_G3_TP Progress Report 3 – Growth and Challenges (1).html" target="_blank" class="task-link active">TP3 報告</a>
+                    <a href="https://giselezh.github.io/kurasushi/" target="_blank" class="task-link final">Final 最終成果</a>
+                </div>
+            </div>
+
+            <!-- 第 4 組 -->
+            <div class="project-card">
+                <h2 class="project-title"><span class="group-badge">Group 4</span> ASUS (華碩)</h2>
+                <div class="task-links">
+                    <a href="SMMC-EMI_G4_TP Company_Overview  Financial Performance.html" target="_blank" class="task-link active">TP0 報告</a>
+                    <a href="TP1.html" target="_blank" class="task-link active">TP1 報告</a>
+                    <a href="TP2_enhanced-3.html" target="_blank" class="task-link active">TP2 報告</a>
+                    <a href="SMMC-EMI_G4_TP Progress Report 3 – Growth and Challenges (1).html" target="_blank" class="task-link active">TP3 報告</a>
+                    <a href="https://my20031205-prog.github.io/1142-SMMC-EMI_G4_ASUS/" target="_blank" class="task-link final">Final 最終成果</a>
+                </div>
+            </div>
+
+            <!-- 第 5 組 -->
+            <div class="project-card">
+                <h2 class="project-title"><span class="group-badge">Group 5</span> AVC (奇鋐)</h2>
+                <div class="task-links">
+                    <a href="SMMC-EMI_G5_AVC_Overview  Financial Performance.html" target="_blank" class="task-link active">TP0 報告</a>
+                    <a href="SMMC-EMI_G5_TP Progress Report 1– External Environmental Analysis.html" target="_blank" class="task-link active">TP1 報告</a>
+                    <a href="SMMC-EMI_G5_TP Progress Report 2 – Internal Analysis.html" target="_blank" class="task-link active">TP2 報告</a>
+                    <a href="SMMC-EMI_G5_TP Progress Report 3 – Growth and Challenges (1).html" target="_blank" class="task-link active">TP3 報告</a>
+                    <a href="https://s111251037-sys.github.io/1142-TP/US.html" target="_blank" class="task-link final">Final 最終成果</a>
+                </div>
+            </div>
+
+            <!-- 第 6 組 -->
+            <div class="project-card">
+                <h2 class="project-title"><span class="group-badge">Group 6</span> Toyota (豐田)</h2>
+                <div class="task-links">
+                    <a href="SMMC-EMI_G6_Toyota_Overview  Financial Performance.html" target="_blank" class="task-link active">TP0 報告</a>
+                    <a href="G6_TP Progress Report 1(new).html" target="_blank" class="task-link active">TP1 報告</a>
+                    <a href="G6_TP Progress Report 2.html" target="_blank" class="task-link active">TP2 報告</a>
+                    <a href="G6_TP3 (1).html" target="_blank" class="task-link active">TP3 報告</a>
+                    <a href="https://s112212008-creator.github.io/1142-SMMC-EMI_G6_Toyota/" target="_blank" class="task-link final">Final 最終成果</a>
+                </div>
+            </div>
+
+            <!-- 第 7 組 -->
+            <div class="project-card">
+                <h2 class="project-title"><span class="group-badge">Group 7</span> FPC (台塑)</h2>
+                <div class="task-links">
+                    <a href="SMMC-EMI_G7_FPC_Overview  Financial Performance.html" target="_blank" class="task-link active">TP0 報告</a>
+                    <a href="SMMC-EMI_G7_TP Progress Report 1– External Environmental Analysis1.html" target="_blank" class="task-link active">TP1 報告</a>
+                    <a href="https://s113212016-ops.github.io/1142SMMC-EMI-TP/index.html#intro" target="_blank" class="task-link active">TP2 報告</a>
+                    <a href="https://byoti4.github.io/fpctp3/" target="_blank" class="task-link active">TP3 報告</a>
+                    <a href="https://exo32exo32-bit.github.io/G7-TP-final/" target="_blank" class="task-link final">Final 最終成果</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>
